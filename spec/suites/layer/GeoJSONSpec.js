@@ -137,6 +137,47 @@ describe('GeoJSON', () => {
 			expect(layer.options.weight).to.equal(7);
 			expect(layer.options.stroke).to.be.true;
 		});
+
+		it('should reset the layers of a MultiPoint', () => {
+			const geojson = new GeoJSON({type: 'MultiPoint', coordinates: [[1, 2], [3, 4]]}, {
+				pointToLayer: (feature, latlng) => new CircleMarker(latlng, {weight: 7, color: 'chocolate'})
+			});
+			geojson.setStyle({weight: 22, color: 'coral'});
+			geojson.resetStyle();
+			for (const layer of geojson.getLayers()[0].getLayers()) {
+				expect(layer.options.weight).to.equal(7);
+				expect(layer.options.color).to.equal('chocolate');
+			}
+		});
+
+		it('should reset the layers of a GeometryCollection', () => {
+			const line = {type: 'LineString', coordinates: [[-2.35, 51.38], [-2.38, 51.38]]};
+			const geojson = new GeoJSON({
+				type: 'GeometryCollection',
+				geometries: [line, {type: 'GeometryCollection', geometries: [line]}]
+			}, {weight: 7, style: {color: 'chocolate'}});
+			const group = geojson.getLayers()[0];
+			const layer = group.getLayers().find(l => l instanceof Polyline);
+			const nestedLayer = group.getLayers().find(l => l instanceof FeatureGroup).getLayers()[0];
+
+			group.setStyle({weight: 22, color: 'coral'});
+			expect(nestedLayer.options.weight).to.equal(22);
+
+			geojson.resetStyle(group);
+			for (const {options} of [layer, nestedLayer]) {
+				expect(options.weight).to.equal(7);
+				expect(options.color).to.equal('chocolate');
+			}
+		});
+
+		it('should reset a GeoJSON layer within it to its own style', () => {
+			const line = {type: 'LineString', coordinates: [[-2.35, 51.38], [-2.38, 51.38]]};
+			const inner = new GeoJSON(line, {style: {color: 'chocolate'}});
+			const outer = new GeoJSON().addLayer(inner);
+			outer.setStyle({color: 'coral'});
+			outer.resetStyle();
+			expect(inner.getLayers()[0].options.color).to.equal('chocolate');
+		});
 	});
 
 	describe('GeoJSON#addTo', () => {

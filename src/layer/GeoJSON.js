@@ -1,4 +1,5 @@
 import {FeatureGroup} from './FeatureGroup.js';
+import {LayerGroup} from './LayerGroup.js';
 import {Marker} from './marker/Marker.js';
 import {Polyline} from './vector/Polyline.js';
 import {Polygon} from './vector/Polygon.js';
@@ -12,7 +13,7 @@ import {latLngToCoords, latLngsToCoords, getFeature, asFeature} from './GeoJSONU
 
 // GeoJSON keeps each created layer's own options there, for `resetStyle`; plugins like leaflet-realtime set it on
 // layers they create themselves before calling `resetStyle`, so it stays a plain property
-/** @typedef {Layer & {defaultOptions: object}} StyledLayer */
+/** @typedef {Layer & {defaultOptions?: object}} StyledLayer */
 
 /**
  * A function returning the `Path` options for a GeoJSON feature.
@@ -89,7 +90,7 @@ export class GeoJSON extends FeatureGroup {
 		}
 		layer.feature = feature;
 
-		/** @type {StyledLayer} */ (layer).defaultOptions = layer.options;
+		keepOptions(layer);
 		this.resetStyle(layer);
 
 		if (options.onEachFeature) {
@@ -105,11 +106,7 @@ export class GeoJSON extends FeatureGroup {
 	 */
 	addLayer(layer) {
 		// a layer that wasn't created by `addData` keeps the options it has now, for `resetStyle`
-		const styled = /** @type {StyledLayer} */ (layer);
-		if (!styled.defaultOptions) {
-			styled.defaultOptions = layer.options;
-			layer.options = Object.create(layer.options);
-		}
+		keepOptions(layer);
 		return super.addLayer(layer);
 	}
 
@@ -123,7 +120,7 @@ export class GeoJSON extends FeatureGroup {
 			return this.eachLayer(this.resetStyle, this);
 		}
 		// reset any custom styles
-		layer.options = Object.create(/** @type {StyledLayer} */ (layer).defaultOptions);
+		restoreOptions(layer);
 		this._setLayerStyle(layer, this.options.style);
 		return this;
 	}
@@ -285,4 +282,27 @@ export class GeoJSON extends FeatureGroup {
 	/** Normalize GeoJSON geometries/features into GeoJSON features. */
 	static asFeature = asFeature;
 
+}
+
+// the layers of a MultiPoint or GeometryCollection are in a group, which passes its style on to them
+
+/** @param {StyledLayer} layer */
+function keepOptions(layer) {
+	if (!layer.defaultOptions) {
+		layer.defaultOptions = layer.options;
+		layer.options = Object.create(layer.options);
+	}
+	if (layer instanceof LayerGroup) { layer.eachLayer(keepOptions); }
+}
+
+/** @param {StyledLayer} layer */
+function restoreOptions(layer) {
+	if (layer.defaultOptions) {
+		layer.options = Object.create(layer.defaultOptions);
+	}
+	if (layer instanceof GeoJSON) {
+		layer.resetStyle();
+	} else if (layer instanceof LayerGroup) {
+		layer.eachLayer(restoreOptions);
+	}
 }
