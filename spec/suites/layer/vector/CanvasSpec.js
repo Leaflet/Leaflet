@@ -126,6 +126,21 @@ describe('Canvas', () => {
 			expect(outSpy.callCount).to.eql(1);
 		});
 
+		it('limits clicks on a zero-radius circle marker to the rendered dot', () => {
+			const marker = new CircleMarker(p2ll(150, 150), {radius: 0, stroke: false}).addTo(map),
+			markerSpy = sinon.spy(),
+			polygonSpy = sinon.spy();
+			marker.on('click', markerSpy);
+			layer.on('click', polygonSpy);
+
+			UIEventSimulator.fireAt('click', 50, 50);
+			expect(markerSpy.callCount).to.eql(0);
+			expect(polygonSpy.callCount).to.eql(1);
+
+			UIEventSimulator.fireAt('click', 150, 150);
+			expect(markerSpy.callCount).to.eql(1);
+		});
+
 		it('should be transparent for DOM events going to non-canvas features', () => {
 			const marker = new Marker(map.layerPointToLatLng([150, 150]))
 				.addTo(map);
