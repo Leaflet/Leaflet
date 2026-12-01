@@ -638,6 +638,7 @@ export class LeafletMap extends Evented {
 		this._layers = {};
 		/** @type {{[id: number]: GridLayer}} */
 		this._zoomBoundLayers = {};
+		this._changingLayers = false;
 		/** @type {Canvas[]} canvas renderers on the map, topmost first */
 		this._canvases = [];
 		this._sizeChanged = true;
@@ -1418,9 +1419,16 @@ export class LeafletMap extends Evented {
 
 		layer._mapToAdd = this;
 
+		// a layer can add others (e.g. a group), so clamp the zoom to their combined limits once all are added (#6557)
+		const nested = this._changingLayers;
+		this._changingLayers = true;
+
 		layer.beforeAdd?.(this);
 
 		this.whenReady(layer._layerAdd, layer);
+
+		this._changingLayers = nested;
+		if (!nested) { this._clampZoomToLayers(); }
 
 		return this;
 	}
@@ -1435,9 +1443,15 @@ export class LeafletMap extends Evented {
 
 		if (!this._layers[id]) { return this; }
 
+		const nested = this._changingLayers;
+		this._changingLayers = true;
+
 		if (this._loaded) {
 			layer.onRemove(this);
 		}
+
+		this._changingLayers = nested;
+		if (!nested) { this._clampZoomToLayers(); }
 
 		delete this._layers[id];
 
@@ -2374,7 +2388,9 @@ export class LeafletMap extends Evented {
 		if (oldZoomSpan !== this._getZoomSpan()) {
 			this.fire('zoomlevelschange');
 		}
+	}
 
+	_clampZoomToLayers() {
 		if (this.options.maxZoom === undefined && this._layersMaxZoom !== undefined && this.getZoom() > this._layersMaxZoom) {
 			this.setZoom(this._layersMaxZoom);
 		}

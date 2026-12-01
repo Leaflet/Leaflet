@@ -1,4 +1,4 @@
-import {Bounds, Canvas, CircleMarker, DivIcon, DomEvent, DomUtil, GridLayer, Handler, LatLngBounds, Layer, LeafletMap, Marker, Point, Polygon, Popup, SimpleCRS, TileLayer, Util, LayersControl, LatLng, FullscreenControl} from 'leaflet';
+import {Bounds, Canvas, CircleMarker, DivIcon, DomEvent, DomUtil, GridLayer, Handler, LatLngBounds, Layer, LayerGroup, LeafletMap, Marker, Point, Polygon, Popup, SimpleCRS, TileLayer, Util, LayersControl, LatLng, FullscreenControl} from 'leaflet';
 import sinon from 'sinon';
 import UIEventSimulator from 'ui-event-simulator';
 import {createContainer, removeMapContainer} from '../SpecHelper.js';
@@ -2614,6 +2614,26 @@ describe('Map', () => {
 			map.addLayer(new GridLayer({maxZoom: 0}));
 			expect(map.getMaxZoom()).to.equal(0);
 			expect(map.getZoom()).to.equal(0);
+		});
+
+		it('clamps the zoom to the combined limits of a layer group', () => {
+			const low = () => new GridLayer({minZoom: 2, maxZoom: 15}),
+			high = () => new GridLayer({minZoom: 16, maxZoom: 19});
+
+			map.remove();
+			map = new LeafletMap(container, {zoomAnimation: false}).setView([0, 0], 18);
+			const lowFirst = new LayerGroup([new LayerGroup([low()]), high()]).addTo(map);
+			expect(map.getZoom()).to.equal(18);
+
+			map.removeLayer(lowFirst).setZoom(10);
+			const highFirst = new LayerGroup([high(), low()]).addTo(map);
+			expect(map.getZoom()).to.equal(10);
+
+			map.removeLayer(highFirst).addLayer(lowFirst).removeLayer(lowFirst);
+			expect(map.getZoom()).to.equal(10);
+
+			map.setZoom(1).addLayer(highFirst);
+			expect(map.getZoom()).to.equal(2);
 		});
 
 		it('doesn\'t update zoom levels when min and max zoom are both NaN in a layer that is added to map', () => {
