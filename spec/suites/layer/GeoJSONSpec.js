@@ -614,6 +614,39 @@ describe('LayerGroup#toGeoJSON', () => {
 		expect(new GeoJSON(json).toGeoJSON()).to.eql(json);
 	});
 
+	it('keeps the order of GeometryCollection members that are groups', () => {
+		const json = {
+			type: 'FeatureCollection',
+			features: [{
+				type: 'Feature',
+				geometry: {
+					type: 'GeometryCollection',
+					geometries: [{
+						type: 'Point',
+						coordinates: [10, 20]
+					}, {
+						type: 'MultiPoint',
+						coordinates: [[30, 40]]
+					}, {
+						type: 'LineString',
+						coordinates: [[50, 60], [70, 80]]
+					}, {
+						type: 'GeometryCollection',
+						geometries: [{
+							type: 'Point',
+							coordinates: [90, 10]
+						}]
+					}]
+				},
+				properties: {
+					name: 'Test'
+				}
+			}]
+		};
+
+		expect(new GeoJSON(json).toGeoJSON()).to.eql(json);
+	});
+
 	it('omits layers which do not implement toGeoJSON', () => {
 		const tileLayer = new TileLayer(),
 		layerGroup = new LayerGroup([tileLayer]);
