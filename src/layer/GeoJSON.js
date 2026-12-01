@@ -1,3 +1,4 @@
+import * as Util from '../core/Util.js';
 import {FeatureGroup} from './FeatureGroup.js';
 import {LayerGroup} from './LayerGroup.js';
 import {Marker} from './marker/Marker.js';
@@ -203,6 +204,8 @@ export class GeoJSON extends FeatureGroup {
 				if (geoLayer) {
 					// so toGeoJSON exports MultiPoint and GeometryCollection members with their own type
 					geoLayer.feature = GeoJSON.asFeature(g);
+					// groups keep their layers by id, so number the members in input order
+					Util.stamp(geoLayer);
 					layers.push(geoLayer);
 				}
 			}
