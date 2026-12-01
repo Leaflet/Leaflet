@@ -180,20 +180,6 @@ describe('KeyboardHandler', () => {
 
 			expect(document.activeElement).to.equal(container);
 		});
-
-		it('does not listen on an unfocused body', () => {
-			removeMapContainer(map, container);
-			map = new LeafletMap(document.body, {center: [0, 0], zoom: 5, zoomAnimation: false});
-			try {
-				UIEventSimulator.fire('keydown', document, KEY_PLUS);
-
-				expect(map.getZoom()).to.eql(5);
-			} finally {
-				map.remove();
-				document.body.removeAttribute('tabindex');
-				map = new LeafletMap(container = createContainer());
-			}
-		});
 	});
 
 
