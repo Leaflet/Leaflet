@@ -157,6 +157,29 @@ describe('KeyboardHandler', () => {
 
 			expect(map.getCenter().lat).to.eql(0);
 		});
+
+		it('works again when enabled while the map still has focus', () => {
+			container.focus();
+			expect(document.activeElement).to.equal(container);
+
+			map.keyboard.disable();
+			map.keyboard.enable();
+
+			UIEventSimulator.fire('keydown', document, KEY_PLUS);
+
+			expect(map.getZoom()).to.eql(6);
+		});
+
+		it('takes focus on pointerdown again when enabled after the map lost focus while disabled', () => {
+			container.focus();
+			map.keyboard.disable();
+			container.blur();
+			map.keyboard.enable();
+
+			UIEventSimulator.fire('pointerdown', container);
+
+			expect(document.activeElement).to.equal(container);
+		});
 	});
 
 
