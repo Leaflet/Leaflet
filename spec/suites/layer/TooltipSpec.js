@@ -1,4 +1,4 @@
-import {CircleMarker, DomUtil, FeatureGroup, LayerGroup, LeafletMap, Marker, Point, Polygon, Polyline, Rectangle, Tooltip} from 'leaflet';
+import {CircleMarker, DomUtil, FeatureGroup, GeoJSON, ImageOverlay, LayerGroup, LeafletMap, Marker, Point, Polygon, Polyline, Rectangle, Tooltip} from 'leaflet';
 import sinon from 'sinon';
 import UIEventSimulator from 'ui-event-simulator';
 import {createContainer, removeMapContainer, Finger} from '../SpecHelper.js';
@@ -93,6 +93,56 @@ describe('Tooltip', () => {
 
 		element2.blur();
 		expect(map.hasLayer(group._tooltip)).to.be.false;
+	});
+
+	it('opens on focus of a marker added to a layer group later', () => {
+		const group = new GeoJSON().bindTooltip('Tooltip').addTo(map);
+		group.addData({type: 'Point', coordinates: [9.45, 41.18]});
+
+		const element = group.getLayers()[0].getElement();
+
+		element.focus({focusVisible: true});
+		expect(group.isTooltipOpen()).to.be.true;
+
+		element.blur();
+		expect(group.isTooltipOpen()).to.be.false;
+	});
+
+	it('opens on focus of a marker in a nested group', () => {
+		const group = new GeoJSON().addTo(map).bindTooltip('Tooltip');
+		group.addData({type: 'MultiPoint', coordinates: [[9.45, 41.18], [9.46, 41.18]]});
+
+		const [, marker2] = group.getLayers()[0].getLayers();
+		marker2.getElement().focus({focusVisible: true});
+
+		expect(group.isTooltipOpen()).to.be.true;
+		expect(group.getTooltip()._source).to.equal(marker2);
+	});
+
+	it('doesn\'t open on focus of a layer removed from the layer group', () => {
+		const overlay = new ImageOverlay('', [[41, 9], [42, 10]]); // keeps its element when removed from the map
+		const group = new FeatureGroup([overlay]).addTo(map).bindTooltip('Tooltip');
+
+		group.removeLayer(overlay);
+		overlay.addTo(map);
+		overlay.getElement().tabIndex = 0;
+		overlay.getElement().focus({focusVisible: true});
+
+		expect(group.isTooltipOpen()).to.be.false;
+	});
+
+	it('closes when the layer it\'s open on is removed from the layer group', () => {
+		const marker1 = new Marker([41.18, 9.45]);
+		const marker2 = new Marker([41.18, 9.46]);
+		const group = new FeatureGroup([marker1, marker2]).addTo(map).bindTooltip('Tooltip');
+
+		UIEventSimulator.fire('pointerover', marker2.getElement(), {relatedTarget: map._container});
+
+		group.removeLayer(marker1);
+		expect(group.isTooltipOpen()).to.be.true;
+
+		group.removeLayer(marker2);
+		expect(group.isTooltipOpen()).to.be.false;
 	});
 
 	it('opens on marker focus and ignore layers without getElement function', () => {
