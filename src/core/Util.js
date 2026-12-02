@@ -138,19 +138,28 @@ export function setOptions(obj, options) {
 const chainedDefaults = new WeakMap(); // class -> the defaultOptions object it was chained with
 
 // Links the `defaultOptions` of each class in the chain to its parent's, so defaults are inherited and stay live.
+// A class without defaults of its own gets an empty object linked to its parent's, so that a later `mergeOptions`
+// on it changes the defaults that its subclasses and existing instances already inherit from.
 // Done on first use because a static field can't do it in its initializer and stay tree-shakeable.
 /** @param {Function & {defaultOptions?: object}} cls */
 function getDefaultOptions(cls) {
-	const defaults = cls?.defaultOptions;
-	if (defaults && chainedDefaults.get(cls) !== defaults) {
+	if (cls?.defaultOptions && chainedDefaults.get(cls) !== cls.defaultOptions) {
+		/** @type {Array<Function & {defaultOptions?: object}>} */
+		const chain = [];
 		for (let c = cls; c.defaultOptions; c = Object.getPrototypeOf(c)) {
+			chain.unshift(c);
+		}
+		for (const c of chain) {
+			const parentDefaults = Object.getPrototypeOf(c).defaultOptions ?? Object.prototype;
 			if (Object.hasOwn(c, 'defaultOptions')) {
-				Object.setPrototypeOf(c.defaultOptions, Object.getPrototypeOf(c).defaultOptions ?? Object.prototype);
+				Object.setPrototypeOf(c.defaultOptions, parentDefaults);
+			} else {
+				c.defaultOptions = Object.create(parentDefaults);
 			}
 		}
-		chainedDefaults.set(cls, defaults);
+		chainedDefaults.set(cls, cls.defaultOptions);
 	}
-	return defaults;
+	return cls?.defaultOptions;
 }
 
 const templateRe = /\{ *([\w_ -]+?) *\}/g;

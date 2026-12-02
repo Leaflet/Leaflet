@@ -122,6 +122,35 @@ describe('Class', () => {
 			expect(new Child().options.foo).to.eql(5);
 		});
 
+		it('changes the defaults of subclasses of a class without own defaults', () => {
+			class Parent extends Class {
+				static defaultOptions = {foo: 1};
+			}
+			class Child extends Parent {}
+			class GrandChild extends Child {
+				static defaultOptions = {baz: 3};
+			}
+			new GrandChild();
+
+			Child.mergeOptions({bar: 2});
+
+			expect(new GrandChild().options.bar).to.eql(2);
+			expect(new Parent().options.bar).to.be.undefined;
+		});
+
+		it('changes the defaults of existing instances of a class without own defaults', () => {
+			class Parent extends Class {
+				static defaultOptions = {foo: 1};
+			}
+			class Child extends Parent {}
+			const a = new Child();
+
+			Child.mergeOptions({bar: 2});
+
+			expect(a.options.bar).to.eql(2);
+			expect(new Parent().options.bar).to.be.undefined;
+		});
+
 		it('works with the deprecated setDefaultOptions in a static block', () => {
 			class Parent extends Class {
 				static defaultOptions = {foo: 1};
