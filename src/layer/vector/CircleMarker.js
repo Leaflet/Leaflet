@@ -142,9 +142,10 @@ export class CircleMarker extends Path {
 	// Needed by the `Canvas` renderer for interactivity
 	/** @param {Point} p */
 	_containsPoint(p) {
+		// Canvas paints with a minimum radius of one pixel on each axis.
 		const w = this._clickTolerance(),
-		rx = this._pxRadius + w,
-		ry = (this._pxRadiusY ?? this._pxRadius) + w,
+		rx = Math.max(this._pxRadius, 1) + w,
+		ry = Math.max(this._pxRadiusY ?? this._pxRadius, 1) + w,
 		{x, y} = p.subtract(this._point);
 		return (x * ry) ** 2 + (y * rx) ** 2 <= (rx * ry) ** 2;
 	}
