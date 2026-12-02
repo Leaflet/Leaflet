@@ -119,6 +119,30 @@ export class Polygon extends Polyline {
 		return LineUtil.isFlat(this._latlngs[0]) ? this._latlngs[0] : this._latlngs[0][0];
 	}
 
+	_project() {
+		super._project();
+		this._orientRings();
+	}
+
+	// Gives outer rings and holes opposite windings in pixel space, whatever their winding in the latlngs, so that
+	// the `nonzero` fill rule cuts out every hole and fills the overlap of two polygons of a MultiPolygon (#5384).
+	_orientRings() {
+		const latlngs = this._latlngs,
+		polygons = LineUtil.isFlat(latlngs) ? [[latlngs]] : LineUtil.isFlat(latlngs[0]) ? [latlngs] : latlngs;
+		let i = 0;
+
+		for (const polygon of polygons) {
+			for (let j = 0; j < polygon.length; j++) {
+				const ring = this._rings[i++],
+				area = ring ? signedArea(ring) : 0;
+
+				if (area !== 0 && (area > 0) !== (j === 0)) {
+					ring.reverse();
+				}
+			}
+		}
+	}
+
 	_clipPoints() {
 		// polygons need a different clipping algorithm so we redefine that
 
@@ -158,24 +182,39 @@ export class Polygon extends Polyline {
 	// Needed by the `Canvas` renderer for interactivity
 	/** @param {Point} p */
 	_containsPoint(p) {
-		let inside = false;
+		let crossings = 0,
+		winding = 0;
 
 		if (!this._pxBounds?.contains(p)) { return false; }
 
-		// ray casting algorithm for detecting if point is in polygon
+		// ray casting algorithm for detecting if point is in polygon, counting both the crossings (`evenodd`)
+		// and the winding number (`nonzero`)
 		for (const part of this._parts) {
 			for (let j = 0, len = part.length, k = len - 1; j < len; k = j++) {
 				const p1 = part[j],
 				p2 = part[k];
 
 				if (((p1.y > p.y) !== (p2.y > p.y)) && (p.x < (p2.x - p1.x) * (p.y - p1.y) / (p2.y - p1.y) + p1.x)) {
-					inside = !inside;
+					crossings++;
+					winding += p1.y > p.y ? 1 : -1;
 				}
 			}
 		}
+
+		const inside = this.options.fillRule === 'nonzero' ? winding !== 0 : crossings % 2 === 1;
 
 		// also check if it's on polygon stroke
 		return inside || super._containsPoint(p, true);
 	}
 
+}
+
+// Twice the signed area of a ring of pixel points, positive when the ring is clockwise on screen
+/** @param {Point[]} ring */
+function signedArea(ring) {
+	let area = 0;
+	for (let j = 0, len = ring.length, k = len - 1; j < len; k = j++) {
+		area += ring[k].x * ring[j].y - ring[j].x * ring[k].y;
+	}
+	return area;
 }

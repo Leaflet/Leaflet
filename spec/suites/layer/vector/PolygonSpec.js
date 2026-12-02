@@ -1,4 +1,4 @@
-import {LineUtil, LeafletMap, LatLng, Polygon} from 'leaflet';
+import {Canvas, LineUtil, LeafletMap, LatLng, Polygon, SVG} from 'leaflet';
 import {createContainer, removeMapContainer} from '../../SpecHelper.js';
 
 describe('Polygon', () => {
@@ -391,6 +391,75 @@ describe('Polygon', () => {
 			const b = map.getBounds();
 			const poly = new Polygon([b.getSouthWest(), b.getNorthWest(), b.getNorthEast()], {weight: undefined}).addTo(map);
 			expect(poly._parts).to.have.length(1);
+		});
+	});
+
+	describe('fill of holes and overlapping polygons (#5384)', () => {
+		// a square from `[lat, lng]` to `[lat + size, lng + size]`, counterclockwise or clockwise
+		function square(lat, lng, size, clockwise) {
+			const ring = [[lat, lng], [lat, lng + size], [lat + size, lng + size], [lat + size, lng]];
+			return clockwise ? ring.reverse() : ring;
+		}
+
+		const twoSquares = [[square(55, 37, 1)], [square(55.5, 37.5, 1)]], // overlap around [55.75, 37.75]
+		squareWithHole = [square(55, 37, 1.6), square(55.5, 37.5, 0.5)], // hole around [55.75, 37.75], same winding
+		inside = [55.75, 37.75],
+		outside = [55.2, 37.2];
+
+		function area(ring) {
+			let sum = 0;
+			for (let j = 0, k = ring.length - 1; j < ring.length; k = j++) {
+				sum += ring[k].x * ring[j].y - ring[j].x * ring[k].y;
+			}
+			return sum;
+		}
+
+		it('gives holes the opposite winding of their outer ring in pixel space', () => {
+			const poly = new Polygon(squareWithHole).addTo(map);
+			expect(Math.sign(area(poly._rings[0]))).to.equal(-Math.sign(area(poly._rings[1])));
+
+			poly.setLatLngs([squareWithHole[0].toReversed(), squareWithHole[1].toReversed()]);
+			expect(Math.sign(area(poly._rings[0]))).to.equal(-Math.sign(area(poly._rings[1])));
+		});
+
+		it('gives the outer rings of a MultiPolygon the same winding', () => {
+			const poly = new Polygon([[square(55, 37, 1)], [square(55.5, 37.5, 1, true)]]).addTo(map);
+			expect(Math.sign(area(poly._rings[0]))).to.equal(Math.sign(area(poly._rings[1])));
+		});
+
+		[['SVG', SVG], ['Canvas', Canvas]].forEach(([name, Renderer]) => {
+			describe(`with the ${name} renderer`, () => {
+				function isFilled(poly, latlng) {
+					const p = poly._renderer._latLngToLayerPoint(latlng);
+					if (Renderer === SVG) {
+						return poly._path.isPointInFill(new DOMPoint(p.x, p.y));
+					}
+					return poly._containsPoint(p);
+				}
+
+				it('fills the overlap of two polygons with the nonzero rule', () => {
+					const poly = new Polygon(twoSquares, {renderer: new Renderer(), fillRule: 'nonzero'}).addTo(map);
+					expect(isFilled(poly, inside)).to.be.true;
+				});
+
+				it('fills the overlap of two clockwise and counterclockwise polygons with the nonzero rule', () => {
+					const latlngs = [[square(55, 37, 1)], [square(55.5, 37.5, 1, true)]];
+					const poly = new Polygon(latlngs, {renderer: new Renderer(), fillRule: 'nonzero'}).addTo(map);
+					expect(isFilled(poly, inside)).to.be.true;
+				});
+
+				it('cuts out a hole with the same winding as its outer ring with the nonzero rule', () => {
+					const poly = new Polygon(squareWithHole, {renderer: new Renderer(), fillRule: 'nonzero'}).addTo(map);
+					expect(isFilled(poly, inside)).to.be.false;
+					expect(isFilled(poly, outside)).to.be.true;
+				});
+
+				it('keeps the evenodd rule as it was', () => {
+					const poly = new Polygon(twoSquares, {renderer: new Renderer(), fillRule: 'evenodd'}).addTo(map);
+					expect(isFilled(poly, inside)).to.be.false;
+					expect(isFilled(poly, outside)).to.be.true;
+				});
+			});
 		});
 	});
 });
