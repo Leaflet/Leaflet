@@ -131,6 +131,20 @@ describe('Tooltip', () => {
 		expect(group.isTooltipOpen()).to.be.false;
 	});
 
+	it('opens on focus of a layer added to the layer group while it\'s not on the map once it is', () => {
+		const marker = new Marker([41.18, 9.45]).addTo(map);
+		const group = new FeatureGroup().bindTooltip('Tooltip');
+		group.addLayer(marker);
+
+		marker.getElement().focus({focusVisible: true});
+		expect(group.isTooltipOpen()).to.be.false;
+
+		marker.getElement().blur();
+		group.addTo(map);
+		marker.getElement().focus({focusVisible: true});
+		expect(group.isTooltipOpen()).to.be.true;
+	});
+
 	it('closes when the layer it\'s open on is removed from the layer group', () => {
 		const marker1 = new Marker([41.18, 9.45]);
 		const marker2 = new Marker([41.18, 9.46]);

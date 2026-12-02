@@ -364,7 +364,8 @@ export class Layer extends LayerBase {
 	/** @param {LeafletEvent & {layer: Layer}} e */
 	_onGroupLayerChange({type, layer}) {
 		const removed = type === 'layerremove';
-		this._addFocusListenersOnLayer(layer, removed);
+		// like the other focus listeners, only while the group is on the map, where the tooltip can open
+		if (removed || this._map) { this._addFocusListenersOnLayer(layer, removed); }
 		if (removed && this._tooltip?._source === layer) { this.closeTooltip(); }
 	}
 
