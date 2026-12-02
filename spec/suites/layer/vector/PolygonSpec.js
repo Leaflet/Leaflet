@@ -454,6 +454,14 @@ describe('Polygon', () => {
 					expect(isFilled(poly, outside)).to.be.true;
 				});
 
+				it('fills the overlap of two polygons and cuts out holes by default', () => {
+					const multi = new Polygon(twoSquares, {renderer: new Renderer()}).addTo(map),
+					holed = new Polygon(squareWithHole, {renderer: new Renderer()}).addTo(map);
+					expect(isFilled(multi, inside)).to.be.true;
+					expect(isFilled(holed, inside)).to.be.false;
+					expect(isFilled(holed, outside)).to.be.true;
+				});
+
 				it('keeps the evenodd rule as it was', () => {
 					const poly = new Polygon(twoSquares, {renderer: new Renderer(), fillRule: 'evenodd'}).addTo(map);
 					expect(isFilled(poly, inside)).to.be.false;

@@ -292,6 +292,10 @@ Map and layer options:
   zoom level from the server. If you added 1 to them to work around this, remove it.
 - **Silent:** `detectRetina` applies only at a device pixel ratio of 1.5 or higher. 1.x used it on any screen above 1,
   so screens scaled to 125% now get regular tiles, with readable labels.
+- **Silent:** polygons default to `fillRule: 'nonzero'` instead of `'evenodd'`, and their rings are drawn with
+  outer rings and holes wound in opposite directions. Holes are still cut out, and where two polygons of a
+  MultiPolygon overlap the overlap is now filled instead of left empty. Only self-intersecting rings and overlapping
+  holes look different; set `fillRule: 'evenodd'` to get the 1.x fill back.
 - **Silent:** `tooltipAnchor` is mirrored for tooltips with `direction: 'left'`, not only for `auto` ones that open to
   the left. It's ignored for `top` and `bottom` tooltips, which now attach to the middle of the icon's top or bottom
   edge, and only its `y` applies to `center` ones. If you tuned `tooltipAnchor` or `offset` to make these directions

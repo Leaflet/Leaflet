@@ -11,7 +11,15 @@ import {latLngsToCoords, getFeature} from '../GeoJSONUtil.js';
 
 /** @satisfies {Defaults<PolylineOptions>} */
 const defaultOptions = {
-	fill: true
+	fill: true,
+
+	/**
+	 * How the inside of the polygon is determined. With `'nonzero'`, holes are cut out and overlapping polygons
+	 * of a MultiPolygon are filled whatever the winding order of their rings. `'evenodd'` leaves the parts where
+	 * two polygons overlap empty.
+	 * @type {'nonzero' | 'evenodd'}
+	 */
+	fillRule: 'nonzero'
 };
 
 /**

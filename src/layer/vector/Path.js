@@ -61,7 +61,8 @@ const defaultOptions = {
 
 	/**
 	 * A string that defines [how the inside of a
-	 * shape](https://developer.mozilla.org/docs/Web/SVG/Attribute/fill-rule) is determined.
+	 * shape](https://developer.mozilla.org/docs/Web/SVG/Attribute/fill-rule) is determined. Polygons default to
+	 * `'nonzero'`.
 	 * @type {'nonzero' | 'evenodd'}
 	 */
 	fillRule: 'evenodd',
