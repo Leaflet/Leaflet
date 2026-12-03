@@ -146,6 +146,27 @@ describe('ScrollWheelZoomHandler', () => {
 		expect(map.getZoom()).to.be.greaterThan(zoom2);
 	});
 
+	it('waits wheelDebounceTime after being disabled and enabled during a wheel gesture', () => {
+		clock = sinon.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'Date'], now: 1e6});
+		const zoom = map.getZoom();
+		const zoomend = sinon.spy();
+		map.on('zoomend', zoomend);
+
+		UIEventSimulator.fire('wheel', container, scrollIn);
+		map.scrollWheelZoom.disable();
+		clock.tick(1000);
+		map.scrollWheelZoom.enable();
+		expect(map.getZoom()).to.equal(zoom);
+
+		UIEventSimulator.fire('wheel', container, scrollIn);
+		clock.tick(0);
+		expect(zoomend.called).to.be.false;
+
+		clock.tick(map.options.wheelDebounceTime);
+		expect(zoomend.calledOnce).to.be.true;
+		expect(map.getZoom()).to.be.greaterThan(zoom);
+	});
+
 	it('sets originalEvent to the wheel event in move and zoom events', (done) => {
 		const log = [];
 		map.on('movestart move moveend zoomstart zoom zoomend', e => log.push(e.originalEvent));
