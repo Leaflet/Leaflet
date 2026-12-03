@@ -182,6 +182,28 @@ describe('KeyboardHandler', () => {
 		});
 	});
 
+	describe('before the map has a view', () => {
+		it('ignores arrow and zoom keys', () => {
+			map.remove();
+			map = new LeafletMap(container, {zoomAnimation: false});
+			map.keyboard._onFocus();
+
+			const onError = sinon.spy(e => e.preventDefault());
+			window.addEventListener('error', onError);
+			try {
+				UIEventSimulator.fire('keydown', document, KEY_ARROW_LEFT);
+				UIEventSimulator.fire('keydown', document, KEY_PLUS);
+			} finally {
+				window.removeEventListener('error', onError);
+			}
+			expect(onError.called).to.be.false;
+
+			// a zoom key used to set the zoom to NaN, so this ended at Infinity
+			map.fitBounds([[0, 0], [10, 10]]);
+			expect(Number.isFinite(map.getZoom())).to.be.true;
+		});
+	});
+
 
 	describe('popup closing', () => {
 		it('closes a popup when pressing escape', () => {

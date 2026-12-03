@@ -106,7 +106,8 @@ export class KeyboardHandler extends Handler {
 
 	/** @param {KeyboardEvent} e */
 	_onKeyDown(e) {
-		if (e.altKey || e.ctrlKey || e.metaKey) { return; }
+		// the map can be focused before it has a view to pan or zoom
+		if (e.altKey || e.ctrlKey || e.metaKey || !this._map._loaded) { return; }
 
 		const key = e.key,
 		map = this._map,
