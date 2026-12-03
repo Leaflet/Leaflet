@@ -59,7 +59,10 @@ export class ScaleControl extends Control {
 
 		this._addScales(options, `${className}-line`, container);
 
-		map.whenReady(this._update, this);
+		// before the map is loaded, the initial setView fires move/moveend
+		if (map._loaded) {
+			this._update();
+		}
 
 		return container;
 	}
