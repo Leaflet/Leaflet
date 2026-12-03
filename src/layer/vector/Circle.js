@@ -41,9 +41,10 @@ export class Circle extends CircleMarker {
 		/** @type {PointExpression} */
 		const half = [this._pxRadius, this._pxRadiusY ?? this._pxRadius];
 
+		// the point is in the renderer's path view, which can lag behind the map's, e.g. on moveend after a view reset
 		return new LatLngBounds(
-			this._map.layerPointToLatLng(this._point.subtract(half)),
-			this._map.layerPointToLatLng(this._point.add(half)));
+			this._renderer._layerPointToLatLng(this._point.subtract(half)),
+			this._renderer._layerPointToLatLng(this._point.add(half)));
 	}
 
 	_project() {
