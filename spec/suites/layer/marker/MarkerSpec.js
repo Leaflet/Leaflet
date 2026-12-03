@@ -418,6 +418,15 @@ describe('Marker', () => {
 			expect(container.style.transform).not.to.equal(before);
 		});
 
+		it('doesn\'t throw on setRotation with a tooltip that isn\'t open', () => {
+			const marker = new Marker([0, 0]).addTo(map).bindTooltip('Hi');
+			expect(() => marker.setRotation(90)).not.to.throw();
+
+			marker.openTooltip().closeTooltip();
+			expect(() => marker.setRotation(45)).not.to.throw();
+			expect(marker._icon.style.transform).to.contain('rotate(45deg)');
+		});
+
 		it('doesn\'t move the icon during a zoom animation', async () => {
 			const marker = new Marker([10, 10], {rotation: 0}).addTo(map);
 			let before, during;
