@@ -2126,7 +2126,6 @@ export class LeafletMap extends Evented {
 		this._container = container;
 
 		enablePointerDetection(container);
-		DomEvent.on(container, 'scroll', this._onScroll, this);
 		this._containerId = Util.stamp(container);
 
 		if (!container.hasAttribute('role')) {
@@ -2427,6 +2426,7 @@ export class LeafletMap extends Evented {
 
 		onOff(this._container, 'click dblclick pointerdown pointerup ' +
 			'pointerover pointerout pointermove contextmenu keydown keyup', this._handleDOMEvent, this);
+		onOff(this._container, 'scroll', this._onScroll, this);
 
 		if (this.options.trackResize) {
 			if (!remove) {

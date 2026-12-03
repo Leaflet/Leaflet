@@ -168,6 +168,25 @@ describe('Map', () => {
 			expect(spy.called).to.be.false;
 		});
 
+		it('stops resetting the container scroll', () => {
+			const setScroll = (y) => {
+				container.scrollTop = y;
+				container.dispatchEvent(new Event('scroll'));
+			};
+			const content = document.createElement('div');
+			content.style.height = '2000px';
+			container.append(content);
+
+			setScroll(100);
+			expect(container.scrollTop).to.equal(0);
+
+			map.remove();
+			map = null;
+
+			setScroll(100);
+			expect(container.scrollTop).to.equal(100);
+		});
+
 		it('leaves handlers disabled when a handler re-enables another on disable', () => {
 			class GestureHandler extends Handler {
 				addHooks() { this._map.scrollWheelZoom.disable(); }
