@@ -84,12 +84,15 @@ export class WMSTileLayer extends TileLayer {
 	constructor(url, options) {
 		super(url, /** @type {Partial<O & WMSTileLayerDefaults>} */ (options));
 
+		// Use the class of this layer, so that subclasses can add options and override the default WMS params.
+		const Klass = /** @type {typeof WMSTileLayer} */ (this.constructor);
+
 		/** @type {WMSParams} */
-		const wmsParams = {...WMSTileLayer.defaultWmsParams};
+		const wmsParams = {...Klass.defaultWmsParams};
 
 		// Options that are unknown in the defaults chain are considered WMS params.
-		for (const [key, value] of Object.entries(options)) {
-			if (!(key in WMSTileLayer.defaultOptions)) {
+		for (const [key, value] of Object.entries(options ?? {})) {
+			if (!(key in Klass.defaultOptions)) {
 				wmsParams[key] = value;
 			}
 		}

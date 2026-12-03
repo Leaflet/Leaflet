@@ -24,6 +24,31 @@ describe('WMSTileLayer', () => {
 			expect(new WMSTileLayer('/wms', {detectRetina: true}).wmsParams.width).to.equal(256);
 			dpr.restore();
 		});
+
+		it('does not send options of a subclass as WMS params', () => {
+			class TimeWMSTileLayer extends WMSTileLayer {
+				static defaultOptions = {timeDimension: null};
+			}
+			const layer = new TimeWMSTileLayer('/wms', {layers: 'a', timeDimension: 'x'});
+			expect(layer.wmsParams.layers).to.equal('a');
+			expect(layer.wmsParams).not.to.have.property('timeDimension');
+			expect(layer.options.timeDimension).to.equal('x');
+		});
+
+		it('uses the default WMS params of a subclass', () => {
+			class PngWMSTileLayer extends WMSTileLayer {
+				static defaultWmsParams = {...WMSTileLayer.defaultWmsParams, format: 'image/png'};
+			}
+			expect(new PngWMSTileLayer('/wms', {layers: 'a'}).wmsParams.format).to.equal('image/png');
+		});
+
+		it('does not throw without options', () => {
+			expect(new WMSTileLayer('/wms').wmsParams).to.eql({
+				...WMSTileLayer.defaultWmsParams,
+				width: 256,
+				height: 256
+			});
+		});
 	});
 
 	describe('#getTileUrl', () => {
