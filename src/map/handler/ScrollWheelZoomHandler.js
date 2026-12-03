@@ -13,6 +13,8 @@ export class ScrollWheelZoomHandler extends Handler {
 	removeHooks() {
 		DomEvent.off(this._map._container, 'wheel', this._onWheelScroll, this);
 		clearTimeout(this._timer);
+		// the cleared timer won't reach _performZoom, so start the next wheel gesture with a fresh debounce
+		this._startTime = null;
 	}
 
 	/** @param {WheelEvent} e */
