@@ -1,4 +1,6 @@
 import {LeafletMap, ScaleControl} from 'leaflet';
+import sinon from 'sinon';
+import {createContainer, removeMapContainer} from '../SpecHelper.js';
 
 describe('ScaleControl', () => {
 	it('can be added to an unloaded map', () => {
@@ -22,5 +24,36 @@ describe('ScaleControl', () => {
 
 		expect([1, 1.5, 2.9, 4, 7, 12, 350, 999, 1000, 4800].map(n => scale._getRoundNum(n)))
 			.to.eql([1, 1, 2, 3, 5, 10, 300, 500, 1000, 3000]);
+	});
+
+	it('doesn\'t throw when removed before the map loads', () => {
+		const container = createContainer();
+		const map = new LeafletMap(container);
+		try {
+			const scale = new ScaleControl().addTo(map);
+			scale.remove();
+
+			expect(() => map.setView([0, 0], 5)).not.to.throw();
+		} finally {
+			removeMapContainer(map, container);
+		}
+	});
+
+	it('updates once when an unloaded map gets its initial view', () => {
+		for (const options of [{}, {updateWhenIdle: true}]) {
+			const container = createContainer();
+			const map = new LeafletMap(container);
+			try {
+				const scale = new ScaleControl(options);
+				const updateSpy = sinon.spy(scale, '_update');
+				scale.addTo(map);
+
+				map.setView([0, 0], 5);
+				expect(scale._mScale.textContent).to.not.equal('');
+				expect(updateSpy.calledOnce).to.be.true;
+			} finally {
+				removeMapContainer(map, container);
+			}
+		}
 	});
 });
