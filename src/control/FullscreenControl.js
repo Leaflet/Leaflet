@@ -111,11 +111,12 @@ export class FullscreenControl extends Control {
 	}
 
 	/**
-	 * Enters fullscreen mode if `on` is `true`, or exits it otherwise. Does nothing if the map is already in that mode.
+	 * Enters fullscreen mode if `on` is `true`, or exits it otherwise. Does nothing if the map is already in that mode
+	 * or the control isn't on a map.
 	 * @param {boolean} on
 	 */
 	setFullscreen(on) {
-		if (on === this._fullscreen) { return this; }
+		if (!this._map || on === this._fullscreen) { return this; }
 		if (!on) {
 			if (this._pseudo) {
 				this._setPseudo(false);
