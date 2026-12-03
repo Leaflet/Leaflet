@@ -1252,13 +1252,13 @@ export class LeafletMap extends Evented {
 
 		// keep the exact center for a no-op call (e.g. the initial resize observer callback), since recomputing
 		// it from the pane snaps it to whole pixels
-		if (!newSize.equals(oldSize)) { this._lastCenter = null; }
+		if (newSize.equals(oldSize)) { return this; }
+
+		this._lastCenter = null;
 
 		const oldCenter = oldSize.divideBy(2).round(),
 		newCenter = newSize.divideBy(2).round(),
 		offset = oldCenter.subtract(newCenter);
-
-		if (!offset.x && !offset.y) { return this; }
 
 		if (options.animate && options.pan) {
 			this.panBy(offset);
