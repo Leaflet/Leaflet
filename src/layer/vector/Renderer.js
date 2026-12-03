@@ -90,6 +90,11 @@ export class Renderer extends BlanketOverlay {
 		return this._map.project(latlng, this._pathZoom)._subtract(this._pathOrigin);
 	}
 
+	/** @param {Point} point */
+	_layerPointToLatLng(point) {
+		return this._map.unproject(point.add(this._pathOrigin), this._pathZoom);
+	}
+
 	_updatePaths() {
 		if (this._postponeUpdatePaths) { return; }
 		for (const layer of Object.values(this._layers)) {

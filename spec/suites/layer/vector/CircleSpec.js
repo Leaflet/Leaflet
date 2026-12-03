@@ -40,6 +40,15 @@ describe('Circle', () => {
 			expect(bounds.getNorthEast()).nearLatLng([50.00179, 30.00279]);
 		});
 
+		it('returns bounds in a moveend listener after a zoom without animation', () => {
+			let bounds;
+			map.on('moveend', () => { bounds = circle.getBounds(); });
+			map.setZoom(10, {animate: false});
+
+			expect(bounds.getSouthWest()).nearLatLng([49.99820, 29.99720]);
+			expect(bounds.getNorthEast()).nearLatLng([50.00179, 30.00279]);
+		});
+
 		it('returns bounds when not added to a map', () => {
 			const bounds = new Circle([50, 30], {radius: 200}).getBounds();
 
