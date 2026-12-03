@@ -45,12 +45,14 @@ export class MarkerDrag extends Handler {
 	removeHooks() {
 		this._keyDrag = false; // disabling the Draggable below ends a keyboard drag in progress, as it does a pointer drag
 
+		// disable before unsubscribing, so a drag in progress still ends with dragend and stops autoPan
+		this._draggable.disable();
 		this._draggable.off({
 			dragstart: this._onDragStart,
 			predrag: this._onPreDrag,
 			drag: this._onDrag,
 			dragend: this._onDragEnd
-		}, this).disable();
+		}, this);
 
 		DomEvent.off(this._draggable._element, 'keydown keyup blur', this._onKey, this);
 
