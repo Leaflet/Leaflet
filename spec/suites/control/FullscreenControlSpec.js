@@ -88,6 +88,16 @@ describe('FullscreenControl', () => {
 		expect(container.classList.contains('leaflet-fullscreen-on')).to.equal(false);
 	});
 
+	it('does nothing when not on a map', () => {
+		const control = new FullscreenControl({pseudo: true});
+		expect(() => control.toggle().setFullscreen(false)).not.to.throw();
+
+		control.addTo(map).remove();
+		expect(() => control.toggle()).not.to.throw();
+		expect(control.isFullscreen()).to.equal(false);
+		expect(container.classList.contains('leaflet-pseudo-fullscreen')).to.equal(false);
+	});
+
 	it('fullscreens a given container', () => {
 		const parent = document.createElement('div'),
 		control = new FullscreenControl({container: parent, pseudo: true}).addTo(map).toggle();
