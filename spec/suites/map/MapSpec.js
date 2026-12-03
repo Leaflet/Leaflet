@@ -1635,6 +1635,19 @@ describe('Map', () => {
 			expect(spy.called).to.be.true;
 		});
 
+		it('emits resize, move and moveend events if the size has changed without moving the center pixel', () => {
+			const resize = sinon.spy(), move = sinon.spy(), moveend = sinon.spy();
+			map.on({resize, move, moveend});
+
+			container.style.width = `${origWidth - 1}px`;
+			map.invalidateSize();
+
+			expect(resize.calledOnce).to.be.true;
+			expect(resize.firstCall.args[0].newSize.x).to.equal(origWidth - 1);
+			expect(move.calledOnce).to.be.true;
+			expect(moveend.calledOnce).to.be.true;
+		});
+
 		it('debounces the moveend event if the debounceMoveend option is given', () => {
 			const spy = sinon.spy();
 			map.on('moveend', spy);
