@@ -107,7 +107,8 @@ export class Layer extends LayerBase {
 		this.on({
 			click: this._openPopup,
 			remove: this.closePopup,
-			move: this._movePopup
+			move: this._movePopup,
+			layerremove: this._onPopupLayerRemove
 		});
 
 		return this;
@@ -122,7 +123,8 @@ export class Layer extends LayerBase {
 			this.off({
 				click: this._openPopup,
 				remove: this.closePopup,
-				move: this._movePopup
+				move: this._movePopup,
+				layerremove: this._onPopupLayerRemove
 			});
 			const el = this.getElement?.();
 			el?.removeAttribute('aria-expanded');
@@ -219,6 +221,14 @@ export class Layer extends LayerBase {
 	/** @param {{latlng: LatLng}} e */
 	_movePopup(e) {
 		/** @type {Popup} */ (this._popup).setLatLng(e.latlng);
+	}
+
+	// a group doesn't get the `remove` event of its members, so close the popup here once the layer it's open on is
+	// off the map: the removed layer itself, or a marker inside it when it's a nested group like a GeoJSON MultiPoint
+	_onPopupLayerRemove() {
+		if (this._popup?._source && !this._popup._source._map) {
+			this.closePopup();
+		}
 	}
 
 	/**

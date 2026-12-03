@@ -1,4 +1,4 @@
-import {DivIcon, DomUtil, FeatureGroup, DefaultIcon, LeafletMap, Marker, Point, Polygon, Popup} from 'leaflet';
+import {DivIcon, DomUtil, FeatureGroup, DefaultIcon, GeoJSON, LeafletMap, Marker, Point, Polygon, Popup} from 'leaflet';
 import sinon from 'sinon';
 import {onTestFinished} from 'vitest';
 import UIEventSimulator from 'ui-event-simulator';
@@ -196,6 +196,34 @@ describe('Popup', () => {
 		});
 		expect(map.hasLayer(group._popup)).to.be.true;
 		expect(group._popup._contentNode.innerHTML).to.equal('I\'m marker 2.');
+	});
+
+	it('closes when the layer it\'s open on is removed from the FeatureGroup', () => {
+		const marker1 = new Marker(center);
+		const marker2 = new Marker([54.6, 38.2]);
+		const group = new FeatureGroup([marker1, marker2]).bindPopup('Popup').addTo(map);
+
+		UIEventSimulator.fire('click', marker2._icon);
+		expect(group.isPopupOpen()).to.be.true;
+
+		group.removeLayer(marker1);
+		expect(group.isPopupOpen()).to.be.true;
+
+		group.removeLayer(marker2);
+		expect(group.isPopupOpen()).to.be.false;
+	});
+
+	it('closes when the layer it\'s open on is removed with a nested group', () => {
+		const geojson = new GeoJSON({type: 'MultiPoint', coordinates: [[37.6, 55.8], [38.2, 54.6]]})
+			.bindPopup('Popup')
+			.addTo(map);
+		const marker = geojson.getLayers()[0].getLayers()[1];
+
+		UIEventSimulator.fire('click', marker._icon);
+		expect(geojson.isPopupOpen()).to.be.true;
+
+		geojson.clearLayers();
+		expect(geojson.isPopupOpen()).to.be.false;
 	});
 
 	it('should use a function for popup content when a source is passed to Popup', () => {
