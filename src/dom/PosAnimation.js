@@ -39,8 +39,7 @@ export class PosAnimation extends Evented {
 	stop() {
 		if (!this._inProgress) { return; }
 
-		this._step(true);
-		this._complete();
+		this._complete(true);
 	}
 
 	_animate() {
@@ -50,17 +49,18 @@ export class PosAnimation extends Evented {
 		this._step();
 	}
 
-	/** @param {boolean} [round] */
-	_step(round) {
-		const elapsed = (Date.now()) - this._startTime,
-		duration = this._duration * 1000;
-
-		if (elapsed < duration) {
-			this._runFrame(this._easeOut(elapsed / duration), round);
+	_step() {
+		const progress = this._progress();
+		if (progress < 1) {
+			this._runFrame(progress);
 		} else {
-			this._runFrame(1);
 			this._complete();
 		}
+	}
+
+	_progress() {
+		const t = (Date.now() - this._startTime) / (this._duration * 1000);
+		return t < 1 ? this._easeOut(t) : 1;
 	}
 
 	/**
@@ -76,10 +76,13 @@ export class PosAnimation extends Evented {
 		this.fire('step');
 	}
 
-	_complete() {
+	/** @param {boolean} [round] */
+	_complete(round) {
+		// finish the run before the final frame, so that its listeners can start a new run without it being cancelled
 		cancelAnimationFrame(this._animId);
-
 		this._inProgress = false;
+
+		this._runFrame(this._progress(), round);
 		this.fire('end');
 	}
 
