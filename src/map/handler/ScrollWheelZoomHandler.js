@@ -8,6 +8,8 @@ export class ScrollWheelZoomHandler extends Handler {
 
 		/** @type {number} */
 		this._delta = 0;
+		/** @type {boolean} */
+		this._shiftKey = false;
 	}
 
 	removeHooks() {
@@ -24,6 +26,8 @@ export class ScrollWheelZoomHandler extends Handler {
 		const debounce = this._map.options.wheelDebounceTime;
 
 		this._delta += delta;
+		// Shift counts only on events that scroll, so one that adds nothing can't change the zoom step
+		if (delta) { this._shiftKey = e.shiftKey; }
 		// resolving the container point reads layout, so defer it to _performZoom
 		/** @type {WheelEvent} */
 		this._lastEvent = e;
@@ -54,7 +58,7 @@ export class ScrollWheelZoomHandler extends Handler {
 		// with reduced motion, only zooms by up to one level are animated, so a hard scroll is capped to that
 		d5 = map._prefersReducedMotion() ? Math.min(d4, 1) : d4,
 		// Shift zooms three times as much, like with the zoom buttons and the keyboard
-		d6 = this._lastEvent.shiftKey && map.options.shiftWheelZoom ? 3 * d5 : d5,
+		d6 = this._shiftKey && map.options.shiftWheelZoom ? 3 * d5 : d5,
 		delta = map._limitZoom(zoom + (this._delta > 0 ? d6 : -d6)) - zoom;
 
 		this._delta = 0;

@@ -175,6 +175,38 @@ describe('ScrollWheelZoomHandler', () => {
 		expect(map.getZoom()).to.equal(12);
 	});
 
+	it('follows the larger axis with Shift held, so a little vertical jitter doesn\'t flip the zoom', () => {
+		clock = sinon.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'Date']});
+		map.setZoom(10, {animate: false});
+		clock.tick(300);
+
+		UIEventSimulator.fire('wheel', container, {deltaX: -120, deltaY: 1, deltaMode: 0, shiftKey: true});
+		clock.tick(100);
+		expect(map.getZoom()).to.equal(13);
+
+		clock.tick(300);
+		UIEventSimulator.fire('wheel', container, {deltaX: 120, deltaY: -1, deltaMode: 0, shiftKey: true});
+		clock.tick(100);
+		expect(map.getZoom()).to.equal(10);
+	});
+
+	it('takes Shift from the wheel events that scroll, not from ones that add nothing', () => {
+		clock = sinon.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'Date']});
+		map.setZoom(10, {animate: false});
+		clock.tick(300);
+
+		UIEventSimulator.fire('wheel', container, {deltaX: -120, deltaMode: 0, shiftKey: true});
+		UIEventSimulator.fire('wheel', container, {deltaX: -10, deltaMode: 0});
+		clock.tick(100);
+		expect(map.getZoom()).to.equal(13);
+
+		clock.tick(300);
+		UIEventSimulator.fire('wheel', container, scrollIn);
+		UIEventSimulator.fire('wheel', container, {deltaY: 0, deltaMode: 0, shiftKey: true});
+		clock.tick(100);
+		expect(map.getZoom()).to.equal(14);
+	});
+
 	it('ignores wheel zooms right after a zoom without animation, like an animated zoom does', () => {
 		clock = sinon.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'Date']});
 		const zoom = map.getZoom();
