@@ -1,7 +1,9 @@
 # Leaflet
 
 Leaflet aims to stay simple, lightweight and fast. Prefer the smallest change that solves the problem, keep new API
-minimal, and consider whether a feature belongs in a plugin rather than core.
+minimal, and consider whether a feature belongs in a plugin rather than core. Only propose changes for real user
+needs: state the real-world scenario in the PR, check that existing code doesn't already cover it, and keep the added
+code proportional.
 
 Plain ES modules with JSDoc types; there is no compile step for `src`. The API reference is generated from the JSDoc
 comments, so treat comments on public options, methods and events as user-facing docs. Indent with tabs.
