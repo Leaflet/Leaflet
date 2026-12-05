@@ -520,6 +520,18 @@ describe('Marker', () => {
 			expect(spy.called).to.be.false;
 		});
 
+		it('prevents page scrolling while Space is held on a marker', () => {
+			const spy = sinon.spy();
+			const marker = new Marker([0, 0]).addTo(map);
+			marker.on('click', spy);
+
+			const event = new KeyboardEvent('keydown', {key: ' ', repeat: true, cancelable: true});
+			marker.getElement().dispatchEvent(event);
+
+			expect(event.defaultPrevented).to.be.true;
+			expect(spy.called).to.be.false;
+		});
+
 		it('fires click on Enter with DivIcon', () => {
 			const spy = sinon.spy();
 			const marker = new Marker([0, 0], {icon: new DivIcon()}).addTo(map);

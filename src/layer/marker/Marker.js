@@ -534,8 +534,9 @@ export class Marker extends Layer {
 	/** @param {KeyboardEvent} e */
 	_onKeyDown(e) {
 		// a key pressed on a focusable element inside a DivIcon (e.g. a <button>) already clicks it natively
-		if (e.target === this._icon && !e.repeat && (e.key === 'Enter' || e.key === ' ')) {
+		if (e.target === this._icon && (e.key === 'Enter' || e.key === ' ')) {
 			e.preventDefault(); // stop Space from scrolling the page
+			if (e.repeat) { return; }
 			this._icon?.click();
 
 			// the popup comes after all markers in the tab order, so move focus into the popup this opened
