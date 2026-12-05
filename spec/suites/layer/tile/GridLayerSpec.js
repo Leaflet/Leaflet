@@ -322,6 +322,31 @@ describe('GridLayer', () => {
 		});
 	});
 
+	describe('when removed while tiles are loading', () => {
+		class PendingGrid extends GridLayer {
+			// never calls done, so the tiles stay loading
+			createTile() {
+				return document.createElement('div');
+			}
+		}
+
+		it('is no longer loading, and fires loading again when added back', () => {
+			map.setView([0, 0], 1);
+			const grid = new PendingGrid().addTo(map);
+			expect(grid.isLoading()).to.be.true;
+
+			map.removeLayer(grid);
+			expect(grid.isLoading()).to.be.false;
+
+			const loading = sinon.spy();
+			grid.on('loading', loading);
+			map.addLayer(grid);
+
+			expect(loading.calledOnce).to.be.true;
+			expect(grid.isLoading()).to.be.true;
+		});
+	});
+
 	describe('zoom animation', () => {
 		let clock;
 		beforeEach(() => { clock = createClock(); });
