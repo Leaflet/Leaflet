@@ -92,6 +92,15 @@ describe('Control', () => {
 		expect(zoomIn.calledOnce).to.equal(true);
 	});
 
+	it('zoom buttons keep the page from scrolling while Space is held', () => {
+		const zoomIn = sinon.spy(map, 'zoomIn'),
+		keydown = new KeyboardEvent('keydown', {key: ' ', repeat: true, bubbles: true, cancelable: true});
+
+		map.zoomControl._zoomInButton.dispatchEvent(keydown);
+		expect(keydown.defaultPrevented).to.equal(true);
+		expect(zoomIn.called).to.equal(false);
+	});
+
 	it('zoom control can be disabled and enabled while not on a map', () => {
 		expect(() => new ZoomControl().disable().enable()).to.not.throw();
 
