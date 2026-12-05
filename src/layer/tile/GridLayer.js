@@ -225,6 +225,8 @@ export class GridLayer extends Layer {
 		map._removeZoomLimit(this);
 		this._container = /** @type {any} */ (null);
 		this._tileZoom = undefined;
+		// the removed tiles won't finish loading, and adding the layer back has to fire `loading` again
+		this._loading = false;
 		cancelAnimationFrame(this._fadePruneFrame);
 		/** @type {number} */
 		this._fadePruneFrame = 0;
