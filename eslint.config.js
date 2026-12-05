@@ -48,6 +48,7 @@ export default [
 			...css.configs.recommended.rules,
 			'css/no-important': 'warn',
 			'css/use-baseline': ['error', {
+				available: 2022, // the same fixed floor as for JS below
 				allowProperties: ['clip', 'outline', 'print-color-adjust', 'user-select', 'word-break'],
 				allowSelectors: ['has']
 			}]

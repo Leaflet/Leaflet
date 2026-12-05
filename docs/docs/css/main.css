@@ -44,6 +44,7 @@ a {
 	color: #178400;
 	text-decoration-thickness: 1px;
 	text-underline-offset: .2em;
+	/* eslint-disable-next-line css/use-baseline -- older browsers just use the full link color */
 	text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
 }
 

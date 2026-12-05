@@ -6,7 +6,8 @@ needs: state the real-world scenario in the PR, check that existing code doesn't
 code proportional.
 
 Plain ES modules with JSDoc types; there is no compile step for `src`. The API reference is generated from the JSDoc
-comments, so treat comments on public options, methods and events as user-facing docs. Indent with tabs.
+comments, so treat comments on public options, methods and events as user-facing docs. Target Baseline 2022 browsers
+(Safari 15.4+), which lint enforces. Indent with tabs.
 
 ## Commands
 
