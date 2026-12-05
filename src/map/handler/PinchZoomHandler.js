@@ -20,11 +20,16 @@ export class PinchZoomHandler extends Handler {
 		this._onPointerEnd();
 	}
 
+	_getPointers() {
+		const container = this._map._container;
+		return getPointers().filter(pointer => container.contains(/** @type {Node | null} */ (pointer.target)));
+	}
+
 	/** @param {PointerEvent} e */
 	_onPointerStart(e) {
 		const map = this._map;
 
-		const pointers = getPointers();
+		const pointers = this._getPointers();
 		if (pointers.length !== 2 || map._animatingZoom || this._zooming) { return; }
 
 		const p1 = map.pointerEventToContainerPoint(pointers[0]);
@@ -64,7 +69,7 @@ export class PinchZoomHandler extends Handler {
 
 	/** @param {PointerEvent} e */
 	_onPointerMove(e) {
-		const pointers = getPointers();
+		const pointers = this._getPointers();
 		if (pointers.length !== 2 || !this._zooming) { return; }
 
 		const map = this._map,
