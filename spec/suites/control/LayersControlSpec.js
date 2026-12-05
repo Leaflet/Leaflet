@@ -458,6 +458,26 @@ describe('LayersControl', () => {
 				done();
 			}, 10);
 		});
+
+		it('cancels a pending delayed collapse when removed', async () => {
+			const layersCtrl = new LayersControl({'Layer 1': new TileLayer('')}, null, {collapsed: true, collapseDelay: 20}).addTo(map).expand();
+			const oldContainer = layersCtrl._container;
+			layersCtrl.collapse();
+			layersCtrl.remove();
+
+			await new Promise((resolve) => { setTimeout(resolve, 40); });
+			expect(oldContainer.classList.contains('leaflet-control-layers-expanded')).to.be.true;
+		});
+
+		it('does not throw when expand or collapse is called while not on a map', () => {
+			const layersCtrl = new LayersControl({'Layer 1': new TileLayer('')});
+			expect(() => layersCtrl.expand()).not.to.throw();
+			expect(() => layersCtrl.collapse()).not.to.throw();
+
+			layersCtrl.addTo(map).remove();
+			expect(() => layersCtrl.expand()).not.to.throw();
+			expect(() => layersCtrl.collapse()).not.to.throw();
+		});
 	});
 
 	describe('keyboard', () => {
