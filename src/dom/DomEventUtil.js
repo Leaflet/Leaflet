@@ -129,8 +129,8 @@ export function clickOnSpace(el) {
  * @param {KeyboardEvent} e
  */
 function _onSpaceKeyDown(e) {
-	if (e.key === ' ' && !e.repeat) {
-		e.preventDefault(); // stop the page from scrolling
-		this.click();
+	if (e.key === ' ') {
+		e.preventDefault(); // stop the page from scrolling, also while the key is held
+		if (!e.repeat) { this.click(); }
 	}
 }
