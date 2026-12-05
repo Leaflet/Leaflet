@@ -48,6 +48,25 @@ describe('PinchZoomHandler', () => {
 		new Finger('touch').moveTo(525, 300).down().moveBy(-200, 0).up();
 	});
 
+	it('does not pinch zoom when the two fingers are on different maps', async () => {
+		const otherContainer = createContainer('300px', '600px');
+		otherContainer.style.left = '700px';
+		const otherMap = new LeafletMap(otherContainer, {pinchZoom: true, zoomAnimation: false}).setView([0, 0], 4);
+		map.setView([0, 0], 4);
+
+		try {
+			await Promise.all([
+				new Finger('touch').moveTo(800, 300).down().moveBy(100, 0).up(),
+				new Finger('touch').moveTo(500, 300).down().moveBy(-250, 0).up()
+			]);
+
+			expect(map.getZoom()).to.equal(4);
+			expect(otherMap.getZoom()).to.equal(4);
+		} finally {
+			removeMapContainer(otherMap, otherContainer);
+		}
+	});
+
 	it('fires zoom event while pinch zoom', (done) => {
 		map.setView([0, 0], 4);
 
