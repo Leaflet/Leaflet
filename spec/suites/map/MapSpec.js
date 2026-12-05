@@ -614,6 +614,18 @@ describe('Map', () => {
 			expect(zoom).to.be.below(5);
 		});
 
+		it('keeps the map where the flyTo animation was stopped', async () => {
+			map.setView([0, 0], 2);
+			map.flyTo([51.505, -0.09], 5);
+			clock.tick(100);
+			await nextFrame();
+
+			const center = map.getCenter();
+			map.stop();
+
+			expect(map.getCenter()).to.be.nearLatLng(center);
+		});
+
 		it('stops the execution of the panTo animation', async () => {
 			map.setView([0, 0], 2);
 			map.panTo([51.505, -0.09]);
