@@ -31,6 +31,17 @@ describe('Path', () => {
 
 			expect(path.bringToBack()).to.equal(path);
 		});
+
+		it('is a no-op when added to an unloaded map', () => {
+			const unloadedContainer = createContainer();
+			const unloadedMap = new LeafletMap(unloadedContainer);
+			try {
+				const path = new Polyline([[1, 2], [3, 4], [5, 6]]).addTo(unloadedMap);
+				expect(path.bringToBack()).to.equal(path);
+			} finally {
+				removeMapContainer(unloadedMap, unloadedContainer);
+			}
+		});
 	});
 
 	describe('#bringToFront', () => {
@@ -66,6 +77,67 @@ describe('Path', () => {
 
 			expect(events).to.eql(['over a', 'out a', 'over a', 'out a', 'over b', 'out b']);
 			expect(a.getElement().parentNode.lastChild).to.equal(b.getElement());
+		});
+
+		it('is a no-op when added to an unloaded map', () => {
+			const unloadedContainer = createContainer();
+			const unloadedMap = new LeafletMap(unloadedContainer);
+			try {
+				const path = new Polyline([[1, 2], [3, 4], [5, 6]]).addTo(unloadedMap);
+				expect(path.bringToFront()).to.equal(path);
+			} finally {
+				removeMapContainer(unloadedMap, unloadedContainer);
+			}
+		});
+	});
+
+	describe('#setStyle', () => {
+		it('updates options before map load without throwing and applies them once loaded', () => {
+			const unloadedContainer = createContainer();
+			const unloadedMap = new LeafletMap(unloadedContainer);
+			try {
+				const marker = new CircleMarker([0, 0], {radius: 10}).addTo(unloadedMap);
+				const circle = new Circle([0, 0], {radius: 1000}).addTo(unloadedMap);
+
+				expect(marker.setStyle({weight: 10, color: 'red'})).to.equal(marker);
+				expect(circle.setStyle({weight: 10, color: 'red'})).to.equal(circle);
+				expect(circle.setStyle({stroke: false})).to.equal(circle);
+
+				unloadedMap.setView([0, 0], 5);
+
+				expect(marker.getElement().getAttribute('stroke')).to.equal('red');
+				expect(marker.getElement().getAttribute('stroke-width')).to.equal('10');
+				expect(marker._pxBounds.getSize().x).to.equal(2 * (10 + 10 / 2));
+
+				expect(circle.getElement().getAttribute('stroke')).to.equal('none');
+				expect(circle._pxBounds.getSize().x).to.equal(2 * circle._pxRadius);
+			} finally {
+				removeMapContainer(unloadedMap, unloadedContainer);
+			}
+		});
+
+		it('does not schedule a Canvas redraw before map load', async () => {
+			const unloadedContainer = createContainer();
+			const renderer = new Canvas();
+			const unloadedMap = new LeafletMap(unloadedContainer, {renderer});
+			try {
+				const path = new Polyline([[1, 2], [3, 4]]).addTo(unloadedMap);
+				expect(path.setStyle({color: 'red'})).to.equal(path);
+				expect(renderer._redrawRequest).to.be.undefined;
+				await new Promise((resolve) => { requestAnimationFrame(resolve); });
+			} finally {
+				removeMapContainer(unloadedMap, unloadedContainer);
+			}
+		});
+
+		it('does not request a Canvas redraw after the path is removed', () => {
+			const renderer = new Canvas();
+			const path = new Polyline([[1, 2], [3, 4]], {renderer}).addTo(map);
+			path.remove();
+
+			const spy = sinon.spy(renderer, '_requestRedraw');
+			expect(path.setStyle({color: 'red'})).to.equal(path);
+			expect(spy.called).to.be.false;
 		});
 	});
 

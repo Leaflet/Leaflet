@@ -134,7 +134,7 @@ export class Path extends Layer {
 	 */
 	setStyle(style) {
 		Util.setOptions(this, style);
-		if (this._renderer) {
+		if (this._map) {
 			this._renderer._updateStyle(this);
 			if (style && (Object.hasOwn(style, 'weight') || Object.hasOwn(style, 'stroke'))) {
 				this._updateBounds();
@@ -145,13 +145,17 @@ export class Path extends Layer {
 
 	/** Brings the layer to the top of all path layers. */
 	bringToFront() {
-		this._renderer?._bringToFront(this);
+		if (this._map) {
+			this._renderer._bringToFront(this);
+		}
 		return this;
 	}
 
 	/** Brings the layer to the bottom of all path layers. */
 	bringToBack() {
-		this._renderer?._bringToBack(this);
+		if (this._map) {
+			this._renderer._bringToBack(this);
+		}
 		return this;
 	}
 
