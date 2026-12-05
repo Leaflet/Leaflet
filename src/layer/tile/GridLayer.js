@@ -964,16 +964,18 @@ export class GridLayer extends Layer {
 	 * @param {HTMLElement} [el]
 	 */
 	_tileReady(coords, err, el) {
+		const tile = this._tiles[this._tileCoordsToKey(coords)];
+		// A redraw can replace the tile at this key before its previous request finishes.
+		if (tile?.coords !== coords) { return; }
+
 		if (err) {
 			this.fire('tileerror', {
 				error: err,
 				tile: el,
 				coords
 			});
+			if (this._tiles[this._tileCoordsToKey(coords)] !== tile) { return; }
 		}
-
-		const tile = this._tiles[this._tileCoordsToKey(coords)];
-		if (!tile) { return; }
 
 		if (!this._map._fadeAnimated) {
 			tile.active = true;
