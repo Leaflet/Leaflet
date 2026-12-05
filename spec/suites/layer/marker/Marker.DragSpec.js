@@ -359,6 +359,21 @@ describe('Marker.Drag', () => {
 			expect(events.slice(8)).to.eql(['movestart', 'dragstart', 'move', 'drag', 'moveend', 'dragend']);
 		});
 
+		it('keeps the drag going when Shift is released while the arrow key is held', () => {
+			const marker = new MyMarker([0, 0], {draggable: true}).addTo(map);
+			const events = [];
+			marker.on('dragstart dragend', e => events.push(e.type));
+
+			key(marker, 'keydown', 'ArrowRight', {shiftKey: true});
+			key(marker, 'keyup', 'Shift');
+			key(marker, 'keydown', 'ArrowRight', {repeat: true});
+			expect(events).to.eql(['dragstart']);
+
+			key(marker, 'keyup', 'ArrowRight');
+			expect(events).to.eql(['dragstart', 'dragend']);
+			expect(marker.getOffset()).to.eql(new Point(40, 0));
+		});
+
 		it('ends the drag when dragging is disabled while a key is held', () => {
 			const marker = new Marker([0, 0], {draggable: true}).addTo(map);
 			const dragstart = sinon.spy();

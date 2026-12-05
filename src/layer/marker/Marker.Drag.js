@@ -154,7 +154,7 @@ export class MarkerDrag extends Handler {
 	}
 
 	// Arrow keys move a focused marker. Holding a key down is one drag, driven through the Draggable like a pointer
-	// drag (so the two can't overlap), and ends on keyup or blur.
+	// drag (so the two can't overlap), and ends when an arrow key is released or on blur.
 	/** @param {KeyboardEvent | FocusEvent} e */
 	_onKey(e) {
 		const k = /** @type {KeyboardEvent} */ (e), // all but blur
@@ -163,7 +163,8 @@ export class MarkerDrag extends Handler {
 		{options, _map: map} = this._marker;
 
 		if (e.type !== 'keydown') {
-			if (this._keyDrag) {
+			// releasing a modifier like Shift while the arrow key is still held doesn't end the drag
+			if (this._keyDrag && (e.type === 'blur' || dir)) {
 				this._keyDrag = false;
 				draggable.finishDrag();
 			}
