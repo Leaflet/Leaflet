@@ -38,7 +38,7 @@ describe('GridLayer', () => {
 			class ManualGridLayer extends GridLayer {
 				createTile(coords, done) {
 					const tile = document.createElement('div');
-					pending.push(() => done(null, tile));
+					pending.push((error = null) => error ? done(error) : done(null, tile));
 					return tile;
 				}
 			}
@@ -91,6 +91,33 @@ describe('GridLayer', () => {
 				expect(tileEls()).to.have.length(oldEls.length);
 				expect(oldEls.some(el => el.isConnected)).to.be.false;
 			});
+
+			function expectObsoleteRequestsIgnored(error) {
+				const oldEls = tileEls();
+				const loaded = sinon.spy(), failed = sinon.spy(), complete = sinon.spy();
+				grid.on('tileload', loaded).on('tileerror', failed).on('load', complete);
+
+				grid.redraw();
+				const obsoleteCallbacks = pending;
+				pending = [];
+				grid.redraw();
+				for (const finish of obsoleteCallbacks) { finish(error); }
+
+				expect(loaded.called).to.be.false;
+				expect(failed.called).to.be.false;
+				expect(complete.called).to.be.false;
+				expect(grid.isLoading()).to.be.true;
+				expect(oldEls.every(el => el.isConnected)).to.be.true;
+
+				loadAll();
+				expect(loaded.callCount).to.equal(oldEls.length);
+				expect(complete.calledOnce).to.be.true;
+				expect(grid.isLoading()).to.be.false;
+				expect(oldEls.some(el => el.isConnected)).to.be.false;
+			}
+
+			it('ignores obsolete completions after another redraw', () => expectObsoleteRequestsIgnored(null));
+			it('ignores obsolete errors after another redraw', () => expectObsoleteRequestsIgnored(new Error('old request failed')));
 
 			it('removes them with the new tiles that leave the view', () => {
 				const oldEls = tileEls();
