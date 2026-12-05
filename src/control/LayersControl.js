@@ -178,6 +178,7 @@ export class LayersControl extends Control {
 
 	/** @param {LeafletMap} map */
 	onRemove(map) {
+		clearTimeout(this._collapseDelayTimeout);
 		map.off('zoomend', this._checkDisabledLayers, this);
 
 		for (const layer of this._layers) {
@@ -221,6 +222,7 @@ export class LayersControl extends Control {
 
 	/** Expand the control container if collapsed. */
 	expand() {
+		if (!this._map) { return this; }
 		clearTimeout(this._collapseDelayTimeout);
 
 		this._container.classList.add('leaflet-control-layers-expanded');
@@ -240,6 +242,7 @@ export class LayersControl extends Control {
 	/** Collapse the control container if expanded. */
 	collapse() {
 		clearTimeout(this._collapseDelayTimeout);
+		if (!this._map) { return this; }
 		if (this.options.collapseDelay > 0) {
 			this._collapseDelayTimeout = setTimeout(() => {
 				this._container.classList.remove('leaflet-control-layers-expanded');
