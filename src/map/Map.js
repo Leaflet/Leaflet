@@ -1289,6 +1289,8 @@ export class LeafletMap extends Evented {
 	 * @category Methods for modifying map state
 	 */
 	stop() {
+		// snap the zoom around where the map is, not where the animation is heading
+		this._targetView = null;
 		this.setZoom(this._limitZoom(this._zoom));
 		if (!this.options.zoomSnap) {
 			this.fire('viewreset');
