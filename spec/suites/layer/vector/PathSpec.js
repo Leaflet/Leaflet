@@ -69,6 +69,39 @@ describe('Path', () => {
 		});
 	});
 
+	describe('off-map', () => {
+		it('is a no-op before map load and preserves setStyle options', () => {
+			const unloadedContainer = createContainer();
+			const unloadedMap = new LeafletMap(unloadedContainer);
+			try {
+				const marker = new CircleMarker([0, 0], {radius: 10}).addTo(unloadedMap);
+				const canvas = new Canvas();
+				const canvasPath = new Polyline([[1, 2], [3, 4]], {renderer: canvas}).addTo(unloadedMap);
+
+				expect(marker.bringToFront()).to.equal(marker);
+				expect(marker.bringToBack()).to.equal(marker);
+				expect(marker.setStyle({weight: 10, color: 'red'})).to.equal(marker);
+				expect(canvasPath.setStyle({color: 'red'})).to.equal(canvasPath);
+				expect(canvas._redrawRequest).to.be.undefined;
+
+				unloadedMap.setView([0, 0], 5);
+				expect(marker.getElement().getAttribute('stroke')).to.equal('red');
+			} finally {
+				removeMapContainer(unloadedMap, unloadedContainer);
+			}
+		});
+
+		it('does not request a Canvas redraw after removal', () => {
+			const renderer = new Canvas();
+			const path = new Polyline([[1, 2], [3, 4]], {renderer}).addTo(map);
+			path.remove();
+
+			const spy = sinon.spy(renderer, '_requestRedraw');
+			expect(path.setStyle({color: 'red'})).to.equal(path);
+			expect(spy.called).to.be.false;
+		});
+	});
+
 	describe('#events', () => {
 		it('fires click event', () => {
 			const spy = sinon.spy();
