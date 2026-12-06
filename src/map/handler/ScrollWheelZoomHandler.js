@@ -19,6 +19,8 @@ export class ScrollWheelZoomHandler extends Handler {
 
 	/** @param {WheelEvent} e */
 	_onWheelScroll(e) {
+		if (!this._map._loaded) { return; }
+
 		const delta = DomEvent.getWheelDelta(e);
 
 		const debounce = this._map.options.wheelDebounceTime;
