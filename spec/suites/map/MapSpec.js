@@ -372,6 +372,17 @@ describe('Map', () => {
 			expect(map._panBy.args[0][1].duration).to.eql(13);
 		});
 
+		it('accepts frozen animation options when changing the view', () => {
+			map.setView([0, 0], 13);
+			const center = new LatLng(51.505, -0.09);
+			const options = Object.freeze({animate: false});
+
+			expect(map.setView(center, 13, options)).to.equal(map);
+			expect(map.getCenter()).to.be.nearLatLng(center);
+			expect(map.setView(center, 14, options)).to.equal(map);
+			expect(map.getZoom()).to.equal(14);
+		});
+
 		it('prevents firing movestart noMoveStart', (done) => {
 			const movestartSpy = sinon.spy();
 			map.on('movestart', movestartSpy);
