@@ -173,11 +173,9 @@ map.on('click', onMapClick);
 
 Each object has its own set of events --- see [documentation](/reference.html) for details. The first argument of the listener function is an event object --- it contains useful information about the event that happened. For example, map click event object (`e` in the example above) has `latlng` property which is a location at which the click occurred.
 
-Let's improve our example by using a popup instead of an alert:
+Let's improve our example by reusing our popup instead of an alert:
 
 ```javascript
-const popup = new Popup();
-
 function onMapClick(e) {
 	popup
 		.setLatLng(e.latlng)
