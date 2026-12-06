@@ -195,7 +195,7 @@ export class LayersControl extends Control {
 	 */
 	addBaseLayer(layer, name) {
 		this._addLayer(layer, name);
-		return (this._map) ? this._update() : this;
+		return this._map ? this._update(true) : this;
 	}
 
 	/**
@@ -205,7 +205,7 @@ export class LayersControl extends Control {
 	 */
 	addOverlay(layer, name) {
 		this._addLayer(layer, name, true);
-		return (this._map) ? this._update() : this;
+		return this._map ? this._update(true) : this;
 	}
 
 	/**
@@ -216,7 +216,7 @@ export class LayersControl extends Control {
 		layer.off('add remove', this._onLayerChange, this);
 
 		this._layers = this._layers.filter(o => o.layer !== layer);
-		return (this._map) ? this._update() : this;
+		return this._map ? this._update(true) : this;
 	}
 
 	/** Expand the control container if collapsed. */
@@ -225,6 +225,12 @@ export class LayersControl extends Control {
 
 		this._container.classList.add('leaflet-control-layers-expanded');
 		if (this._needsUpdate) { this._update(); }
+		this._updateHeight();
+		this._checkDisabledLayers();
+		return this;
+	}
+
+	_updateHeight() {
 		this._section.style.height = '';
 		const acceptableHeight = this._map.getSize().y - (this._container.offsetTop + 50);
 		if (acceptableHeight < this._section.clientHeight) {
@@ -233,8 +239,6 @@ export class LayersControl extends Control {
 		} else {
 			this._section.classList.remove('leaflet-control-layers-scrollbar');
 		}
-		this._checkDisabledLayers();
-		return this;
 	}
 
 	/** Collapse the control container if expanded. */
@@ -336,11 +340,9 @@ export class LayersControl extends Control {
 			this._lastZIndex++;
 			layer.setZIndex(this._lastZIndex);
 		}
-
-		this._expandIfNotCollapsed();
 	}
 
-	_update() {
+	_update(resize = false) {
 		if (!this._container) { return this; }
 
 		// Rebuilding on every layer change makes adding n layers O(n²) (#10266).
@@ -371,6 +373,8 @@ export class LayersControl extends Control {
 		}
 
 		this._separator.style.display = overlaysPresent && baseLayersPresent ? '' : 'none';
+
+		if (resize) { this._updateHeight(); }
 
 		// once for the whole list, as it loops over every input
 		this._checkDisabledLayers();
