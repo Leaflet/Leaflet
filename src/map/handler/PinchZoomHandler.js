@@ -23,6 +23,7 @@ export class PinchZoomHandler extends Handler {
 	/** @param {PointerEvent} e */
 	_onPointerStart(e) {
 		const map = this._map;
+		if (!map._loaded) { return; }
 
 		const pointers = getPointers();
 		if (pointers.length !== 2 || map._animatingZoom || this._zooming) { return; }
