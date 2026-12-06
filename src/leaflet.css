@@ -193,11 +193,11 @@
 	margin-inline-end: 10px;
 }
 
-.leaflet-container:dir(rtl) .leaflet-right .leaflet-control {
+[dir="rtl"] .leaflet-right .leaflet-control {
 	float: left;
 }
 
-.leaflet-container:dir(rtl) .leaflet-left .leaflet-control {
+[dir="rtl"] .leaflet-left .leaflet-control {
 	float: right;
 }
 
