@@ -259,6 +259,24 @@ describe('Marker', () => {
 			expect(oldIcon.hasAttribute('crossorigin')).to.be.false;
 		});
 
+		it('moves an open popup to the new icon\'s popupAnchor', () => {
+			const marker = new Marker([0, 0]).addTo(map).bindPopup('Hi').openPopup();
+			const container = marker.getPopup()._container;
+			const before = container.style.transform;
+
+			marker.setIcon(new DivIcon({popupAnchor: [0, -60]}));
+			expect(container.style.transform).not.to.equal(before);
+		});
+
+		it('moves a permanent tooltip to the new icon', () => {
+			const marker = new Marker([0, 0]).addTo(map).bindTooltip('Hi', {permanent: true, direction: 'top'});
+			const container = marker.getTooltip()._container;
+			const before = container.style.transform;
+
+			marker.setIcon(new DivIcon({iconSize: [40, 80]}));
+			expect(container.style.transform).not.to.equal(before);
+		});
+
 		it('accepts an icon without createShadow', () => {
 			const icon = {options: {}, createIcon: () => document.createElement('div')};
 			const marker = new Marker([0, 0], {icon}).addTo(map);

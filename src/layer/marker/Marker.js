@@ -256,6 +256,8 @@ export class Marker extends Layer {
 		if (this._map) {
 			this._initIcon();
 			this.update();
+			this._popup?._updatePosition();
+			this._tooltip?._updatePosition();
 		}
 
 		return this;
