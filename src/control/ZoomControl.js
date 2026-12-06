@@ -69,7 +69,7 @@ export class ZoomControl extends Control {
 
 	/** @returns {MapListeners} */
 	getEvents() {
-		return {zoomend: this._updateDisabled, zoomlevelschange: this._updateDisabled};
+		return {load: this._updateDisabled, zoomend: this._updateDisabled, zoomlevelschange: this._updateDisabled};
 	}
 
 	/** Disables the zoom buttons. */
@@ -92,7 +92,7 @@ export class ZoomControl extends Control {
 	 */
 	_zoom(e, dir) {
 		const map = this._map;
-		if (!this._disabled && (dir > 0 ? map._zoom < map.getMaxZoom() : map._zoom > map.getMinZoom())) {
+		if (map._loaded && !this._disabled && (dir > 0 ? map._zoom < map.getMaxZoom() : map._zoom > map.getMinZoom())) {
 			map.zoomIn(dir * map.options.zoomDelta * (e.shiftKey ? 3 : 1), {originalEvent: e});
 		}
 	}
@@ -132,7 +132,7 @@ export class ZoomControl extends Control {
 
 		for (const [button, limit] of /** @type {[HTMLElement, number][]} */ ([[this._zoomInButton, map.getMaxZoom()],
 			[this._zoomOutButton, map.getMinZoom()]])) {
-			const disabled = this._disabled || map._zoom === limit;
+			const disabled = !map._loaded || this._disabled || map._zoom === limit;
 			button.classList.toggle('leaflet-disabled', disabled);
 			button.setAttribute('aria-disabled', `${disabled}`);
 		}

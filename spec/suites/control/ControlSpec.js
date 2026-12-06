@@ -101,6 +101,25 @@ describe('Control', () => {
 		expect(zoomIn.called).to.equal(false);
 	});
 
+	it('defers zoom buttons until the map has its first view', () => {
+		map.remove();
+		map = new LeafletMap(container, {zoom: 4, minZoom: 3, maxZoom: 5, zoomAnimation: false});
+		const zoomIn = container.querySelector('.leaflet-control-zoom-in');
+		const zoomOut = container.querySelector('.leaflet-control-zoom-out');
+
+		zoomIn.click();
+		expect(map.getZoom()).to.equal(4);
+		expect(zoomIn.getAttribute('aria-disabled')).to.equal('true');
+		expect(zoomOut.getAttribute('aria-disabled')).to.equal('true');
+
+		map.setView([0, 0]);
+		expect(zoomIn.getAttribute('aria-disabled')).to.equal('false');
+		expect(zoomOut.getAttribute('aria-disabled')).to.equal('false');
+		zoomIn.click();
+		expect(map.getZoom()).to.equal(5);
+		expect(zoomIn.getAttribute('aria-disabled')).to.equal('true');
+	});
+
 	it('zoom control can be disabled and enabled while not on a map', () => {
 		expect(() => new ZoomControl().disable().enable()).to.not.throw();
 
