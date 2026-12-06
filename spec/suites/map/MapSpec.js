@@ -2532,6 +2532,19 @@ describe('Map', () => {
 				fn({code: 2, message: 'Position unavailable'});
 			}).to.not.throw();
 		});
+		it('leaves out the coordinates the device doesn\'t report from locationfound', () => {
+			const spy = sinon.spy();
+			map._locateOptions = {};
+			map.setView([0, 0], 1).on('locationfound', spy);
+			map._handleGeolocationResponse({
+				coords: {latitude: 10, longitude: 20, accuracy: 30, altitude: 40, altitudeAccuracy: null, heading: null, speed: 0},
+				timestamp: 50
+			});
+
+			const e = spy.firstCall.args[0];
+			expect(e).to.include({accuracy: 30, altitude: 40, speed: 0, timestamp: 50});
+			expect(e).not.to.have.any.keys('altitudeAccuracy', 'heading');
+		});
 	});
 
 	describe('#distance', () => {
