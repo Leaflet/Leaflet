@@ -185,12 +185,12 @@
 }
 
 .leaflet-right {
-	right: 0;
+	inset-inline-end: 0;
 }
 
 .leaflet-right .leaflet-control {
-	float: right;
-	margin-right: 10px;
+	float: inline-end;
+	margin-inline-end: 10px;
 }
 
 .leaflet-bottom {
@@ -202,11 +202,11 @@
 }
 
 .leaflet-left {
-	left: 0;
+	inset-inline-start: 0;
 }
 
 .leaflet-left .leaflet-control {
-	margin-left: 10px;
+	margin-inline-start: 10px;
 }
 
 
@@ -490,7 +490,7 @@ path.leaflet-interactive:focus:not(:focus-visible) {
 }
 
 .leaflet-left .leaflet-control-scale {
-	margin-left: 5px;
+	margin-inline-start: 5px;
 }
 
 .leaflet-bottom .leaflet-control-scale {
