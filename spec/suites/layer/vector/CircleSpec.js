@@ -79,14 +79,16 @@ describe('Circle', () => {
 			const container2 = createContainer();
 			const map2 = new LeafletMap(container2, {crs: SimpleCRS}).setView([0, 0], 0);
 
-			circle.remove();
-			circle.setLatLng([0, 0]).setRadius(10).addTo(map2);
+			try {
+				circle.remove();
+				circle.setLatLng([0, 0]).setRadius(10).addTo(map2);
 
-			const bounds = circle.getBounds();
-			expect(bounds.getSouthWest()).nearLatLng([-10, -10]);
-			expect(bounds.getNorthEast()).nearLatLng([10, 10]);
-
-			removeMapContainer(map2, container2);
+				const bounds = circle.getBounds();
+				expect(bounds.getSouthWest()).nearLatLng([-10, -10]);
+				expect(bounds.getNorthEast()).nearLatLng([10, 10]);
+			} finally {
+				removeMapContainer(map2, container2);
+			}
 		});
 	});
 
