@@ -1019,7 +1019,9 @@ export class LeafletMap extends Evented {
 	flyTo(targetCenter, targetZoom, options) {
 
 		options ??= {};
-		if (options.animate === false) {
+		const size = this.getSize();
+		// the flight path is derived from the map size, so a hidden or collapsed container jumps there instead
+		if (options.animate === false || !Math.max(size.x, size.y)) {
 			return this.setView(targetCenter, targetZoom, {...options, zoom: {...options.zoom, animate: false}});
 		}
 		if (options.animate !== true && this._prefersReducedMotion()) {
@@ -1039,7 +1041,6 @@ export class LeafletMap extends Evented {
 
 		const from = this.project(this.getCenter()),
 		to = this.project(center),
-		size = this.getSize(),
 		startZoom = this._zoom;
 
 		const w0 = Math.max(size.x, size.y),
