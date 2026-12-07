@@ -84,6 +84,8 @@ export class Circle extends CircleMarker {
 
 			this._point = renderer._latLngToLayerPoint(this._latlng);
 			this._pxRadius = Math.abs(this._point.x - renderer._latLngToLayerPoint(latlng2).x);
+			// round on these CRSs, so drop the vertical radius left from a map with an Earth CRS
+			this._pxRadiusY = undefined;
 		}
 
 		this._updateBounds();

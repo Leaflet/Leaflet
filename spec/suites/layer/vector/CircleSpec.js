@@ -74,6 +74,20 @@ describe('Circle', () => {
 			expect(circle._radius).to.eql(200);
 			expect(circle._pxRadius).to.eql(3200);
 		});
+
+		it('stays round when moved from a map with an Earth CRS', () => {
+			const container2 = createContainer();
+			const map2 = new LeafletMap(container2, {crs: SimpleCRS}).setView([0, 0], 0);
+
+			circle.remove();
+			circle.setLatLng([0, 0]).setRadius(10).addTo(map2);
+
+			const bounds = circle.getBounds();
+			expect(bounds.getSouthWest()).nearLatLng([-10, -10]);
+			expect(bounds.getNorthEast()).nearLatLng([10, 10]);
+
+			removeMapContainer(map2, container2);
+		});
 	});
 
 	describe('with a CRS that rotates the axes', () => {
