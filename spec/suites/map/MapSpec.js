@@ -1805,6 +1805,16 @@ describe('Map', () => {
 			map.flyTo(newCenter, newZoom, {duration: 0.1});
 		}, 10000);
 
+		it('jumps to the target if the container has no size', () => {
+			container.style.width = container.style.height = '0';
+			map.setView([0, 0], 5);
+
+			map.flyTo([10, 11], 6);
+
+			expect(map.getCenter()).to.eqlLatLng([10, 11]);
+			expect(map.getZoom()).to.eql(6);
+		});
+
 		it('flyTo start latlng == end latlng', (done) => {
 			const dc = new LatLng(38.91, -77.04);
 			map.setView(dc, 14);
