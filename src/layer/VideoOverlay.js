@@ -36,6 +36,7 @@ const defaultOptions = {
 /**
  * @typedef {Object} VideoOverlayEvents
  * @property {LeafletEvent} load Fired when the video has finished loading the first frame.
+ * @property {LeafletEvent} error Fired when the video cannot load any of its sources.
  */
 
 /**
@@ -75,6 +76,13 @@ export class VideoOverlay extends ImageOverlay {
 		});
 
 		vid.onloadeddata = this.fire.bind(this, 'load');
+		vid.addEventListener('error', (e) => {
+			// A failed <source> does not bubble, and another source may still load.
+			if (e.target === vid || (vid.networkState === vid.NETWORK_NO_SOURCE &&
+				e.target === vid.querySelector(':scope > source:last-of-type'))) {
+				this.fire('error');
+			}
+		}, true);
 
 		if (wasElementSupplied) {
 			const sourceElements = vid.getElementsByTagName('source');

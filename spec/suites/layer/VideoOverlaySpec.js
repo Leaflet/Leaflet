@@ -1,4 +1,5 @@
 import {LatLngBounds, LeafletMap, VideoOverlay} from 'leaflet';
+import sinon from 'sinon';
 import {createContainer, removeMapContainer, Finger} from '../SpecHelper.js';
 
 describe('VideoOverlay', () => {
@@ -63,6 +64,40 @@ describe('VideoOverlay', () => {
 		expect(map.hasLayer(videoOverlay)).to.be.true;
 		expect(videoOverlay.getElement()).to.equal(video);
 		expect(videoOverlay._url).to.eql([videoUrl]);
+	});
+
+	it('fires an error if the supplied video fails to load', async () => {
+		const video = document.createElement('video');
+		const overlay = new VideoOverlay(video, videoBounds).addTo(map);
+		const error = sinon.spy();
+		overlay.on('error', error);
+
+		const nativeError = new Promise((resolve) => {
+			video.addEventListener('error', resolve, {once: true});
+		});
+		video.src = videoUrl;
+		await nativeError;
+
+		expect(error.callCount).to.equal(1);
+	});
+
+	it('fires one error after all video sources fail', async () => {
+		const overlay = new VideoOverlay(['data:text/plain,not-video', 'data:text/plain,still-not-video'], videoBounds);
+		const error = sinon.spy();
+		overlay.on('error', error);
+		overlay.addTo(map);
+		const video = overlay.getElement();
+		const [first, last] = video.querySelectorAll('source');
+		let errorsAfterFirstSource;
+		first.addEventListener('error', () => {
+			errorsAfterFirstSource = error.callCount;
+		}, {once: true});
+		await new Promise((resolve) => {
+			last.addEventListener('error', resolve, {once: true});
+		});
+
+		expect(errorsAfterFirstSource).to.equal(0);
+		expect(error.callCount).to.equal(1);
 	});
 
 	it('stretches the video to its bounds with keepAspectRatio: false', () => {
