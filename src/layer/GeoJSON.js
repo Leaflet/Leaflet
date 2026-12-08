@@ -216,6 +216,8 @@ export class GeoJSON extends FeatureGroup {
 				const featureLayer = GeoJSON.geometryToLayer(f, options);
 
 				if (featureLayer) {
+					featureLayer.feature = f;
+					Util.stamp(featureLayer);
 					layers.push(featureLayer);
 				}
 			}

@@ -802,6 +802,21 @@ describe('GeoJSON functions', () => {
 			expect(ret).to.be.null;
 		});
 
+		it('keeps feature metadata and grouped geometry when re-exporting a FeatureCollection', () => {
+			const collection = {
+				type: 'FeatureCollection',
+				features: [
+					{type: 'Feature', id: 0, properties: {name: 'Stop'}, geometry: point},
+					{type: 'Feature', id: 'route', properties: {name: 'Route'}, geometry: multiPoint},
+					{type: 'Feature', id: 'mixed', properties: null, geometry: geometryCollection}
+				]
+			};
+
+			const restored = GeoJSON.geometryToLayer(collection);
+
+			expect(restored.toGeoJSON()).to.eql(collection);
+		});
+
 		it('creates a Layer using pointToLayer option (Point)', () => {
 			const layer = GeoJSON.geometryToLayer({
 				type: 'Feature',
