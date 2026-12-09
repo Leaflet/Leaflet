@@ -58,6 +58,35 @@ describe('Circle', () => {
 	});
 
 	describe('CRS Simple', () => {
+		it('renders circles with the same radius equally at different positions', () => {
+			map.remove();
+			map = new LeafletMap(container, {crs: SimpleCRS}).setView([0, 0], 0);
+
+			const centered = new Circle([0, 0], {radius: 3.5}).addTo(map);
+			const offset = new Circle([0, -71.99], {radius: 3.5}).addTo(map);
+
+			expect(centered.getElement().getBBox().width).to.equal(8);
+			expect(offset.getElement().getBBox().width).to.equal(8);
+		});
+
+		it('respects a CRS that overrides the projection into pixels', () => {
+			class ScaledCRS extends SimpleCRS {
+				static latLngToPoint(latlng, zoom) {
+					return super.latLngToPoint(latlng, zoom).multiplyBy(2);
+				}
+
+				static pointToLatLng(point, zoom) {
+					return super.pointToLatLng(point.divideBy(2), zoom);
+				}
+			}
+
+			map.remove();
+			map = new LeafletMap(container, {crs: ScaledCRS}).setView([0, 0], 0);
+
+			const circle = new Circle([0, 0], {radius: 4}).addTo(map);
+			expect(circle.getElement().getBBox().width).to.equal(16);
+		});
+
 		it('returns a positive radius if the x axis of SimpleCRS is inverted', () => {
 			map.remove();
 

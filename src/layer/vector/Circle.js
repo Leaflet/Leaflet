@@ -1,6 +1,8 @@
 import {CircleMarker} from './CircleMarker.js';
 import {LatLngBounds} from '../../geo/LatLngBounds.js';
+import {CRS} from '../../geo/crs/CRS.js';
 import {EarthCRS} from '../../geo/crs/EarthCRS.js';
+import {Transformation} from '../../geometry/Transformation.js';
 
 /** @import {CircleMarkerEventMap, CircleOptions, LatLngExpression, PointExpression} from '../../types.js' */
 
@@ -80,10 +82,15 @@ export class Circle extends CircleMarker {
 			this._pxRadiusY = p.distanceTo(top);
 
 		} else {
-			const latlng2 = crs.unproject(crs.project(this._latlng).subtract([this._radius, 0]));
-
 			this._point = renderer._latLngToLayerPoint(this._latlng);
-			this._pxRadius = Math.abs(this._point.x - renderer._latLngToLayerPoint(latlng2).x);
+			if (crs.latLngToPoint === CRS.latLngToPoint &&
+				crs.transformation._transform === Transformation.prototype._transform) {
+				// Transform the distance without subtracting positions, so rounding can't depend on the center.
+				this._pxRadius = Math.abs(this._radius * crs.transformation._a * (crs.scale(zoom) || 1));
+			} else {
+				const latlng2 = crs.unproject(crs.project(this._latlng).subtract([this._radius, 0]));
+				this._pxRadius = Math.abs(this._point.x - renderer._latLngToLayerPoint(latlng2).x);
+			}
 			// round on these CRSs, so drop the vertical radius left from a map with an Earth CRS
 			this._pxRadiusY = undefined;
 		}
