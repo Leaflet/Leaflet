@@ -88,6 +88,23 @@ describe('DragHandler', () => {
 			expect(map.getCenter()).to.be.nearLatLng([21.943045533, -180]);
 		});
 
+		it('doesn\'t drag the map before it has a view', async () => {
+			map = new LeafletMap(container, {zoom: 1, inertia: false});
+			const spy = sinon.spy();
+			map.on('dragstart drag dragend', spy);
+
+			await new Finger().moveTo(200, 200).down().moveBy(5, 0).moveBy(100, 0).up();
+
+			expect(spy.called).to.be.false;
+			expect(DomUtil.getPosition(map.getPane('mapPane'))).to.eql(new Point(0, 0));
+
+			map.setView([0, 0]);
+			await new Finger().moveTo(200, 200).down().moveBy(5, 0).moveBy(100, 0).up();
+
+			expect(spy.called).to.be.true;
+			expect(map.getCenter().lng).to.be.lessThan(0);
+		});
+
 		it('pans on Shift-drag only when box zoom is disabled', async () => {
 			map = new LeafletMap(container, {inertia: false}).setView([0, 0], 1);
 			const spy = sinon.spy();
