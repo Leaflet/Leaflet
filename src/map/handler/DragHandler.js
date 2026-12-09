@@ -31,7 +31,8 @@ export class DragHandler extends Handler {
 			}
 		}
 		this._map._container.classList.add('leaflet-grab', 'leaflet-touch-drag');
-		this._draggable.enable();
+		// before the map has a view there is nothing to drag, and the drag's maxBounds limit and inertia need one
+		this._map.whenReady(this._enableDraggable, this);
 		/** @type {Point[]} */
 		this._positions = [];
 		/** @type {number[]} */
@@ -39,8 +40,13 @@ export class DragHandler extends Handler {
 	}
 
 	removeHooks() {
+		this._map.off('load', this._enableDraggable, this);
 		this._map._container.classList.remove('leaflet-grab', 'leaflet-touch-drag');
 		this._draggable.disable();
+	}
+
+	_enableDraggable() {
+		this._draggable.enable();
 	}
 
 	/** Returns `true` if the current or last drag moved the map, e.g. to ignore the click that ends a drag. */
