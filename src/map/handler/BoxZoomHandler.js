@@ -51,7 +51,7 @@ export class BoxZoomHandler extends Handler {
 
 	/** @param {PointerEvent} e */
 	_onPointerDown(e) {
-		if (!e.shiftKey || (e.button !== 0)) { return false; }
+		if (!this._map._loaded || !e.shiftKey || (e.button !== 0)) { return false; }
 
 		// also cancels a deferred reset that hasn't run yet, which would interrupt the interaction and orphan a box
 		this._resetState();
