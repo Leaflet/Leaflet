@@ -755,6 +755,17 @@ describe('Map', () => {
 			expect(map.getBoundsZoom(bounds, false, padding)).to.be.within(19.6864560, 19.6864561);
 		});
 
+		it('does not snap one step too far when the zoom is a multiple of a fractional zoomSnap', () => {
+			container.style.width = container.style.height = '400px';
+			map.options.zoomSnap = 0.1;
+			map.setView([0, 0], 5.3);
+			expect(map.getBoundsZoom(map.getBounds())).to.be.closeTo(5.3, 1e-9);
+
+			map.options.zoomSnap = 0.3;
+			map.setView([0, 0], 2.1, {animate: false});
+			expect(map.getBoundsZoom(map.getBounds(), true)).to.be.closeTo(2.1, 1e-9);
+		});
+
 		it('getBoundsZoom does not return Infinity when projected SE - NW has negative components', () => {
 			container.style.height = '';
 			container.style.width = '';

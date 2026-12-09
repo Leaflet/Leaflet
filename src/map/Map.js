@@ -1838,8 +1838,10 @@ export class LeafletMap extends Evented {
 		zoom = this.getScaleZoom(scale, zoom);
 
 		if (snap) {
-			zoom = Math.round(zoom / (snap / 100)) * (snap / 100); // don't jump if within 1% of a snap level
-			zoom = inside ? Math.ceil(zoom / snap) * snap : Math.floor(zoom / snap) * snap;
+			// count in snap levels, rounded to 1% of a level so we don't jump if within 1% of one
+			// (rounding the zoom itself leaves float errors, 5.3 / 0.1 = 52.999..., which floor turned into 5.2)
+			const levels = Math.round(zoom / snap * 100) / 100;
+			zoom = (inside ? Math.ceil(levels) : Math.floor(levels)) * snap;
 		}
 
 		return Math.max(min, Math.min(max, zoom));
