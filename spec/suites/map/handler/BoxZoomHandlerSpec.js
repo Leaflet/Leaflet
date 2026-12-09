@@ -113,6 +113,32 @@ describe('BoxZoomHandler', () => {
 		expect(prevented).to.eql([true, false]);
 	});
 
+	it('ignores a shift-drag before the map has a view', async () => {
+		map.remove();
+		map = new LeafletMap(container, {zoom: 3, zoomAnimation: false});
+		const boxStartSpy = sinon.spy();
+		const boxEndSpy = sinon.spy();
+		map.on('boxzoomstart', boxStartSpy);
+		map.on('boxzoomend', boxEndSpy);
+		const prevented = [];
+		container.addEventListener('pointerdown', e => prevented.push(e.defaultPrevented));
+
+		finger.moveTo(100, 100).down(shift);
+		await finger.moveBy(100, 100, shift).up();
+
+		expect(prevented).to.eql([false]);
+		expect(boxStartSpy.called).to.be.false;
+		expect(boxEndSpy.called).to.be.false;
+		expect(container.querySelectorAll('.leaflet-zoom-box').length).to.equal(0);
+
+		map.setView([0, 0]);
+		finger.moveTo(100, 100).down(shift);
+		await finger.moveBy(100, 100, shift).up();
+
+		expect(boxEndSpy.calledOnce).to.be.true;
+		expect(map.getZoom()).to.eql(5);
+	});
+
 	it('doesn\'t start box zoom if shift key is not pressed', async () => {
 		expect(map.getZoom()).to.eql(3);
 		const zoomSpy = sinon.spy();
