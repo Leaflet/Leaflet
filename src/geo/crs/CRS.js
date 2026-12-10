@@ -41,6 +41,9 @@ export class CRS {
 	 */
 	static code;
 
+	/** Whether WMS 1.3 requests must send projected coordinates in y, x order. */
+	static wmsSwapXY = false;
+
 	/**
 	 * The projection the CRS uses to turn geographical coordinates into projected ones.
 	 * @type {Projection}
