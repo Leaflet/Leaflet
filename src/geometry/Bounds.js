@@ -147,6 +147,8 @@ export class Bounds {
 			({min, max} = new Bounds(obj));
 		}
 
+		if (!this.isValid() || !min) { return false; }
+
 		return (min.x >= this.min.x) &&
 		       (max.x <= this.max.x) &&
 		       (min.y >= this.min.y) &&
@@ -160,6 +162,8 @@ export class Bounds {
 	 */
 	intersects(bounds) {
 		bounds = new Bounds(bounds);
+
+		if (!this.isValid() || !bounds.isValid()) { return false; }
 
 		const min = this.min,
 		max = this.max,
@@ -178,6 +182,8 @@ export class Bounds {
 	 */
 	overlaps(bounds) {
 		bounds = new Bounds(bounds);
+
+		if (!this.isValid() || !bounds.isValid()) { return false; }
 
 		const min = this.min,
 		max = this.max,

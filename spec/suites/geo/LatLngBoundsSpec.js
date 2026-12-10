@@ -210,4 +210,15 @@ describe('LatLngBounds', () => {
 			}
 		});
 	});
+
+	describe('with an empty bounds', () => {
+		it('does not contain, intersect or overlap anything', () => {
+			for (const [x, y] of [[a, c], [c, a], [c, new LatLngBounds()]]) {
+				expect(x.contains(y)).to.be.false;
+				expect(x.intersects(y)).to.be.false;
+				expect(x.overlaps(y)).to.be.false;
+			}
+			expect(c.contains([16, 20])).to.be.false;
+		});
+	});
 });

@@ -188,6 +188,8 @@ export class LatLngBounds {
 			({_southWest: sw2, _northEast: ne2} = new LatLngBounds(obj));
 		}
 
+		if (!sw || !sw2) { return false; }
+
 		return (sw2.lat >= sw.lat) && (ne2.lat <= ne.lat) &&
 		       (sw2.lng >= sw.lng) && (ne2.lng <= ne.lng);
 	}
@@ -199,6 +201,8 @@ export class LatLngBounds {
 	 */
 	intersects(bounds) {
 		bounds = new LatLngBounds(bounds);
+
+		if (!this.isValid() || !bounds.isValid()) { return false; }
 
 		const sw = this._southWest,
 		ne = this._northEast,
@@ -218,6 +222,8 @@ export class LatLngBounds {
 	 */
 	overlaps(bounds) {
 		bounds = new LatLngBounds(bounds);
+
+		if (!this.isValid() || !bounds.isValid()) { return false; }
 
 		const sw = this._southWest,
 		ne = this._northEast,
