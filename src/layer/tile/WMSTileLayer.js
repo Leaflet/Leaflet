@@ -135,7 +135,7 @@ export class WMSTileLayer extends TileLayer {
 		bounds = new Bounds(crs.project(tileBounds[0]), crs.project(tileBounds[1])),
 		min = bounds.min,
 		max = bounds.max,
-		bbox = (this._wmsVersion >= 1.3 && crs.wmsSwapXY ?
+		bbox = (this._wmsVersion >= 1.3 && crs.yx ?
 			[min.y, min.x, max.y, max.x] :
 			[min.x, min.y, max.x, max.y]).join(',');
 		const url = new URL(super.getTileUrl(coords), document.baseURI);

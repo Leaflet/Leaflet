@@ -13,7 +13,7 @@ import {Transformation} from '../../geometry/Transformation.js';
  */
 export class EPSG4326 extends EarthCRS {
 	static code = 'EPSG:4326';
-	static wmsSwapXY = true;
+	static yx = true;
 	static projection = LonLatProjection;
 	static transformation = /* @__PURE__ */ new Transformation(1 / 180, 1, -1 / 180, 0.5);
 }

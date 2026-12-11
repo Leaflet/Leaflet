@@ -94,7 +94,7 @@ describe('WMSTileLayer', () => {
 		it('uses the axis order of a custom CRS only for WMS 1.3', () => {
 			class NorthEastCRS extends EPSG3857 {
 				static code = 'TEST:NE';
-				static wmsSwapXY = true;
+				static yx = true;
 			}
 			const layer = new WMSTileLayer('/wms', {crs: NorthEastCRS}).addTo(map);
 			const coords = Object.assign(new Point(1, 0), {z: 2});

@@ -41,8 +41,8 @@ export class CRS {
 	 */
 	static code;
 
-	/** Whether WMS 1.3 requests must send projected coordinates in y, x order. */
-	static wmsSwapXY = false;
+	/** Whether the CRS officially lists the y axis (northing or latitude) first, e.g. EPSG:4326. Used for WMS 1.3 requests. */
+	static yx = false;
 
 	/**
 	 * The projection the CRS uses to turn geographical coordinates into projected ones.
