@@ -2379,7 +2379,8 @@ export class LeafletMap extends Evented {
 	_updateZoomLevels() {
 		let minZoom = Infinity,
 		maxZoom = -Infinity;
-		const oldZoomSpan = this._getZoomSpan();
+		const oldMinZoom = this.getMinZoom(),
+		oldMaxZoom = this.getMaxZoom();
 
 		for (const l of Object.values(this._zoomBoundLayers)) {
 			const options = l.options;
@@ -2394,7 +2395,7 @@ export class LeafletMap extends Evented {
 		this._layersMaxZoom = maxZoom === -Infinity ? undefined : maxZoom;
 		this._layersMinZoom = minZoom === Infinity ? undefined : minZoom;
 
-		if (oldZoomSpan !== this._getZoomSpan()) {
+		if (oldMinZoom !== this.getMinZoom() || oldMaxZoom !== this.getMaxZoom()) {
 			this.fire('zoomlevelschange');
 		}
 	}
@@ -2406,10 +2407,6 @@ export class LeafletMap extends Evented {
 		if (this.options.minZoom === undefined && this._layersMinZoom && this.getZoom() < this._layersMinZoom) {
 			this.setZoom(this._layersMinZoom);
 		}
-	}
-
-	_getZoomSpan() {
-		return this.getMaxZoom() - this.getMinZoom();
 	}
 
 	_panInsideMaxBounds() {
