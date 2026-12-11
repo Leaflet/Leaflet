@@ -621,6 +621,27 @@ describe('LayersControl', () => {
 		});
 	});
 
+	describe.each([true, false])('with collapsed: %s', (collapsed) => {
+		it('resizes the visible layer list when entries change', () => {
+			container.style.height = '200px';
+			map.invalidateSize();
+			const control = new LayersControl(null, null, {collapsed}).addTo(map).expand();
+			const list = control.getContainer().querySelector('.leaflet-control-layers-list');
+			const overlays = Array.from({length: 20}, (_, i) => new Marker([0, i]));
+
+			for (const [i, layer] of overlays.entries()) {
+				control.addOverlay(layer, `Overlay ${i}`);
+			}
+			expect(list.scrollHeight).to.be.greaterThan(list.clientHeight);
+			expect(control.getContainer().clientHeight).to.be.lessThan(container.clientHeight);
+
+			for (const layer of overlays.slice(1)) {
+				control.removeLayer(layer);
+			}
+			expect(list.style.height).to.equal('');
+		});
+	});
+
 	describe('autoZIndex', () => {
 		it('keeps tile layers in control order when they are switched on in another order', () => {
 			const lower = new TileLayer('');
