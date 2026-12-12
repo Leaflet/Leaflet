@@ -1,4 +1,4 @@
-import {CircleMarker, DomUtil, FeatureGroup, GeoJSON, ImageOverlay, LayerGroup, LeafletMap, Marker, Point, Polygon, Polyline, Rectangle, Tooltip} from 'leaflet';
+import {CircleMarker, DivIcon, DomUtil, FeatureGroup, GeoJSON, ImageOverlay, LayerGroup, LeafletMap, Marker, Point, Polygon, Polyline, Rectangle, Tooltip} from 'leaflet';
 import sinon from 'sinon';
 import UIEventSimulator from 'ui-event-simulator';
 import {createContainer, removeMapContainer, Finger} from '../SpecHelper.js';
@@ -845,6 +845,39 @@ describe('Tooltip', () => {
 		layer.bindTooltip('Tooltip', {permanent: false});
 		UIEventSimulator.fire('pointerover', layer._icon, {relatedTarget: map._container});
 		expect(layer.isTooltipOpen()).to.be.true;
+	});
+
+	[false, true].forEach((grouped) => {
+		it(`moves the ${grouped ? 'group' : 'marker'} tooltip focus listeners to a replacement icon`, () => {
+			const marker = new Marker(center, {autoPanOnFocus: false});
+			const owner = (grouped ? new FeatureGroup([marker]) : marker).addTo(map);
+			const old = marker.getElement();
+			const add = sinon.spy(old, 'addEventListener');
+			const remove = sinon.spy(old, 'removeEventListener');
+			owner.bindTooltip('Tooltip');
+
+			marker.setIcon(new DivIcon());
+			const icon = marker.getElement();
+			icon.focus({focusVisible: true});
+			expect(owner.isTooltipOpen()).to.be.true;
+			expect(focusListeners(remove)).to.eql(focusListeners(add));
+
+			icon.blur();
+			expect(owner.isTooltipOpen()).to.be.false;
+			owner.unbindTooltip();
+			icon.focus({focusVisible: true});
+			expect(owner.isTooltipOpen()).to.be.false;
+		});
+	});
+
+	it('keeps the marker listener when its group tooltip is unbound after an icon change', () => {
+		const marker = new Marker(center).bindTooltip('Marker');
+		const group = new FeatureGroup([marker]).addTo(map).bindTooltip('Group');
+
+		marker.setIcon(new DivIcon());
+		group.unbindTooltip();
+		marker.getElement().focus({focusVisible: true});
+		expect(marker.isTooltipOpen()).to.be.true;
 	});
 
 	it('opens on focus after the layer is removed and added again', () => {
