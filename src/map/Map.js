@@ -997,7 +997,7 @@ export class LeafletMap extends Evented {
 			this._mapPane.classList.add('leaflet-pan-anim');
 
 			const newPos = this._getMapPanePos().subtract(offset).round();
-			this._panAnim.run(this._mapPane, newPos, options.duration || 0.25, options.easeLinearity);
+			this._panAnim.run(this._mapPane, newPos, options.duration, options.easeLinearity);
 		} else {
 			this._rawPanBy(offset);
 			this._wrapWorldCopy();
@@ -1019,6 +1019,9 @@ export class LeafletMap extends Evented {
 	flyTo(targetCenter, targetZoom, options) {
 
 		options ??= {};
+		if (options.duration === 0) {
+			return this.setView(targetCenter, targetZoom, {...options, reset: true});
+		}
 		const size = this.getSize();
 		// the flight path is derived from the map size, so a hidden or collapsed container jumps there instead
 		if (options.animate === false || !Math.max(size.x, size.y)) {

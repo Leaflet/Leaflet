@@ -363,6 +363,18 @@ describe('Map', () => {
 			expect(zoom).to.equal(13);
 		});
 
+		it('finishes a pan with zero duration immediately', () => {
+			map.setView([0, 0], 13);
+			const start = map.getPixelOrigin().add(map.getSize().divideBy(2)),
+			end = sinon.spy();
+			map.on('moveend', end);
+
+			map.panBy([20, 10], {animate: true, duration: 0});
+
+			expect(end.calledOnce).to.be.true;
+			expect(map.getCenter()).to.eqlLatLng(map.unproject(start.add([20, 10])));
+		});
+
 		it('passes duration option to the pan animation', () => {
 			const map = new LeafletMap(document.createElement('div'), {zoom: 13, center: [0, 0]});
 			map._panBy = sinon.spy();
@@ -1828,6 +1840,14 @@ describe('Map', () => {
 			});
 			map.flyTo(newCenter, newZoom, {duration: 0.1});
 		}, 10000);
+
+		it('jumps to the target when the flight duration is zero', () => {
+			map.setView([0, 0], 5);
+			map.flyTo([10, 11], 6, {animate: true, duration: 0});
+
+			expect(map.getCenter()).to.eqlLatLng([10, 11]);
+			expect(map.getZoom()).to.equal(6);
+		});
 
 		it('jumps to the target if the container has no size', () => {
 			container.style.width = container.style.height = '0';
