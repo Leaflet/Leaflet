@@ -1,4 +1,4 @@
-import {LatLngBounds, LeafletMap, ImageOverlay} from 'leaflet';
+import {LatLngBounds, LeafletMap, ImageOverlay, SimpleCRS, Point, LatLng} from 'leaflet';
 import sinon from 'sinon';
 import {createContainer, removeMapContainer} from '../SpecHelper.js';
 
@@ -104,6 +104,26 @@ describe('ImageOverlay', () => {
 			expect(rect.left - mapRect.left).to.be.closeTo(point.x, 1);
 			expect(rect.top - mapRect.top).to.be.closeTo(point.y, 1);
 		}
+
+		it('fits all four corners when the projection rotates the axes (#3045)', () => {
+			class RotatedCRS extends SimpleCRS {
+				static projection = {
+					project: ({lat, lng}) => new Point(lng - lat, lng + lat),
+					unproject: ({x, y}) => new LatLng((y - x) / 2, (x + y) / 2)
+				};
+			}
+			map.remove();
+			map = new LeafletMap(container, {crs: RotatedCRS}).setView([0, 0], 3);
+			const overlay = new ImageOverlay('', [[-5, -5], [5, 5]]).addTo(map),
+			image = overlay.getElement();
+
+			expect(image.offsetWidth).to.equal(160);
+			expect(image.offsetHeight).to.equal(160);
+			expectAt(image, new Point(120, 120));
+
+			map.fire('zoomanim', {center: map.getCenter(), zoom: 4});
+			expectAt(image, new Point(40, 40));
+		});
 
 		it('clips an overlay larger than the view to the view with padding', () => {
 			const overlay = new ImageOverlay('', bigBounds).addTo(map),

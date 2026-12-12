@@ -1,6 +1,7 @@
 import {Layer} from './Layer.js';
 import * as Util from '../core/Util.js';
 import {LatLngBounds} from '../geo/LatLngBounds.js';
+import {Bounds} from '../geometry/Bounds.js';
 import {Point} from '../geometry/Point.js';
 import * as DomUtil from '../dom/DomUtil.js';
 
@@ -265,10 +266,20 @@ export class ImageOverlay extends Layer {
 		img.alt = this.options.alt;
 	}
 
+	/** @param {ZoomAnimEvent} [e] */
+	_getLayerBounds(e) {
+		const map = this._map,
+		bounds = this._bounds,
+		corners = [bounds.getNorthWest(), bounds.getNorthEast(), bounds.getSouthEast(), bounds.getSouthWest()],
+		origin = e ? map._getNewPixelOrigin(e.center, e.zoom) : map.getPixelOrigin();
+
+		return new Bounds(corners.map(c => map.project(c, e?.zoom)._subtract(origin)));
+	}
+
 	/** @param {ZoomAnimEvent} e */
 	_animateZoom(e) {
 		const scale = this._map.getZoomScale(e.zoom),
-		offset = this._map._latLngToNewLayerPoint(this._bounds.getNorthWest(), e.zoom, e.center);
+		offset = this._getLayerBounds(e).min;
 
 		// the element's offset within the clip is the clip corner's offset from the overlay's corner, reversed
 		DomUtil.setTransform(this._clip, offset.subtract(DomUtil.getPosition(this._image).multiplyBy(scale)), scale);
@@ -278,8 +289,9 @@ export class ImageOverlay extends Layer {
 		const image = this._image,
 		clip = this._clip,
 		map = this._map,
-		min = map._snapLayerPoint(map.latLngToLayerPoint(this._bounds.getNorthWest())),
-		max = map._snapLayerPoint(map.latLngToLayerPoint(this._bounds.getSouthEast())),
+		bounds = this._getLayerBounds(),
+		min = map._snapLayerPoint(bounds.min),
+		max = map._snapLayerPoint(bounds.max),
 		size = map.getSize(),
 		padding = this.options.padding,
 		viewMin = map.containerPointToLayerPoint(size.multiplyBy(-padding)).round(),
