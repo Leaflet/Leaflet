@@ -3006,6 +3006,18 @@ describe('Map', () => {
 			expect(foundSpy.called).to.be.false;
 		});
 
+		it('honors a maxZoom of zero when setting the view', () => {
+			Object.defineProperty(window, 'navigator', {
+				value: geolocationStub,
+				configurable: true
+			});
+
+			map.locate({setView: true, maxZoom: 0});
+
+			expect(map.getZoom()).to.equal(0);
+			expect(map.getCenter()).to.be.nearLatLng([50, 50]);
+		});
+
 		it('sets map view to geolocation coords', () => {
 			Object.defineProperty(window, 'navigator', {
 				value: geolocationStub,
