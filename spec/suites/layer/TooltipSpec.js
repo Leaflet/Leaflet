@@ -159,6 +159,19 @@ describe('Tooltip', () => {
 		expect(group.isTooltipOpen()).to.be.false;
 	});
 
+	it('closes a tooltip on a MultiPoint marker when the GeoJSON is cleared', () => {
+		const group = new GeoJSON({type: 'MultiPoint', coordinates: [[9.45, 41.18], [9.46, 41.18]]})
+			.addTo(map).bindTooltip('Tooltip');
+		const [, marker] = group.getLayers()[0].getLayers();
+
+		UIEventSimulator.fire('pointerover', marker.getElement(), {relatedTarget: map._container});
+		expect(group.isTooltipOpen()).to.be.true;
+		expect(group.getTooltip()._source).to.equal(marker);
+
+		group.clearLayers();
+		expect(group.isTooltipOpen()).to.be.false;
+	});
+
 	it('opens on marker focus and ignore layers without getElement function', () => {
 		const marker1 = new Marker([41.18, 9.45]);
 		const someLayerWithoutGetElement = new LayerGroup();
