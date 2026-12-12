@@ -414,6 +414,24 @@ describe('Popup', () => {
 			expect(marker._icon.hasAttribute('aria-expanded')).to.be.false;
 		});
 
+		it('stays unset when a popup closes after being unbound', () => {
+			const marker = new Marker(center).bindPopup('Old').addTo(map).openPopup();
+			const popup = marker.getPopup();
+			marker.unbindPopup();
+			popup.close();
+			expect(marker._icon.hasAttribute('aria-expanded')).to.be.false;
+			expect(marker._icon.hasAttribute('aria-controls')).to.be.false;
+		});
+
+		it('keeps the new popup state when an unbound popup closes later', () => {
+			const marker = new Marker(center).bindPopup('Old', {autoClose: false}).addTo(map).openPopup();
+			const popup = marker.getPopup();
+			marker.unbindPopup().bindPopup('New').openPopup();
+			popup.close();
+			expect(marker._icon.getAttribute('aria-expanded')).to.equal('true');
+			expect(marker._icon.getAttribute('aria-controls')).to.equal(marker.getPopup().getElement().id);
+		});
+
 		it('survives an icon change while open', () => {
 			const marker = new Marker(center).bindPopup('Null Island').addTo(map);
 			marker.openPopup();

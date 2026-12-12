@@ -188,7 +188,10 @@ export class Popup extends DivOverlay {
 		super.onRemove(map);
 
 		map.fire('popupclose', {popup: this});
-		this._updateSourceAria(false);
+		// An open popup may have been unbound or replaced on the same marker.
+		if (this._ariaSource?.getAttribute('aria-controls') === this._container.id) {
+			this._updateSourceAria(false);
+		}
 
 		if (this._source) {
 			this._source.fire('popupclose', {popup: this}, true);
