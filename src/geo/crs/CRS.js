@@ -41,6 +41,9 @@ export class CRS {
 	 */
 	static code;
 
+	/** Whether the CRS officially lists the y axis (northing or latitude) first, e.g. EPSG:4326. Used for WMS 1.3 requests. */
+	static yx = false;
+
 	/**
 	 * The projection the CRS uses to turn geographical coordinates into projected ones.
 	 * @type {Projection}
