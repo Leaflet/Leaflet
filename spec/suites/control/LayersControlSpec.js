@@ -367,6 +367,16 @@ describe('LayersControl', () => {
 				map.removeLayer(baseLayer);
 			}).to.not.throw();
 		});
+
+		it('and can be expanded and collapsed when not on a map', () => {
+			const layersCtrl = new LayersControl({'Base': new TileLayer('')}, {'Marker': new Marker([0, 0])});
+			expect(() => layersCtrl.expand().collapse()).to.not.throw();
+
+			layersCtrl.addTo(map).remove();
+			expect(() => layersCtrl.expand()).to.not.throw();
+			expect(layersCtrl.getContainer().classList.contains('leaflet-control-layers-expanded')).to.be.false;
+			expect(() => layersCtrl.collapse()).to.not.throw();
+		});
 	});
 
 	describe('is created with an expand link', ()  => {

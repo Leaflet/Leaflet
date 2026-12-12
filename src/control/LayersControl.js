@@ -219,9 +219,10 @@ export class LayersControl extends Control {
 		return (this._map) ? this._update() : this;
 	}
 
-	/** Expand the control container if collapsed. */
+	/** Expand the control container if collapsed. Does nothing if the control isn't on a map. */
 	expand() {
 		clearTimeout(this._collapseDelayTimeout);
+		if (!this._map) { return this; }
 
 		this._container.classList.add('leaflet-control-layers-expanded');
 		if (this._needsUpdate) { this._update(); }
@@ -237,9 +238,10 @@ export class LayersControl extends Control {
 		return this;
 	}
 
-	/** Collapse the control container if expanded. */
+	/** Collapse the control container if expanded. Does nothing if the control isn't on a map. */
 	collapse() {
 		clearTimeout(this._collapseDelayTimeout);
+		if (!this._map) { return this; }
 		if (this.options.collapseDelay > 0) {
 			this._collapseDelayTimeout = setTimeout(() => {
 				this._container.classList.remove('leaflet-control-layers-expanded');
