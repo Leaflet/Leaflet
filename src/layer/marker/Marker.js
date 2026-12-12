@@ -544,8 +544,12 @@ export class Marker extends Layer {
 			// the popup comes after all markers in the tab order, so move focus into the popup this opened
 			const popup = this._map?._popup;
 			if (popup?.isOpen() && popup._ariaSource === this._icon) {
-				/** @type {HTMLElement | null} */ (popup.getElement()?.querySelector(
-					'a[href], button, input, select, textarea, [tabindex="0"]'))?.focus({preventScroll: true});
+				const controls = popup.getElement()?.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]');
+				for (const control of controls ?? []) {
+					/** @type {HTMLElement} */ (control).focus({preventScroll: true});
+					// Hidden or disabled controls don't take focus.
+					if (control.matches(':focus')) { break; }
+				}
 			}
 		}
 	}
