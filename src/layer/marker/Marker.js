@@ -254,7 +254,9 @@ export class Marker extends Layer {
 		this.options.icon = icon;
 
 		if (this._map) {
+			const oldIcon = this._icon;
 			this._initIcon();
+			if (oldIcon && oldIcon !== this._icon) { this._moveTooltipFocusListeners(oldIcon); }
 			this.update();
 			this._popup?._updatePosition();
 			this._tooltip?._updatePosition();

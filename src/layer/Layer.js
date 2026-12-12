@@ -8,8 +8,8 @@ import * as Util from '../core/Util.js';
 /** @import {LatLng} from '../geo/LatLng.js' */
 /** @import {OverlayContent} from './DivOverlay.js' */
 
-// the focus listener a tooltip added to each layer element, to remove it when the tooltip is unbound or rebound
-/** @type {WeakMap<Element, () => void>} */
+// A layer element can have focus listeners from both the layer and its groups.
+/** @type {WeakMap<Element, Map<Layer, () => void>>} */
 const focusHandlers = new WeakMap();
 
 /**
@@ -379,14 +379,17 @@ export class Layer extends LayerBase {
 		const el = layer.getElement?.();
 		if (!el) { return; }
 
-		const oldHandler = focusHandlers.get(el);
-		if (oldHandler) { DomEvent.off(el, 'focus', oldHandler, this); }
-
+		const handlers = focusHandlers.get(el) ?? new Map();
+		const oldHandler = handlers.get(this);
 		if (remove) {
-			focusHandlers.delete(el);
-			DomEvent.off(el, 'blur', this.closeTooltip, this);
+			if (oldHandler) {
+				DomEvent.off(el, {focus: oldHandler, blur: this.closeTooltip}, this);
+				handlers.delete(this);
+				if (!handlers.size) { focusHandlers.delete(el); }
+			}
 			return;
 		}
+		if (oldHandler) { return; }
 
 		// open only on keyboard focus: an element clicked with the mouse keeps focus and gets it again whenever the
 		// window is refocused or a popup closes, which would open the tooltip without the pointer over the layer
@@ -396,9 +399,21 @@ export class Layer extends LayerBase {
 				this.openTooltip();
 			}
 		};
-		focusHandlers.set(el, handler);
-		DomEvent.on(el, 'focus', handler, this);
-		DomEvent.on(el, 'blur', this.closeTooltip, this);
+		handlers.set(this, handler);
+		focusHandlers.set(el, handlers);
+		DomEvent.on(el, {focus: handler, blur: this.closeTooltip}, this);
+	}
+
+	/** @param {Element} oldIcon */
+	_moveTooltipFocusListeners(oldIcon) {
+		const handlers = focusHandlers.get(oldIcon);
+		if (!handlers) { return; }
+
+		for (const [owner, handler] of handlers) {
+			DomEvent.off(oldIcon, {focus: handler, blur: owner.closeTooltip}, owner);
+			owner._addFocusListenersOnLayer(this, false);
+		}
+		focusHandlers.delete(oldIcon);
 	}
 
 	/** @param {LeafletEvent & {latlng?: LatLng}} e */
