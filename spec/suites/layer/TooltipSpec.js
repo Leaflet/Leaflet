@@ -1,4 +1,4 @@
-import {CircleMarker, DomUtil, FeatureGroup, GeoJSON, ImageOverlay, LayerGroup, LeafletMap, Marker, Point, Polygon, Polyline, Rectangle, Tooltip} from 'leaflet';
+import {CircleMarker, DivIcon, DomUtil, FeatureGroup, GeoJSON, ImageOverlay, LayerGroup, LeafletMap, Marker, Point, Polygon, Polyline, Rectangle, Tooltip} from 'leaflet';
 import sinon from 'sinon';
 import UIEventSimulator from 'ui-event-simulator';
 import {createContainer, removeMapContainer, Finger} from '../SpecHelper.js';
@@ -180,6 +180,20 @@ describe('Tooltip', () => {
 
 		const tooltip = layer.getTooltip();
 		expect(element.getAttribute('aria-describedby')).to.equal(tooltip._container.id);
+	});
+
+	it('moves the open tooltip description when setIcon replaces the marker element', () => {
+		const marker = new Marker(center).addTo(map).bindTooltip('Tooltip').openTooltip();
+		const previous = marker.getElement();
+		const id = marker.getTooltip()._container.id;
+		previous.setAttribute('aria-describedby', `help ${id}`);
+
+		marker.setIcon(new DivIcon());
+
+		expect(previous.getAttribute('aria-describedby')).to.equal('help');
+		expect(marker.getElement().getAttribute('aria-describedby')).to.equal(id);
+		marker.closeTooltip();
+		expect(marker.getElement().hasAttribute('aria-describedby')).to.be.false;
 	});
 
 	it('is mentioned in aria-describedby of a bound layer group', () => {

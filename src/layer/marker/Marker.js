@@ -318,6 +318,10 @@ export class Marker extends Layer {
 		/** @type {HTMLElement | null | undefined} */
 		this._icon = icon;
 
+		if (this._tooltip?._source === this && this._tooltip.isOpen()) {
+			this._tooltip._setAriaSource(icon);
+		}
+
 		if (this._popup?._source === this) {
 			this._popup._updateSourceAria(this._popup.isOpen());
 		}
