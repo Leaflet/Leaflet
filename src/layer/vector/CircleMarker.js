@@ -90,8 +90,10 @@ export class CircleMarker extends Path {
 	/** @param {Partial<O>} options */
 	setStyle(options) {
 		super.setStyle(/** @type {Partial<O & CircleMarkerDefaults>} */ (options));
-		if (options?.radius !== undefined) {
-			this.setRadius(options.radius);
+		// GeoJSON.resetStyle restores the layer options before applying the style.
+		const radius = this.options.radius;
+		if (radius !== undefined && radius !== this._radius) {
+			this.setRadius(radius);
 		}
 		return this;
 	}
