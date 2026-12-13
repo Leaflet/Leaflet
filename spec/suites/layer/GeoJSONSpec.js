@@ -73,6 +73,18 @@ describe('GeoJSON', () => {
 	});
 
 	describe('resetStyle', () => {
+		it('restores the radius set by pointToLayer after a temporary style', () => {
+			const geojson = new GeoJSON({type: 'Point', coordinates: [20, 10]}, {
+				pointToLayer: (_, latlng) => new CircleMarker(latlng, {radius: 5})
+			});
+			const layer = geojson.getLayers()[0];
+
+			layer.setStyle({radius: 12});
+			geojson.resetStyle(layer);
+
+			expect(layer.getRadius()).to.equal(5);
+		});
+
 		it('should reset init options', () => {
 			const feature = {
 				type: 'Feature',
