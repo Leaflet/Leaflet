@@ -129,7 +129,11 @@ export class FullscreenControl extends Control {
 		} else if (this.options.pseudo || !document.fullscreenEnabled) {
 			this._setPseudo(true);
 		} else {
-			this._target.requestFullscreen().catch(() => this._setPseudo(true));
+			const container = this._container;
+			this._target.requestFullscreen().catch(() => {
+				// The control may have been removed or added again before the request failed.
+				if (this._map && this._container === container) { this._setPseudo(true); }
+			});
 		}
 		return this;
 	}

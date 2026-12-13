@@ -116,6 +116,20 @@ describe('FullscreenControl', () => {
 			return control;
 		}
 
+		it('ignores a rejected request after the control is removed and added again', async () => {
+			// A detached target makes the browser reject the fullscreen request.
+			const target = document.createElement('div'),
+			request = sinon.spy(target, 'requestFullscreen'),
+			control = new FullscreenControl({container: target}).addTo(map);
+
+			control.toggle();
+			control.remove().addTo(map);
+			await request.firstCall.returnValue.catch(() => {});
+
+			expect(control.isFullscreen()).to.equal(false);
+			expect(target.classList.contains('leaflet-pseudo-fullscreen')).to.equal(false);
+		});
+
 		it('resets a stale state on exit after the target left the document', async () => {
 			const control = await enterAndDetach();
 			control.setFullscreen(false);
