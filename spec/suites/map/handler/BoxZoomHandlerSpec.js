@@ -153,6 +153,47 @@ describe('BoxZoomHandler', () => {
 		expect(map.getZoom()).to.eql(3);
 	});
 
+	it('finishes box zoom when the mouse is released outside the map', async () => {
+		const boxEndSpy = sinon.spy();
+		map.on('boxzoomend', boxEndSpy);
+		finger.moveTo(100, 100).down(shift);
+		await finger.moveBy(100, 100, shift);
+		expect(container.querySelector('.leaflet-zoom-box')).not.to.be.null;
+
+		const release = {
+			button: 0,
+			clientX: container.getBoundingClientRect().right + 10,
+			clientY: 200
+		};
+
+		try {
+			UIEventSimulator.fire('pointerup', document.body, {...release, pointerId: finger.id + 1});
+			expect(boxEndSpy.called).to.be.false;
+			UIEventSimulator.fire('pointerup', document.body, {...release, pointerId: finger.id});
+			expect(container.querySelector('.leaflet-zoom-box')).to.be.null;
+			expect(boxEndSpy.calledOnce).to.be.true;
+		} finally {
+			await finger.up();
+		}
+	});
+
+	it('cleans up the box when the pointer is cancelled', async () => {
+		const boxEndSpy = sinon.spy();
+		map.on('boxzoomend', boxEndSpy);
+		finger.moveTo(100, 100).down(shift);
+		await finger.moveBy(100, 100, shift);
+
+		try {
+			UIEventSimulator.fire('pointercancel', document.body, {pointerId: finger.id});
+			expect(container.querySelector('.leaflet-zoom-box')).to.be.null;
+			expect(container.classList.contains('leaflet-crosshair')).to.be.false;
+			expect(boxEndSpy.called).to.be.false;
+			expect(map.boxZoom.moved()).to.be.false;
+		} finally {
+			await finger.up();
+		}
+	});
+
 	it('cancels the deferred reset on the next pointerdown', async () => {
 		const clearSpy = sinon.spy(window, 'clearTimeout');
 

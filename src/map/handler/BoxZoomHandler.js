@@ -41,17 +41,18 @@ export class BoxZoomHandler extends Handler {
 
 	/** @param {typeof DomEvent.on} onOff */
 	_toggleListeners(onOff) {
-		onOff(this._map._container, {
-			contextmenu: DomEvent.stop,
+		onOff(this._map._container, 'contextmenu', DomEvent.stop);
+		onOff(document, {
 			pointermove: this._onPointerMove,
-			pointerup: this._onPointerUp
+			pointerup: this._onPointerUp,
+			pointercancel: this._onPointerCancel,
+			keydown: this._onKeyDown
 		}, this);
-		onOff(document, 'keydown', this._onKeyDown, this);
 	}
 
 	/** @param {PointerEvent} e */
 	_onPointerDown(e) {
-		if (!this._map._loaded || !e.shiftKey || (e.button !== 0)) { return false; }
+		if (!this._map._loaded || !e.shiftKey || e.button !== 0 || this._pointerId !== undefined) { return false; }
 
 		// also cancels a deferred reset that hasn't run yet, which would interrupt the interaction and orphan a box
 		this._resetState();
@@ -62,12 +63,14 @@ export class BoxZoomHandler extends Handler {
 
 		/** @type {Point} */
 		this._startPoint = this._map.pointerEventToContainerPoint(e);
+		this._pointerId = e.pointerId;
 
 		this._toggleListeners(DomEvent.on);
 	}
 
 	/** @param {PointerEvent} e */
 	_onPointerMove(e) {
+		if (e.pointerId !== this._pointerId) { return; }
 		const map = this._map;
 
 		if (!this._moved) {
@@ -99,11 +102,12 @@ export class BoxZoomHandler extends Handler {
 		}
 
 		this._toggleListeners(DomEvent.off);
+		this._pointerId = undefined;
 	}
 
 	/** @param {PointerEvent} e */
 	_onPointerUp(e) {
-		if (e.button !== 0) { return; }
+		if (e.button !== 0 || e.pointerId !== this._pointerId) { return; }
 
 		this._finish();
 
@@ -122,6 +126,14 @@ export class BoxZoomHandler extends Handler {
 			this._map.fitBounds(bounds, {originalEvent: e});
 		}
 		this._map.fire('boxzoomend', {boxZoomBounds: bounds});
+	}
+
+	/** @param {PointerEvent} e */
+	_onPointerCancel(e) {
+		if (e.pointerId === this._pointerId) {
+			this._finish();
+			this._resetState();
+		}
 	}
 
 	/** @param {KeyboardEvent} e */
