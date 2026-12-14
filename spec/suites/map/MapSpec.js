@@ -1829,6 +1829,39 @@ describe('Map', () => {
 			map.flyTo(newCenter, newZoom, {duration: 0.1});
 		}, 10000);
 
+		it('caps the automatic duration of a long flight', () => {
+			map.setView([0, 0], 0);
+			const clock = sinon.useFakeTimers({toFake: ['Date', 'requestAnimationFrame', 'cancelAnimationFrame']});
+			const moveend = sinon.spy();
+			map.on('moveend', moveend);
+
+			map.flyTo([10, 11], 12, {animate: true, maxDuration: 0.1});
+			clock.tick(64);
+			expect(moveend.called).to.be.false;
+			clock.tick(64);
+			expect(moveend.calledOnce).to.be.true;
+			expect(map.getCenter()).to.eqlLatLng([10, 11]);
+			expect(map.getZoom()).to.equal(12);
+		});
+
+		it('does not stretch a short flight to maxDuration', () => {
+			map.setView([0, 0], 0);
+			const clock = sinon.useFakeTimers({toFake: ['Date', 'requestAnimationFrame', 'cancelAnimationFrame']});
+			map.flyTo([0, 0], 1, {animate: true, maxDuration: 5});
+			clock.tick(1000);
+			expect(map.getZoom()).to.equal(1);
+		});
+
+		it('gives an explicit flight duration precedence over maxDuration', () => {
+			map.setView([0, 0], 0);
+			const clock = sinon.useFakeTimers({toFake: ['Date', 'requestAnimationFrame', 'cancelAnimationFrame']});
+			map.flyTo([10, 11], 12, {animate: true, duration: 0.2, maxDuration: 0.1});
+			clock.tick(128);
+			expect(map.getZoom()).to.be.below(12);
+			clock.tick(96);
+			expect(map.getZoom()).to.equal(12);
+		});
+
 		it('jumps to the target if the container has no size', () => {
 			container.style.width = container.style.height = '0';
 			map.setView([0, 0], 5);
@@ -3428,6 +3461,14 @@ describe('Map', () => {
 	});
 
 	describe('#flyToBounds', () => {
+		it('finishes immediately with a zero maxDuration', () => {
+			map.setView([0, 0], 0);
+			const bounds = new LatLngBounds([[40, 10], [10, 40]]);
+			map.flyToBounds(bounds, {animate: true, maxDuration: 0});
+			expect(map.getZoom()).to.equal(map.getBoundsZoom(bounds));
+			expect(map._flyToFrame).to.not.be.ok;
+		});
+
 		it('throws if passed invalid bounds', () => {
 			map.setView([0, 0], 1);
 			expect(() => {
