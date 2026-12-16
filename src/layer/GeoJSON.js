@@ -2,6 +2,7 @@ import * as Util from '../core/Util.js';
 import {FeatureGroup} from './FeatureGroup.js';
 import {LayerGroup} from './LayerGroup.js';
 import {Marker} from './marker/Marker.js';
+import {Path} from './vector/Path.js';
 import {Polyline} from './vector/Polyline.js';
 import {Polygon} from './vector/Polygon.js';
 import {LatLng} from '../geo/LatLng.js';
@@ -301,7 +302,13 @@ function keepOptions(layer) {
 /** @param {StyledLayer} layer */
 function restoreOptions(layer) {
 	if (layer.defaultOptions) {
+		const options = layer.options;
 		layer.options = Object.create(layer.defaultOptions);
+		// The feature style may omit the stroke or weight restored here.
+		if (layer instanceof Path && layer._map &&
+		    (Object.hasOwn(options, 'weight') || Object.hasOwn(options, 'stroke'))) {
+			layer._updateBounds();
+		}
 	}
 	if (layer instanceof GeoJSON) {
 		layer.resetStyle();

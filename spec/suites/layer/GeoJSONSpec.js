@@ -1,4 +1,4 @@
-import {Circle, CircleMarker, FeatureGroup, GeoJSON, LatLng, Layer, LayerGroup, LeafletMap, Marker, Polygon, Polyline, TileLayer} from 'leaflet';
+import {Canvas, Circle, CircleMarker, FeatureGroup, GeoJSON, LatLng, Layer, LayerGroup, LeafletMap, Marker, Polygon, Polyline, TileLayer} from 'leaflet';
 import {createContainer, removeMapContainer} from '../SpecHelper.js';
 import sinon from 'sinon';
 
@@ -203,6 +203,21 @@ describe('GeoJSON', () => {
 
 		afterEach(() => {
 			removeMapContainer(map, container);
+		});
+
+		it('restores the Canvas hit area when resetting a temporary line weight', () => {
+			const geojson = new GeoJSON({
+				type: 'LineString',
+				coordinates: [[-30, 0], [30, 0]]
+			}, {renderer: new Canvas(), weight: 12}).addTo(map);
+			const line = geojson.getLayers()[0];
+			const point = map.latLngToLayerPoint([0, 0]).add([0, 4]);
+
+			expect(line._containsPoint(point)).to.be.true;
+			line.setStyle({weight: 2});
+			expect(line._containsPoint(point)).to.be.false;
+			geojson.resetStyle(line);
+			expect(line._containsPoint(point)).to.be.true;
 		});
 
 		it('adds a GeoJSON Point to the map', () => {
