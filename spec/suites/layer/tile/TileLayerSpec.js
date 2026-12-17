@@ -619,6 +619,7 @@ describe('TileLayer', () => {
 
 			expect(urlZooms({})).to.eql([1, 2, 3]);
 			expect(urlZooms({zoomReverse: true})).to.eql([2, 1, 0]);
+			expect(urlZooms({zoomReverse: true, minZoom: 3})).to.eql([0]);
 		});
 
 		it('halves a number or Point tileSize with detectRetina', () => {

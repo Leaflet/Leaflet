@@ -142,10 +142,9 @@ export class TileLayer extends GridLayer {
 			opts.tileSize = tileSize instanceof Point ? tileSize.divideBy(2).floor() : Math.floor(tileSize / 2);
 
 			// each zoom now loads the server's next zoom, so the layer stops one zoom earlier; with zoomReverse, the
-			// URL zoom is `maxZoom - zoom`, so lowering maxZoom already moves it and the offset covers the rest
-			const maxZoom = Math.max(opts.minZoom, opts.maxZoom - 1);
-			opts.zoomOffset += opts.zoomReverse ? opts.maxZoom - maxZoom - 1 : 1;
-			opts.maxZoom = maxZoom;
+			// URL zoom is `maxZoom - zoom`, so lowering maxZoom already moves it
+			opts.maxZoom = Math.max(opts.minZoom, opts.maxZoom - 1);
+			if (!opts.zoomReverse) { opts.zoomOffset++; }
 
 			opts.minZoom = Math.max(0, opts.minZoom);
 
