@@ -605,6 +605,22 @@ describe('TileLayer', () => {
 			dpr.restore();
 		});
 
+		it('keeps the URL zooms within the server zoom levels with detectRetina', () => {
+			sinon.stub(window, 'devicePixelRatio').value(2);
+			// URL zoom for each zoom the layer shows, for a server with zoom levels 0 to 3
+			const urlZooms = (options) => {
+				const layer = new TileLayer('{z}', {detectRetina: true, maxZoom: 3, ...options});
+				const zooms = [];
+				for (let z = layer.options.minZoom; z <= layer.options.maxZoom; z++) {
+					zooms.push(+layer.getTileUrl({x: 0, y: 0, z}));
+				}
+				return zooms;
+			};
+
+			expect(urlZooms({})).to.eql([1, 2, 3]);
+			expect(urlZooms({zoomReverse: true})).to.eql([2, 1, 0]);
+		});
+
 		it('halves a number or Point tileSize with detectRetina', () => {
 			const dpr = sinon.stub(window, 'devicePixelRatio').value(2);
 			expect(new TileLayer('', {detectRetina: true}).options.tileSize).to.equal(128);
