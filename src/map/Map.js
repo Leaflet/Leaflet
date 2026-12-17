@@ -2502,6 +2502,8 @@ export class LeafletMap extends Evented {
 				if (isHover && src.contains(related)) { break; }
 				targets.push(target);
 				if (isHover) { break; }
+			} else if (target && type === 'click' && !bubbles(target)) {
+				return targets;
 			}
 			if (src === this._container) { break; }
 			src = src.parentNode;
@@ -2616,10 +2618,7 @@ export class LeafletMap extends Evented {
 
 		for (const t of targets) {
 			t.fire(type, data, true);
-			// bubblingMouseEvents is the Leaflet 1 name of the option
-			const bubbling = t.options.bubblingMouseEvents ?? t.options.bubblingPointerEvents;
-			if (stoppedEvents.has(e) ||
-				(bubbling === false && LeafletMap._pointerEvents.includes(type))) { return; }
+			if (stoppedEvents.has(e) || (!bubbles(t) && LeafletMap._pointerEvents.includes(type))) { return; }
 		}
 	}
 
@@ -2981,6 +2980,12 @@ export class LeafletMap extends Evented {
 			});
 		}
 	}
+}
+
+/** @param {DOMEventTarget} target */
+function bubbles(target) {
+	// bubblingMouseEvents is the Leaflet 1 name of the option
+	return (target.options.bubblingMouseEvents ?? target.options.bubblingPointerEvents) !== false;
 }
 
 export {LeafletMap as Map};
