@@ -366,7 +366,6 @@ export class Layer extends LayerBase {
 		const removed = type === 'layerremove';
 		// like the other focus listeners, only while the group is on the map, where the tooltip can open
 		if (removed || this._map) { this._addFocusListenersOnLayer(layer, removed); }
-		if (removed && this._tooltip?._source === layer) { this.closeTooltip(); }
 	}
 
 	/**
@@ -375,6 +374,9 @@ export class Layer extends LayerBase {
 	 */
 	_addFocusListenersOnLayer(layer, remove) {
 		layer.eachLayer?.(child => this._addFocusListenersOnLayer(/** @type {Layer} */ (child), remove));
+
+		// The source can be a nested member, e.g. a marker in a GeoJSON MultiPoint.
+		if (remove && this._tooltip?._source === layer) { this.closeTooltip(); }
 
 		const el = layer.getElement?.();
 		if (!el) { return; }
