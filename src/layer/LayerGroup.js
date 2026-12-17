@@ -218,7 +218,9 @@ export class LayerGroup extends Layer {
 					const feature = asFeature(json);
 					// Squash nested feature collections
 					if (feature.type === 'FeatureCollection') {
-						jsons.push(...feature.features);
+						for (const member of feature.features) {
+							jsons.push(member);
+						}
 					} else {
 						jsons.push(feature);
 					}
