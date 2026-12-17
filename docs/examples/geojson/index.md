@@ -208,4 +208,31 @@ new GeoJSON(someFeatures, {
 	}
 }).addTo(map);</code></pre>
 
+<p>Leaflet calls the filter when it adds a feature. Changing a value used by the filter leaves the current layers in place. To apply a different filter to the same data, clear the layers and add the data again.</p>
+
+<p>For example, download the <a href="https://spreadsheettoapp.ai/examples/dublin-cycle-parking/mapshaper-export.geojson">Dublin cycle parking GeoJSON</a> and save it alongside your HTML page. It is an export of <a href="https://data.gov.ie/dataset/dublin-public-cycle-parking-facilities">Dublin City Council's open data</a> (CC BY 4.0). Drury Street Car Park has two records at the same coordinates. Use the following module code to select one of those records by its parking type.</p>
+
+<pre><code>const response = await fetch('mapshaper-export.geojson');
+if (!response.ok) throw new Error(`Could not load parking data (${response.status})`);
+const parking = await response.json();
+let parkingType = 'Cargo Bike Stand';
+
+const parkingLayer = new GeoJSON(parking, {
+	filter({properties}) {
+		return properties.location_stand === 'Drury Street Car Park' &amp;&amp;
+			properties.type_stands === parkingType;
+	}
+}).addTo(map);
+
+function showParkingType(type) {
+	parkingType = type;
+	parkingLayer.clearLayers();
+	parkingLayer.addData(parking);
+}
+
+showParkingType('Indoor Cycle Parking');
+</code></pre>
+
+<p>The map still has one parking marker at that location. You can inspect <code>parkingLayer.getLayers()[0].feature.properties.type_stands</code> to see which record is selected.</p>
+
 <p>View the <a href="example.html">example page</a> to see in detail what is possible with the GeoJSON layer.</p>
