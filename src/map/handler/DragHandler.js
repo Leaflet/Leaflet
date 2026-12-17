@@ -196,6 +196,8 @@ export class DragHandler extends Handler {
 				const originalEvent = map._moveEvent;
 
 				requestAnimationFrame(() => {
+					// The map may have been removed after dragend, before the pan could start.
+					if (!map._mapPane.parentNode) { return; }
 					map.panBy(offset, {
 						duration: decelerationDuration,
 						easeLinearity: ease,
