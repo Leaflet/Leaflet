@@ -450,6 +450,17 @@ describe('Popup', () => {
 			expect(document.activeElement).to.equal(marker.getPopup().getElement().querySelector('a[href="#"]'));
 		});
 
+		it('skips hidden and disabled fields when focusing a popup form', () => {
+			const marker = new Marker(center).bindPopup(
+				'<form><input type="hidden"><button disabled>Save</button><input type="text"></form>'
+			).addTo(map);
+
+			marker._icon.focus();
+			UIEventSimulator.fire('keydown', marker._icon, {key: 'Enter'});
+
+			expect(document.activeElement).to.equal(marker.getPopup().getElement().querySelector('input[type=text]'));
+		});
+
 		it('moves focus into a popup bound to a group of markers', () => {
 			const marker = new Marker(center);
 			new FeatureGroup([marker]).bindPopup('Null Island').addTo(map);
