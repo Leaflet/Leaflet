@@ -1,5 +1,6 @@
 import {LatLngBounds, LeafletMap, ImageOverlay} from 'leaflet';
 import sinon from 'sinon';
+import {userEvent} from 'vitest/browser';
 import {createContainer, removeMapContainer} from '../SpecHelper.js';
 
 describe('ImageOverlay', () => {
@@ -14,6 +15,23 @@ describe('ImageOverlay', () => {
 
 	afterEach(() => {
 		removeMapContainer(map, container);
+	});
+
+	it('does not fire a map click after dragging off a non-bubbling image', async () => {
+		const spy = sinon.spy();
+		map.on('click', spy);
+		map.dragging.disable();
+		const image = new ImageOverlay('', [[55, 38], [56, 39]], {
+			interactive: true,
+			bubblingPointerEvents: false
+		}).addTo(map).getElement();
+		image.draggable = false;
+
+		await userEvent.dragAndDrop(image, container);
+		expect(spy.called).to.be.false;
+
+		await userEvent.click(container);
+		expect(spy.calledOnce).to.be.true;
 	});
 
 	describe('#setStyle', () => {

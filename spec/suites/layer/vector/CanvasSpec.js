@@ -281,17 +281,14 @@ describe('Canvas', () => {
 			const layerSpy = sinon.spy();
 			const otherSpy = sinon.spy();
 			const mapSpy = sinon.spy();
-			const other = new Polygon([p2ll(200, 0), p2ll(200, 100), p2ll(300, 100), p2ll(300, 0)]).addTo(map);
+			const other = new Polygon([p2ll(100, 0), p2ll(100, 100), p2ll(200, 100), p2ll(200, 0)]).addTo(map);
 			layer.on('click', layerSpy);
 			other.on('click', otherSpy);
 			map.on('click', mapSpy);
 			map.dragging.disable();
 
-			// Finger doesn't click after a drag, but browsers click on the map, so simulate it
-			await new Finger().moveTo(150, 150).down().moveTo(50, 50).up();
-			UIEventSimulator.fireAt('click', 50, 50, {detail: 1});
-			await new Finger().moveTo(250, 50).down().moveTo(50, 50).up();
-			UIEventSimulator.fireAt('click', 50, 50, {detail: 1});
+			await new Finger().moveTo(50, 102).down().moveTo(50, 98).up();
+			await new Finger().moveTo(102, 50).down().moveTo(98, 50).up();
 
 			expect(layerSpy.called).to.be.false;
 			expect(otherSpy.called).to.be.false;
