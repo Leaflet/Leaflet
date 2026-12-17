@@ -178,15 +178,26 @@ export class LatLng {
 
 	/**
 	 * Returns a new `LatLngBounds` object in which each boundary is `sizeInMeters/2` meters apart from the `LatLng`.
+	 * Latitude stops at the poles. If the bounds reach a pole, longitude spans a full circle around this point.
 	 * @param {number} sizeInMeters
 	 */
 	toBounds(sizeInMeters) {
 		const latAccuracy = 180 * sizeInMeters / 40075017,
-		lngAccuracy = latAccuracy / Math.cos((Math.PI / 180) * this.lat);
+		south = this.lat - latAccuracy,
+		north = this.lat + latAccuracy;
+
+		// Reaching a pole covers every longitude. Dividing by cos(latitude) there is unbounded.
+		if (south < -90 || north > 90) {
+			return new LatLngBounds(
+				[Math.min(Math.max(south, -90), 90), this.lng - 180],
+				[Math.min(Math.max(north, -90), 90), this.lng + 180]);
+		}
+
+		const lngAccuracy = latAccuracy / Math.cos((Math.PI / 180) * this.lat);
 
 		return new LatLngBounds(
-			[this.lat - latAccuracy, this.lng - lngAccuracy],
-			[this.lat + latAccuracy, this.lng + lngAccuracy]);
+			[south, this.lng - lngAccuracy],
+			[north, this.lng + lngAccuracy]);
 	}
 
 	/** Returns a copy of the current LatLng. */

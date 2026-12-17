@@ -197,6 +197,56 @@ describe('LatLng', () => {
 		});
 	});
 
+	describe('#toBounds', () => {
+		it('stops latitude at the north pole and spans every longitude', () => {
+			const bounds = new LatLng(89.9, 0).toBounds(100000);
+			const latAccuracy = 180 * 100000 / 40075017;
+
+			expect(bounds.getNorth()).to.eql(90);
+			expect(bounds.getSouth()).to.be.closeTo(89.9 - latAccuracy, 1e-10);
+			expect(bounds.getWest()).to.eql(-180);
+			expect(bounds.getEast()).to.eql(180);
+		});
+
+		it('stops latitude at the south pole and spans every longitude', () => {
+			const bounds = new LatLng(-89.9, 10).toBounds(100000);
+			const latAccuracy = 180 * 100000 / 40075017;
+
+			expect(bounds.getSouth()).to.eql(-90);
+			expect(bounds.getNorth()).to.be.closeTo(-89.9 + latAccuracy, 1e-10);
+			expect(bounds.getWest()).to.eql(10 - 180);
+			expect(bounds.getEast()).to.eql(10 + 180);
+		});
+
+		it('stays on the pole for a point at the pole', () => {
+			const bounds = new LatLng(90, 0).toBounds(1000);
+			const latAccuracy = 180 * 1000 / 40075017;
+
+			expect(bounds.getNorth()).to.eql(90);
+			expect(bounds.getSouth()).to.be.closeTo(90 - latAccuracy, 1e-10);
+			expect(bounds.getEast() - bounds.getWest()).to.eql(360);
+		});
+
+		it('keeps a finite longitude span when the area does not reach the pole', () => {
+			const bounds = new LatLng(89, 0).toBounds(1000);
+
+			expect(bounds.getNorth()).to.be.below(90);
+			expect(bounds.getSouth()).to.be.above(-90);
+			expect(bounds.getEast() - bounds.getWest()).to.be.below(360);
+		});
+
+		it('keeps the usual offset away from the poles', () => {
+			const bounds = new LatLng(50, 30).toBounds(1000);
+			const latAccuracy = 180 * 1000 / 40075017;
+			const lngAccuracy = latAccuracy / Math.cos((Math.PI / 180) * 50);
+
+			expect(bounds.getSouth()).to.be.closeTo(50 - latAccuracy, 1e-10);
+			expect(bounds.getNorth()).to.be.closeTo(50 + latAccuracy, 1e-10);
+			expect(bounds.getWest()).to.be.closeTo(30 - lngAccuracy, 1e-10);
+			expect(bounds.getEast()).to.be.closeTo(30 + lngAccuracy, 1e-10);
+		});
+	});
+
 	describe('#clone', () => {
 		it('should clone attributes', () => {
 			const a = new LatLng(50.5, 30.5, 100);
