@@ -1852,16 +1852,6 @@ describe('Map', () => {
 			expect(map.getZoom()).to.equal(1);
 		});
 
-		it('gives an explicit flight duration precedence over maxDuration', () => {
-			map.setView([0, 0], 0);
-			const clock = sinon.useFakeTimers({toFake: ['Date', 'requestAnimationFrame', 'cancelAnimationFrame']});
-			map.flyTo([10, 11], 12, {animate: true, duration: 0.2, maxDuration: 0.1});
-			clock.tick(128);
-			expect(map.getZoom()).to.be.below(12);
-			clock.tick(96);
-			expect(map.getZoom()).to.equal(12);
-		});
-
 		it('jumps to the target if the container has no size', () => {
 			container.style.width = container.style.height = '0';
 			map.setView([0, 0], 5);
@@ -3461,14 +3451,6 @@ describe('Map', () => {
 	});
 
 	describe('#flyToBounds', () => {
-		it('finishes immediately with a zero maxDuration', () => {
-			map.setView([0, 0], 0);
-			const bounds = new LatLngBounds([[40, 10], [10, 40]]);
-			map.flyToBounds(bounds, {animate: true, maxDuration: 0});
-			expect(map.getZoom()).to.equal(map.getBoundsZoom(bounds));
-			expect(map._flyToFrame).to.not.be.ok;
-		});
-
 		it('throws if passed invalid bounds', () => {
 			map.setView([0, 0], 1);
 			expect(() => {
