@@ -129,6 +129,11 @@ describe('Util', () => {
 		it('splits words into an array', () => {
 			expect(Util.splitWords('foo bar baz')).to.eql(['foo', 'bar', 'baz']);
 		});
+
+		it('returns an empty array for empty or whitespace-only strings', () => {
+			expect(Util.splitWords('')).to.eql([]);
+			expect(Util.splitWords('   ')).to.eql([]);
+		});
 	});
 
 	describe('#setOptions', () => {
