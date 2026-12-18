@@ -111,7 +111,7 @@ const WHITESPACE_RE = /\s+/;
 export function splitWords(str) {
 	// a single word is the common case, and splitting allocates a lot more than the array
 	const trimmed = str.trim();
-	return WHITESPACE_RE.test(trimmed) ? trimmed.split(WHITESPACE_RE) : [trimmed];
+	return trimmed === '' ? [] : WHITESPACE_RE.test(trimmed) ? trimmed.split(WHITESPACE_RE) : [trimmed];
 }
 
 /**
