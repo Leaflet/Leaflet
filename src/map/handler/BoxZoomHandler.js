@@ -62,6 +62,8 @@ export class BoxZoomHandler extends Handler {
 
 		/** @type {Point} */
 		this._startPoint = this._map.pointerEventToContainerPoint(e);
+		/** @type {Point} */
+		this._startClient = DomEvent.getPointerPosition(e);
 
 		this._toggleListeners(DomEvent.on);
 	}
@@ -71,6 +73,9 @@ export class BoxZoomHandler extends Handler {
 		const map = this._map;
 
 		if (!this._moved) {
+			// Match Draggable's default click tolerance in client pixels, even on a scaled map.
+			if (Math.abs(e.clientX - this._startClient.x) + Math.abs(e.clientY - this._startClient.y) < 3) { return; }
+
 			this._moved = true;
 
 			/** @type {HTMLDivElement} */

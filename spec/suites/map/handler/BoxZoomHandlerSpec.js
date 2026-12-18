@@ -73,6 +73,16 @@ describe('BoxZoomHandler', () => {
 		expect(boxEndSpy.called).to.be.false;
 	});
 
+	it('ignores slight pointer movement during a Shift-click (#5241)', async () => {
+		const events = [];
+		map.on('boxzoomstart boxzoomend zoom click', e => events.push(e.type));
+
+		await finger.moveTo(100, 100).down(shift).moveBy(1, 1, shift).up(shift);
+
+		expect(events).to.eql(['click']);
+		expect(map.getZoom()).to.equal(3);
+	});
+
 	it('zooms from level 3 to level 5', async () => {
 		expect(map.getZoom()).to.eql(3);
 		const boxStartSpy = sinon.spy();
@@ -218,10 +228,13 @@ describe('BoxZoomHandler', () => {
 
 	it('doesn\'t break the map when a tiny box collapses to a point at very high zoom (#6709)', async () => {
 		map.setView([50, 100], 50);
+		const boxEndSpy = sinon.spy();
+		map.on('boxzoomend', boxEndSpy);
 
 		finger.moveTo(100, 100).down(shift);
-		await finger.moveBy(1, 1, shift).up();
+		await finger.moveBy(3, 0, shift).moveBy(-2, 1, shift).up();
 
+		expect(boxEndSpy.calledOnce).to.be.true;
 		expect(map.getZoom()).to.eql(50);
 		expect(map.getCenter()).to.be.nearLatLng([50, 100]);
 	});
