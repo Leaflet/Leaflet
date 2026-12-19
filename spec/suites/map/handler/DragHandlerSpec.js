@@ -371,6 +371,23 @@ describe('DragHandler', () => {
 			expect(map._getMapPanePos()).to.be.near(startPos);
 		});
 
+		it('does not start inertia after the map is removed between pointerup and the next frame', () => {
+			map = new LeafletMap(container, {inertia: true}).setView([0, 0], 5);
+			const clock = sinon.useFakeTimers({toFake: ['Date', 'requestAnimationFrame', 'cancelAnimationFrame']});
+			const finger = new Finger();
+			finger.dispatch('down', 200, 200);
+			finger.dispatch('move', 220, 200);
+			clock.tick(16);
+			finger.dispatch('move', 240, 200);
+			const events = [];
+			map.on('dragend unload move moveend', e => events.push(e.type));
+			finger.dispatch('up', 240, 200);
+			map.remove();
+			map = null;
+			clock.tick(1000);
+			expect(events).to.eql(['dragend', 'unload']);
+		});
+
 		// #10376: pointerdown during inertia captured a stale pane position;
 		// after inertia finished, the first move jumped back to that press point.
 		it('does not jump when dragging after pointerdown during inertia panning', async () => {

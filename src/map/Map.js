@@ -454,6 +454,9 @@ const defaultOptions = {
  *   pane (except for `panBy` which always does the latter). If not specified, panning is
  *   animated, except for pans longer than half the map size when the user prefers reduced motion.
  * @property {number} [duration=0.25] Duration of animated panning, in seconds.
+ * @property {number} [maxDuration] Maximum automatic flight duration, in seconds, for
+ *   `flyTo` and `flyToBounds`. Flights that would take longer are sped up to fit.
+ *   An explicit `duration` takes precedence.
  * @property {number} [easeLinearity=0.5] The curvature factor of panning animation easing
  *   (third parameter of the [Cubic Bezier curve](https://cubic-bezier.com/)). 1.0 means linear
  *   animation, and the smaller this number, the more bowed the curve.
@@ -1072,7 +1075,7 @@ export class LeafletMap extends Evented {
 
 		const start = Date.now(),
 		S = (r(1) - r0) / rho,
-		duration = 1000 * (options.duration || S * 0.8);
+		duration = 1000 * (options.duration || Math.min(S * 0.8, options.maxDuration ?? Infinity));
 
 		const frame = () => {
 			const t = (Date.now() - start) / duration,
@@ -1393,7 +1396,7 @@ export class LeafletMap extends Evented {
 
 		if (options.setView) {
 			const zoom = this.getBoundsZoom(bounds);
-			this.setView(latlng, options.maxZoom ? Math.min(zoom, options.maxZoom) : zoom);
+			this.setView(latlng, Math.min(zoom, options.maxZoom ?? Infinity));
 		}
 
 		/** @type {{[key: string]: unknown}} */

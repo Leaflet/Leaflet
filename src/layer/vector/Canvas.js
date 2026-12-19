@@ -19,7 +19,7 @@ const defaultOptions = {
 // a node of the linked list of paths in drawing order
 /** @typedef {{layer: Path, prev?: DrawOrder | null, next?: DrawOrder | null}} DrawOrder */
 
-const DASH_SEPARATOR_RE = /[, ]+/;
+const DASH_SEPARATOR_RE = /[,\s]+/;
 
 /**
  * Allows vector layers to be displayed with [`<canvas>`](https://developer.mozilla.org/docs/Web/API/Canvas_API).
@@ -167,7 +167,7 @@ export class Canvas extends Renderer {
 	/** @param {Path} layer */
 	_updateDashArray(layer) {
 		if (typeof layer.options.dashArray === 'string') {
-			const parts = layer.options.dashArray.split(DASH_SEPARATOR_RE);
+			const parts = layer.options.dashArray.split(DASH_SEPARATOR_RE).filter(Boolean);
 			// Ignore dash array containing invalid lengths
 			layer._dashArray = parts.map(n => Number(n)).filter(n => !isNaN(n));
 		} else {

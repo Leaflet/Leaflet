@@ -334,6 +334,14 @@ describe('Canvas', () => {
 			expect(layer._dashArray).to.eql([5, 5]);
 		});
 
+		it('ignores surrounding whitespace and accepts whitespace between dash lengths', () => {
+			const layer = new Polygon(latLngs, {dashArray: ' 5, 2\t3\n4 '}).addTo(map);
+			expect(layer._dashArray).to.eql([5, 2, 3, 4]);
+
+			layer.setStyle({dashArray: '  '});
+			expect(layer._dashArray).to.eql([]);
+		});
+
 		it('can setStyle with dashArray', () => {
 			const layer = new Polygon(latLngs).addTo(map);
 			layer.setStyle({

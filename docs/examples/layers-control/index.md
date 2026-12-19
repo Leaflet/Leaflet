@@ -11,12 +11,12 @@ This tutorial will show you how to group several layers into one, and how to use
 
 ### Layer Groups
 
-Let's suppose you have a bunch of layers you want to combine into a group to handle them as one in your code:
+Let's group four city markers so we can show or hide them together. Use the city name for each marker's [`alt` option](/reference.html#marker-alt) so screen reader users can identify the city before opening its popup.
 
-	const 	littleton = new Marker([39.61, -105.02]).bindPopup('This is Littleton, CO.'),
-			denver    = new Marker([39.74, -104.99]).bindPopup('This is Denver, CO.'),
-			aurora    = new Marker([39.73, -104.8]).bindPopup('This is Aurora, CO.'),
-	    	golden    = new Marker([39.77, -105.23]).bindPopup('This is Golden, CO.');
+	const 	littleton = new Marker([39.61, -105.02], {alt: 'Littleton, CO'}).bindPopup('This is Littleton, CO.'),
+			denver    = new Marker([39.74, -104.99], {alt: 'Denver, CO'}).bindPopup('This is Denver, CO.'),
+			aurora    = new Marker([39.73, -104.8], {alt: 'Aurora, CO'}).bindPopup('This is Aurora, CO.'),
+			golden    = new Marker([39.77, -105.23], {alt: 'Golden, CO'}).bindPopup('This is Golden, CO.');
 
 Instead of adding them directly to the map, you can do the following, using the <a href="/reference.html#layergroup">LayerGroup</a> class:
 
@@ -84,8 +84,8 @@ const baseMaps = {
 Finally, you can add or remove base layers or overlays dynamically:
 
 ```js
-const crownHill = new Marker([39.75, -105.09]).bindPopup('This is Crown Hill Park.'),
-    rubyHill = new Marker([39.68, -105.00]).bindPopup('This is Ruby Hill Park.');
+const crownHill = new Marker([39.75, -105.09], {alt: 'Crown Hill Park'}).bindPopup('This is Crown Hill Park.'),
+	rubyHill = new Marker([39.68, -105.00], {alt: 'Ruby Hill Park'}).bindPopup('This is Ruby Hill Park.');
     
 const parks = new LayerGroup([crownHill, rubyHill]);
 const openTopoMap = new TileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
