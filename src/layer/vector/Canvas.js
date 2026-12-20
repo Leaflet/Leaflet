@@ -20,6 +20,13 @@ const defaultOptions = {
 /** @typedef {{layer: Path, prev?: DrawOrder | null, next?: DrawOrder | null}} DrawOrder */
 
 const DASH_SEPARATOR_RE = /[,\s]+/;
+const DASH_PX_RE = /(\d)px$/i;
+
+// SVG accepts both unitless lengths and explicit pixels. Canvas needs numbers.
+/** @param {string | number | null} value */
+function parseDashLength(value) {
+	return Number(typeof value === 'string' ? value.trim().replace(DASH_PX_RE, '$1') : value);
+}
 
 /**
  * Allows vector layers to be displayed with [`<canvas>`](https://developer.mozilla.org/docs/Web/API/Canvas_API).
@@ -168,8 +175,8 @@ export class Canvas extends Renderer {
 	_updateDashArray(layer) {
 		if (typeof layer.options.dashArray === 'string') {
 			const parts = layer.options.dashArray.split(DASH_SEPARATOR_RE).filter(Boolean);
-			// Ignore dash array containing invalid lengths
-			layer._dashArray = parts.map(n => Number(n)).filter(n => !isNaN(n));
+			// One invalid length would make Canvas keep the previous path's pattern.
+			layer._dashArray = parts.map(parseDashLength).filter(n => Number.isFinite(n) && n >= 0);
 		} else {
 			layer._dashArray = layer.options.dashArray;
 		}
@@ -311,7 +318,9 @@ export class Canvas extends Renderer {
 		}
 
 		if (options.stroke && +options.weight !== 0) {
-			ctx.lineDashOffset = Number(options.dashOffset ?? 0);
+			// Canvas ignores non-finite offsets, leaving the previous path's offset in place.
+			const offset = parseDashLength(options.dashOffset);
+			ctx.lineDashOffset = Number.isFinite(offset) ? offset : 0;
 			ctx.setLineDash(layer._dashArray ?? []);
 			ctx.globalAlpha = options.opacity;
 			ctx.lineWidth = options.weight;

@@ -342,6 +342,36 @@ describe('Canvas', () => {
 			expect(layer._dashArray).to.eql([]);
 		});
 
+		it('accepts pixel lengths in a dash pattern copied from SVG', () => {
+			const layer = new Polyline(latLngs, {dashArray: '6px, 2.5px'}).addTo(map);
+			const renderer = map.getRenderer(layer);
+			const ctx = document.createElement('canvas').getContext('2d');
+
+			renderer._fillStroke(ctx, layer);
+			expect(ctx.getLineDash()).to.eql([6, 2.5]);
+
+			layer.setStyle({dashArray: '4 0px -1px 2px 1'});
+			renderer._fillStroke(ctx, layer);
+			expect(ctx.getLineDash()).to.eql([4, 0, 2, 1]);
+		});
+
+		it('does not inherit the previous path offset for a pixel or invalid dashOffset', () => {
+			const layer = new Polyline(latLngs, {dashOffset: '5'}).addTo(map);
+			const renderer = map.getRenderer(layer);
+			const ctx = document.createElement('canvas').getContext('2d');
+
+			renderer._fillStroke(ctx, layer);
+			expect(ctx.lineDashOffset).to.equal(5);
+
+			layer.setStyle({dashOffset: '-2.5px'});
+			renderer._fillStroke(ctx, layer);
+			expect(ctx.lineDashOffset).to.equal(-2.5);
+
+			layer.setStyle({dashOffset: 'invalid'});
+			renderer._fillStroke(ctx, layer);
+			expect(ctx.lineDashOffset).to.equal(0);
+		});
+
 		it('can setStyle with dashArray', () => {
 			const layer = new Polygon(latLngs).addTo(map);
 			layer.setStyle({
