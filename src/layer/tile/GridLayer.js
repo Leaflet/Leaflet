@@ -119,7 +119,10 @@ const defaultOptions = {
 /**
  * @typedef {Object} TileEventProps
  * @property {HTMLElement} tile The tile element (image).
- * @property {Coords} coords Point object with the tile's `x`, `y`, and `z` (zoom level) coordinates.
+ * @property {Coords} coords The tile's `x`, `y`, and `z` coordinates in the layer's grid.
+ * For a [`TileLayer`](#tilelayer), `coords.z` can differ from the `{z}` in the tile URL, for example
+ * when [`zoomOffset`](#tilelayer-zoomoffset), [`zoomReverse`](#tilelayer-zoomreverse), or
+ * [`detectRetina`](#tilelayer-detectretina) changes the requested zoom.
  */
 
 /**
