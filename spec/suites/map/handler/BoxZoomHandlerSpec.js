@@ -232,7 +232,8 @@ describe('BoxZoomHandler', () => {
 		map.on('boxzoomend', boxEndSpy);
 
 		finger.moveTo(100, 100).down(shift);
-		await finger.moveBy(3, 0, shift).moveBy(-2, 1, shift).up();
+		// Like Draggable, start at |dx| + |dy| = 3 even when the Euclidean distance is smaller.
+		await finger.moveBy(2, 1, shift).moveBy(-1, 0, shift).up();
 
 		expect(boxEndSpy.calledOnce).to.be.true;
 		expect(map.getZoom()).to.eql(50);
