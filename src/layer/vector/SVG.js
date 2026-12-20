@@ -221,7 +221,7 @@ export class SVG extends Renderer {
 		const str = rings.flatMap(points => [
 			...points.map((p, j) => `${(j ? 'L' : 'M') + num(p.x)} ${num(p.y)}`),
 			// closes the ring for polygons
-			closed ? 'z' : ''
+			closed && points.length ? 'z' : ''
 		]).join('');
 
 		// SVG complains about empty path strings

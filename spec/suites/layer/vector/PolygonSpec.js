@@ -104,6 +104,15 @@ describe('Polygon', () => {
 	});
 
 	describe('#setLatLngs', () => {
+
+		it('keeps a valid SVG path when clearing an unclipped polygon', () => {
+			const poly = new Polygon([[55, 37], [56, 37], [56, 38]], {noClip: true}).addTo(map);
+
+			poly.setLatLngs([]);
+
+			expect(poly.getElement().getAttribute('d')).to.equal('M0 0');
+		});
+
 		it('doesn\'t overwrite the given latlng array', () => {
 			const originalLatLngs = [
 				[1, 2],
