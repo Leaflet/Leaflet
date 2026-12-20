@@ -322,6 +322,10 @@ export class Marker extends Layer {
 			this._popup._updateSourceAria(this._popup.isOpen());
 		}
 
+		if (this._tooltip?._source === this) {
+			this._tooltip._updateSourceAria(this._tooltip.isOpen());
+		}
+
 		DomEvent.on(icon, 'focusin focusout', this._updateRise, this);
 		if (options.riseOnHover) {
 			DomEvent.on(icon, 'pointerover pointerout', this._updateRise, this);

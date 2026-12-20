@@ -1,4 +1,4 @@
-import {CircleMarker, DomUtil, FeatureGroup, GeoJSON, ImageOverlay, LayerGroup, LeafletMap, Marker, Point, Polygon, Polyline, Rectangle, Tooltip} from 'leaflet';
+import {CircleMarker, DivIcon, DomUtil, FeatureGroup, GeoJSON, Icon, ImageOverlay, LayerGroup, LeafletMap, Marker, Point, Polygon, Polyline, Rectangle, Tooltip} from 'leaflet';
 import sinon from 'sinon';
 import UIEventSimulator from 'ui-event-simulator';
 import {createContainer, removeMapContainer, Finger} from '../SpecHelper.js';
@@ -262,6 +262,45 @@ describe('Tooltip', () => {
 		element.setAttribute('aria-describedby', `my-help ${tooltipId}`);
 		layer.openTooltip();
 		expect(element.getAttribute('aria-describedby')).to.equal(`my-help ${tooltipId}`);
+	});
+
+	it('preserves aria-describedby on a marker across setIcon while open', () => {
+		const marker = new Marker(center, {icon: new DivIcon({html: 'Label'})}).addTo(map);
+		const oldElement = marker.getElement();
+		oldElement.setAttribute('aria-describedby', 'existing');
+
+		marker.bindTooltip('Tooltip', {permanent: true}).openTooltip();
+		const tooltip = marker.getTooltip();
+		const tooltipId = tooltip.getElement().id;
+		expect(oldElement.getAttribute('aria-describedby')).to.equal(`existing ${tooltipId}`);
+
+		const onOpen = sinon.spy();
+		const onClose = sinon.spy();
+		marker.on('tooltipopen', onOpen);
+		marker.on('tooltipclose', onClose);
+
+		marker.setIcon(new Icon({
+			iconUrl: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2220%22 height=%2220%22/%3E',
+			iconSize: [20, 20]
+		}));
+
+		const replacement = marker.getElement();
+		expect(replacement).to.not.equal(oldElement);
+		expect(marker.isTooltipOpen()).to.be.true;
+		expect(tooltip.getElement().isConnected).to.be.true;
+		expect(onOpen.called).to.be.false;
+		expect(onClose.called).to.be.false;
+		expect(replacement.getAttribute('aria-describedby')).to.equal(tooltipId);
+		expect(oldElement.getAttribute('aria-describedby')).to.equal('existing');
+
+		marker.closeTooltip();
+		expect(replacement.hasAttribute('aria-describedby')).to.be.false;
+	});
+
+	it('does not set aria-describedby on setIcon when tooltip is closed', () => {
+		const marker = new Marker(center).bindTooltip('Tooltip').addTo(map);
+		marker.setIcon(new DivIcon());
+		expect(marker.getElement().hasAttribute('aria-describedby')).to.be.false;
 	});
 
 	it('stays open on marker when permanent', () => {
