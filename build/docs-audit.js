@@ -5,7 +5,7 @@
 
 import {readFileSync} from 'node:fs';
 import {join, relative, resolve, sep} from 'node:path';
-import {API} from 'typescript/sync';
+import {API, SymbolFlags} from 'typescript/sync';
 import {SyntaxKind as SK, getTextOfJSDocComment} from 'typescript/ast';
 
 const COMPILER_OPTIONS = {
@@ -198,7 +198,7 @@ function baseOf(cls) {
 }
 
 function resolveAlias(sym) {
-	return sym && (sym.flags & 2097152 /* Alias */) ? checker.getAliasedSymbol(sym) : sym;
+	return sym && (sym.flags & SymbolFlags.Alias) ? checker.getAliasedSymbol(sym) : sym;
 }
 
 function declsOf(sym) {

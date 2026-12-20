@@ -4,7 +4,7 @@
 
 import {readFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
-import {API} from 'typescript/sync';
+import {API, SymbolFlags} from 'typescript/sync';
 import {SyntaxKind as SK, getTextOfJSDocComment} from 'typescript/ast';
 import {LABELS, normalizeName, resolveModel} from './reference.js';
 
@@ -761,7 +761,7 @@ function augmentationsOf(cls) {
 // --- JSDoc and AST helpers -----------------------------------------------------------------------------------------
 
 function resolveAlias(sym) {
-	return sym && (sym.flags & 2097152 /* Alias */) ? checker.getAliasedSymbol(sym) : sym;
+	return sym && (sym.flags & SymbolFlags.Alias) ? checker.getAliasedSymbol(sym) : sym;
 }
 
 function declOf(sym) {
