@@ -591,6 +591,11 @@ const defaultOptions = {
 
 // `steps * snap` without the float error of the product (3 * 0.1 is 0.30000000000000004): when `snap`
 // is a short decimal, scale it to an integer so the only rounding is the final division.
+/**
+ * @param {number} steps
+ * @param {number} snap
+ * @returns {number}
+ */
 function multipleOfSnap(steps, snap) {
 	for (let scale = 1; scale <= 1e6; scale *= 10) {
 		if (Number.isInteger(snap * scale)) { return steps * (snap * scale) / scale; }
