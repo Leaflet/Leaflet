@@ -9,24 +9,32 @@ title: Using GeoJSON with Leaflet
 
 {% include frame.html url="example.html" %}
 
+<h3>Set up the map</h3>
+
+<p>Start with the HTML page and tile layer from the <a href="../quick-start/">Quick Start Guide</a>. In its module script, replace the import and map initialization with these lines. This centers the map on Denver, where the features in the example are located:</p>
+
+<pre><code>import {LeafletMap, TileLayer, GeoJSON, CircleMarker} from 'leaflet';
+
+const map = new LeafletMap('map').setView([39.74739, -105], 13);</code></pre>
+
+<p>Keep the tile layer after this code, then add the following snippets in the same module script.</p>
+
 <h3>About GeoJSON</h3>
 
 <p>According to <a href="https://www.rfc-editor.org/rfc/rfc7946">GeoJSON Specification (RFC 7946)</a>:</p>
 
 <blockquote>GeoJSON is a format for encoding a variety of geographic data structures […]. A GeoJSON object may represent a region of space (a Geometry), a spatially bounded entity (a Feature), or a list of Features (a FeatureCollection). GeoJSON supports the following geometry types: Point, LineString, Polygon, MultiPoint, MultiLineString, MultiPolygon, and GeometryCollection. Features in GeoJSON contain a Geometry object and additional properties, and a FeatureCollection contains a list of Features.</blockquote>
 
-<p>Leaflet supports all of the GeoJSON types above, but <a href="https://www.rfc-editor.org/rfc/rfc7946#section-3.2">Features</a> and <a href="https://www.rfc-editor.org/rfc/rfc7946#section-3.3">FeatureCollections</a> work best as they allow you to describe features with a set of properties. We can even use these properties to style our Leaflet vectors. Here's an example of a simple GeoJSON feature:</p>
+<p>Leaflet supports all of the GeoJSON types above, but <a href="https://www.rfc-editor.org/rfc/rfc7946#section-3.2">Features</a> and <a href="https://www.rfc-editor.org/rfc/rfc7946#section-3.3">FeatureCollections</a> work best as they allow you to describe features with a set of properties. We can even use these properties to style our Leaflet vectors. Copy this point from the <a href="sample-geojson.js">example data</a>. Its coordinates are longitude, latitude (the reverse of the latitude, longitude passed to <code>setView</code>):</p>
 
-<pre><code>const geojsonFeature = {
+<pre><code>const coorsField = {
 	"type": "Feature",
 	"properties": {
-		"name": "Coors Field",
-		"amenity": "Baseball Stadium",
-		"popupContent": "This is where the Rockies play!"
+		"popupContent": "Coors Field"
 	},
 	"geometry": {
 		"type": "Point",
-		"coordinates": [-104.99404, 39.75621]
+		"coordinates": [-104.99404191970824, 39.756213909328125]
 	}
 };
 </code></pre>
@@ -35,7 +43,9 @@ title: Using GeoJSON with Leaflet
 
 <p>GeoJSON objects are added to the map through a <a href="/reference.html#geojson">GeoJSON layer</a>. To create it and add it to a map, we can use the following code:</p>
 
-<pre><code>new GeoJSON(geojsonFeature).addTo(map);</code></pre>
+<pre><code>new GeoJSON(coorsField).addTo(map);</code></pre>
+
+<p>You should now see a marker at Coors Field. The later snippets show alternative ways to create a layer; try each in place of the line above, rather than stacking markers at the same point.</p>
 
 <p>GeoJSON objects may also be passed as an array of valid GeoJSON objects.</p>
 
@@ -51,7 +61,7 @@ title: Using GeoJSON with Leaflet
 <p>Alternatively, we could create an empty GeoJSON layer and assign it to a variable so that we can add more features to it later.</p>
 
 <pre><code>const myLayer = new GeoJSON().addTo(map);
-myLayer.addData(geojsonFeature);
+myLayer.addData(coorsField);
 </code></pre>
 
 <h3>Options</h3>
@@ -132,7 +142,7 @@ new GeoJSON(states, {
 	fillOpacity: 0.8
 };
 
-new GeoJSON(someGeojsonFeature, {
+new GeoJSON(coorsField, {
 	pointToLayer(feature, latlng) {
 		return new CircleMarker(latlng, geojsonMarkerOptions);
 	}
@@ -151,20 +161,7 @@ new GeoJSON(someGeojsonFeature, {
 	}
 }
 
-const geojsonFeature = {
-	"type": "Feature",
-	"properties": {
-		"name": "Coors Field",
-		"amenity": "Baseball Stadium",
-		"popupContent": "This is where the Rockies play!"
-	},
-	"geometry": {
-		"type": "Point",
-		"coordinates": [-104.99404, 39.75621]
-	}
-};
-
-new GeoJSON(geojsonFeature, {
+new GeoJSON(coorsField, {
 	onEachFeature: onEachFeature
 }).addTo(map);</code></pre>
 
