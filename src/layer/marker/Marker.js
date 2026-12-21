@@ -155,6 +155,9 @@ const defaultOptions = {
  */
 export class Marker extends Layer {
 
+	/** @type {{tabindex: string | null, role: string | null | undefined} | undefined} */
+	_iconKeyboardAttributes;
+
 	static initHooks = true;
 
 	/** @type {Defaults<MarkerOptions>} */
@@ -286,6 +289,9 @@ export class Marker extends Layer {
 		const options = this.options,
 		classToAdd = `leaflet-zoom-${this._zoomAnimated ? 'animated' : 'hide'}`;
 
+		if (this._icon) {
+			this._clearIconKeyboard(this._icon);
+		}
 		const icon = options.icon.createIcon(this._icon);
 		let addIcon = false;
 
@@ -308,6 +314,10 @@ export class Marker extends Layer {
 		icon.classList.add(classToAdd);
 
 		if (options.keyboard) {
+			this._iconKeyboardAttributes = {
+				tabindex: icon.getAttribute('tabindex'),
+				role: options.interactive ? icon.getAttribute('role') : undefined,
+			};
 			icon.tabIndex = 0;
 			if (options.interactive) {
 				icon.setAttribute('role', 'button');
@@ -361,11 +371,29 @@ export class Marker extends Layer {
 		}
 	}
 
+	/** @param {HTMLElement} icon */
+	_clearIconKeyboard(icon) {
+		if (!this._iconKeyboardAttributes) { return; }
+
+		for (const [name, value] of Object.entries(this._iconKeyboardAttributes)) {
+			const appliedValue = name === 'tabindex' ? '0' : 'button';
+			if (value === undefined || icon.getAttribute(name) !== appliedValue) { continue; }
+			if (value === null) {
+				icon.removeAttribute(name);
+			} else {
+				icon.setAttribute(name, value);
+			}
+		}
+
+		DomEvent.off(icon, 'keydown', this._onKeyDown, this);
+		this._iconKeyboardAttributes = undefined;
+	}
+
 	_removeIcon() {
 		const icon = /** @type {HTMLElement} */ (this._icon);
 		DomEvent.off(icon, 'pointerover pointerout focusin focusout', this._updateRise, this);
 		DomEvent.off(icon, 'focus', this._panOnFocus, this);
-		DomEvent.off(icon, 'keydown', this._onKeyDown, this);
+		this._clearIconKeyboard(icon);
 		this._hovered = this._focused = false;
 
 		icon.remove();
