@@ -505,6 +505,66 @@ describe('Marker', () => {
 			expect(marker._icon.hasAttribute('role')).to.be.false;
 		});
 
+		it('removes a reused icon from the tab order when keyboard is disabled', () => {
+			const marker = new Marker([0, 0], {icon: new DivIcon()}).addTo(map);
+			const icon = marker.getElement();
+			const spy = sinon.spy();
+			marker.on('click', spy);
+
+			marker.options.keyboard = false;
+			marker.setIcon(new DivIcon());
+
+			expect(marker.getElement()).to.equal(icon);
+			expect(icon.hasAttribute('tabindex')).to.be.false;
+			expect(icon.hasAttribute('role')).to.be.false;
+			UIEventSimulator.fire('keydown', icon, {key: 'Enter'});
+			expect(spy.called).to.be.false;
+
+			marker.options.keyboard = true;
+			marker.setIcon(new DivIcon());
+
+			expect(icon.tabIndex).to.equal(0);
+			expect(icon.getAttribute('role')).to.equal('button');
+			UIEventSimulator.fire('keydown', icon, {key: 'Enter'});
+			expect(spy.calledOnce).to.be.true;
+		});
+
+		it('preserves attributes written by the new factory on a reused custom icon', () => {
+			const marker = new Marker([0, 0], {icon: new DivIcon()}).addTo(map);
+			const icon = marker.getElement();
+			const spy = sinon.spy();
+			marker.on('click', spy);
+			marker.options.keyboard = false;
+			marker.setIcon({
+				options: {},
+				createIcon(oldIcon) {
+					oldIcon.setAttribute('role', 'button');
+					oldIcon.tabIndex = 0;
+					return oldIcon;
+				},
+			});
+
+			expect(marker.getElement()).to.equal(icon);
+			expect(icon.getAttribute('role')).to.equal('button');
+			expect(icon.tabIndex).to.equal(0);
+			UIEventSimulator.fire('keydown', icon, {key: 'Enter'});
+			expect(spy.called).to.be.false;
+		});
+
+		it('restores existing keyboard attributes on a custom icon when removed', () => {
+			const icon = document.createElement('div');
+			icon.setAttribute('tabindex', '-1');
+			icon.setAttribute('role', 'img');
+			const marker = new Marker([0, 0], {icon: {options: {}, createIcon: () => icon}}).addTo(map);
+
+			expect(icon.tabIndex).to.equal(0);
+			expect(icon.getAttribute('role')).to.equal('button');
+			marker.remove();
+
+			expect(icon.getAttribute('tabindex')).to.equal('-1');
+			expect(icon.getAttribute('role')).to.equal('img');
+		});
+
 		it('is not focusable with keyboard: false', () => {
 			const marker = new Marker([0, 0], {keyboard: false}).addTo(map);
 
