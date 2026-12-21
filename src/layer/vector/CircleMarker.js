@@ -62,7 +62,7 @@ export class CircleMarker extends Path {
 		this._latlng = new LatLng(latlng);
 		this.redraw();
 
-		return this.fire('move', {oldLatLng, latlng: this._latlng});
+		return this.fire('move', {oldLatLng, latlng: this._latlng}, true);
 	}
 
 	/** Returns the current geographical position of the circle marker */

@@ -1,4 +1,4 @@
-import {DefaultIcon, DivIcon, DomUtil, LeafletMap, Marker, Point} from 'leaflet';
+import {DefaultIcon, DivIcon, DomUtil, FeatureGroup, LeafletMap, Marker, Point} from 'leaflet';
 import sinon from 'sinon';
 import UIEventSimulator from 'ui-event-simulator';
 import {createContainer, removeMapContainer, Finger} from '../../SpecHelper.js';
@@ -44,6 +44,27 @@ describe('Marker.Drag', () => {
 			expect(marker.getOffset().equals(offset)).to.be.true;
 			expect(map.getCenter()).to.be.nearLatLng([0, 0]);
 			expect(marker.getLatLng()).to.be.nearLatLng([-40.979898069620134, 78.75]);
+		});
+
+		it('propagates marker movement to its feature group without moving the map', async () => {
+			const marker = new Marker([0, 0], {draggable: true});
+			const group = new FeatureGroup([marker]).addTo(map);
+			const types = 'movestart dragstart move drag moveend dragend';
+			const events = [];
+			const mapListener = sinon.spy();
+			group.on(types, e => events.push(e));
+			map.on(types, mapListener);
+
+			await new Finger(pointerType).moveTo(300, 280).down().moveBy(50, 30).up();
+
+			expect(events.map(e => e.type)).to.eql(types.split(' '));
+			for (const e of events) {
+				expect(e.target).to.equal(group);
+				expect(e.propagatedFrom).to.equal(marker);
+			}
+			expect(events[2].latlng).to.equal(marker.getLatLng());
+			expect(events[2].oldLatLng).to.be.nearLatLng([0, 0]);
+			expect(mapListener.called).to.be.false;
 		});
 
 		it('passes the pointer event in movestart, dragstart and drag', async () => {
@@ -327,6 +348,17 @@ describe('Marker.Drag', () => {
 				expect(e.originalEvent).to.be.an.instanceof(KeyboardEvent);
 				expect(e.originalEvent.key).to.equal('ArrowRight');
 			}
+		});
+
+		it('moves a sticky group tooltip with the marker when dragging by keyboard', () => {
+			const marker = new Marker([0, 0], {draggable: true});
+			const group = new FeatureGroup([marker]).addTo(map);
+			group.bindTooltip('Tooltip', {sticky: true}).openTooltip();
+
+			key(marker, 'keydown', 'ArrowRight');
+			key(marker, 'keyup', 'ArrowRight');
+
+			expect(group.getTooltip().getLatLng()).to.eql(marker.getLatLng());
 		});
 
 		it('fires click on Enter after moving', () => {
