@@ -2085,6 +2085,21 @@ describe('Map', () => {
 			expect(zoomOut.classList.contains('leaflet-disabled')).to.be.true;
 		});
 
+		it('zoomOut stops exactly at a minZoom that is a multiple of 1/7', () => {
+			const minZoom = 11 / 7;
+			map.options.zoomSnap = 1 / 7;
+			map.options.zoomDelta = 1 / 7;
+			map.options.minZoom = minZoom;
+			map.setView(center, 13 / 7, {animate: false});
+			map.zoomOut(null, {animate: false});
+			map.zoomOut(null, {animate: false});
+			expect(map.getZoom()).to.equal(minZoom);
+			map.zoomOut(null, {animate: false});
+			expect(map.getZoom()).to.equal(minZoom);
+			const zoomOut = container.querySelector('.leaflet-control-zoom-out');
+			expect(zoomOut.classList.contains('leaflet-disabled')).to.be.true;
+		});
+
 		it('zoomIn respects the zoomDelta option', (done) => {
 			map.options.zoomSnap = 0.25;
 			map.options.zoomDelta = 0.25;

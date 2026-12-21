@@ -589,17 +589,13 @@ const defaultOptions = {
  * @property {number} worlds The signed number of world widths by which the map pane moved.
  */
 
-/**
- * Returns `steps * snap` rounded to the decimals of `snap`, without the float error of the
- * product: 3 * 0.1 is 0.30000000000000004 and 3 * 0.3 is 0.8999999999999999.
- * @param {number} steps
- * @param {number} snap
- * @returns {number}
- */
+// `steps * snap` without the float error of the product (3 * 0.1 is 0.30000000000000004): when `snap`
+// is a short decimal, scale it to an integer so the only rounding is the final division.
 function multipleOfSnap(steps, snap) {
-	const [mantissa, exponent] = String(snap).split('e'),
-	decimals = (mantissa.split('.')[1] ?? '').length - Number(exponent ?? 0);
-	return Util.formatNum(steps * snap, Math.min(Math.max(decimals, 0), 100));
+	for (let scale = 1; scale <= 1e6; scale *= 10) {
+		if (Number.isInteger(snap * scale)) { return steps * (snap * scale) / scale; }
+	}
+	return steps * snap;
 }
 
 /**
