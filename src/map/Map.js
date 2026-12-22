@@ -2825,6 +2825,8 @@ export class LeafletMap extends Evented {
 
 		this.on('zoomanim', this._animateProxyZoom, this);
 		this.on('load moveend', this._animMoveEnd, this);
+		// if releasing a pinch will change the zoom (snap or bounce), the proxy must follow it to have a transition to run
+		this.on('zoom', e => e.pinch && this._limitZoom(this._zoom) !== this._zoom && this._animMoveEnd());
 
 		DomEvent.on(this._proxy, 'transitionend', this._catchTransitionEnd, this);
 	}
