@@ -60,8 +60,9 @@ export class DragHandler extends Handler {
 	}
 
 	_onDown() {
-		// Stop inertia before Draggable captures _startPos (#10376).
-		this._map._stop();
+		// Stop inertia before Draggable captures _startPos (#10376). Only a drag should stop a flight, since nothing
+		// would end the move after a click (#5350).
+		this._map._panAnim?.stop();
 	}
 
 	_onDragStart() {
