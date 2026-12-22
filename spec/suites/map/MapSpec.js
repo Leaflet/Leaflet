@@ -2773,6 +2773,22 @@ describe('Map', () => {
 			expect(map.getZoom()).to.equal(5);
 		});
 
+		it('clamps the zoom up to 0 after removing the layer that allowed a negative zoom', () => {
+			const wide = new GridLayer({minZoom: -3, maxZoom: 5});
+
+			map.remove();
+			map = new LeafletMap(container, {crs: SimpleCRS, zoomAnimation: false});
+			map.addLayer(wide).setView([0, 0], -2);
+			expect(map.getZoom()).to.equal(-2);
+
+			map.addLayer(new GridLayer({minZoom: 0, maxZoom: 5}));
+			expect(map.getZoom()).to.equal(-2);
+
+			map.removeLayer(wide);
+			expect(map.getMinZoom()).to.equal(0);
+			expect(map.getZoom()).to.equal(0);
+		});
+
 		it('doesn\'t update zoom levels when min and max zoom are both NaN in a layer that is added to map', () => {
 			map._addZoomLimit(new TileLayer('', {minZoom: NaN, maxZoom: NaN}));
 			expect(map._layersMinZoom === undefined && map._layersMaxZoom === undefined).to.be.true;
