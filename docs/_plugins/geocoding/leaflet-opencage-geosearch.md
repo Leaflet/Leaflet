@@ -4,7 +4,7 @@ repo: https://github.com/OpenCageData/geosearch/tree/master/packages/leaflet-ope
 author: OpenCage
 author-url: https://github.com/opencagedata
 demo: https://opencagedata.com/tutorials/leaflet-location-search
-compatible-v2: false
+compatible-v2: true
 ---
 
 A plugin that uses <a href="https://opencagedata.com/geosearch">OpenCage's geosearch</a> for location autosuggest.
