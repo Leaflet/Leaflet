@@ -143,7 +143,7 @@ circle.bindPopup("I am a circle.");
 polygon.bindPopup("I am a polygon.");
 ```
 
-Try clicking on our objects. The `bindPopup` method attaches a popup with the specified HTML content to your marker so the popup appears when you click on the object, and the `openPopup` method (for markers only) immediately opens the attached popup.
+Try clicking the marker, circle, and polygon. The `bindPopup` method attaches a popup to each layer so it opens when you click that layer. Chaining `openPopup()` on the marker opens its popup immediately. Try adding `circle.openPopup()` or `polygon.openPopup()` after the three lines above to open a different popup instead.
 
 Note that popup content is rendered as HTML, so don't pass untrusted user input to it directly.
 
