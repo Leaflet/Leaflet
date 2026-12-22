@@ -321,6 +321,7 @@ export class GridLayer extends Layer {
 					this.fire('tileunload', {tile: el, coords});
 				}
 			}
+			this._finishLoading();
 		}
 		return this;
 	}
@@ -596,6 +597,9 @@ export class GridLayer extends Layer {
 
 		this._setView(e.center, e.zoom, true, e.noUpdate);
 
+		// a load listener may have removed the layer
+		if (!this._map) { return; }
+
 		// the levels stay put and the container zooms as a whole, since a level created just now would only
 		// transition after a forced style recalc, which covers every pending style change on the page
 		this._setZoomTransforms(center, zoom);
@@ -660,6 +664,17 @@ export class GridLayer extends Layer {
 		}
 
 		this._setZoomTransforms(center, zoom);
+
+		this._finishLoading();
+	}
+
+	// ends the loading state if the tiles still loading were all removed, so that none of them reaches `_tileReady`;
+	// called last, since a load listener may move the map or remove the layer
+	_finishLoading() {
+		if (this._loading && this._noTilesToLoad()) {
+			this._loading = false;
+			this.fire('load');
+		}
 	}
 
 	/**
@@ -725,6 +740,7 @@ export class GridLayer extends Layer {
 		if (e?.type === 'moveend' && this._noPrune) {
 			this._noPrune = false;
 			this._pruneTiles();
+			this._finishLoading();
 		}
 	}
 
@@ -1022,7 +1038,9 @@ export class GridLayer extends Layer {
 		if (this._noPrune || this._fadePruneFrame) { return; }
 		this._fadePruneFrame = requestAnimationFrame(() => {
 			this._fadePruneFrame = 0;
-			if (!this._noPrune) { this._pruneTiles(); }
+			if (this._noPrune) { return; }
+			this._pruneTiles();
+			this._finishLoading();
 		});
 	}
 

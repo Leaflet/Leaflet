@@ -347,6 +347,125 @@ describe('GridLayer', () => {
 		});
 	});
 
+	describe('when zoomed out of its zoom range while tiles are loading', () => {
+		class PendingGrid extends GridLayer {
+			// never calls done, so the tiles stay loading
+			createTile() {
+				return document.createElement('div');
+			}
+		}
+
+		it('is no longer loading, fires load, and fires loading again when back in range', () => {
+			map.options.maxZoom = 10;
+			map.setView([0, 0], 4);
+			const grid = new PendingGrid({minZoom: 0, maxZoom: 5});
+			const loading = sinon.spy();
+			const load = sinon.spy();
+			grid.on('loading', loading);
+			grid.on('load', load);
+			grid.addTo(map);
+			expect(grid.isLoading()).to.be.true;
+
+			map.setZoom(6, {animate: false});
+			expect(Object.keys(grid._tiles)).to.have.lengthOf(0);
+			expect(grid.isLoading()).to.be.false;
+			expect(load.calledOnce).to.be.true;
+
+			map.setZoom(4, {animate: false});
+			expect(loading.calledTwice).to.be.true;
+			expect(grid.isLoading()).to.be.true;
+		});
+
+		it('does not throw when a load listener removes the layer', () => {
+			map.options.maxZoom = 10;
+			map.setView([0, 0], 4);
+			const grid = new PendingGrid({minZoom: 0, maxZoom: 5});
+			grid.on('load', () => map.removeLayer(grid));
+			grid.addTo(map);
+
+			expect(() => map.setZoom(6, {animate: false})).not.to.throw();
+			expect(map.hasLayer(grid)).to.be.false;
+		});
+
+		describe('when a load listener moves the map', () => {
+			let clock;
+			beforeEach(() => { clock = createClock(); });
+			afterEach(() => { clock.restore(); });
+
+			it('positions the tiles for the new view', () => {
+				map.options.maxZoom = 10;
+				map.setView([0, 0], 5);
+				const grid = new PendingGrid({maxZoom: 5});
+				const load = sinon.spy(() => map.setView([40, 60], 5));
+				grid.once('load', load);
+				grid.addTo(map);
+
+				// the zoom event at the end of the animation is what takes the layer out of range
+				map._moveStart(true, false);
+				map._animateZoom(map.getCenter(), 6);
+				clock.tick(1000);
+
+				expect(load.calledOnce).to.be.true;
+				expect(map.getZoom()).to.equal(5);
+				expect(grid._levels[5].el.style.transform).to.equal('translate3d(0px, 0px, 0px) scale(1)');
+			});
+		});
+	});
+
+	describe('when the last loading tiles are pruned', () => {
+		let clock, grid, pending, load;
+
+		// tiles load only when the spec says so
+		class ManualGridLayer extends GridLayer {
+			createTile(coords, done) {
+				const tile = document.createElement('div');
+				pending.push(() => done(null, tile));
+				return tile;
+			}
+		}
+
+		beforeEach(() => {
+			clock = createClock();
+			pending = [];
+			load = sinon.spy();
+			map.options.maxZoom = 10;
+			map.setView([0, 0], 5);
+			grid = new ManualGridLayer({maxZoom: 5}).on('load', load).addTo(map);
+		});
+		afterEach(() => { clock.restore(); });
+
+		it('is no longer loading once the tiles loaded after a pan fade in', (done) => {
+			pending = [];
+			for (let i = 0; i < 3; i++) { map.panBy([600, 0], {animate: false}); }
+			for (const fn of pending) { fn(); }
+			expect(grid.isLoading()).to.be.true;
+
+			clock.tick(250); // fade-in
+			requestAnimationFrame(() => {
+				expect(grid.isLoading()).to.be.false;
+				expect(load.calledOnce).to.be.true;
+				done();
+			});
+		});
+
+		it('is no longer loading after a pinch out of the zoom range', () => {
+			map._moveStart(true, false);
+			map._move(map.getCenter(), 6, {pinch: true});
+			expect(grid.isLoading()).to.be.true;
+
+			map._moveEnd(true);
+			expect(grid.isLoading()).to.be.false;
+			expect(load.calledOnce).to.be.true;
+		});
+
+		it('is no longer loading after a redraw that needs no tiles', () => {
+			grid.options.bounds = [[60, 100], [61, 101]];
+			grid.redraw();
+			expect(grid.isLoading()).to.be.false;
+			expect(load.calledOnce).to.be.true;
+		});
+	});
+
 	describe('zoom animation', () => {
 		let clock;
 		beforeEach(() => { clock = createClock(); });

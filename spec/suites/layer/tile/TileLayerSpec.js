@@ -660,6 +660,52 @@ describe('TileLayer', () => {
 		});
 	});
 
+	describe('when zoomed back before the new tiles load', () => {
+		// tiles below zoom 5 stand in for images still downloading, and never load
+		class SlowTileLayer extends TileLayer {
+			createTile(coords, done) {
+				if (coords.z >= 5) { return super.createTile(coords, done); }
+				const tile = document.createElement('img');
+				Object.defineProperty(tile, 'complete', {value: false});
+				return tile;
+			}
+		}
+
+		it('is no longer loading, and fires load', (done) => {
+			map.setView([0, 0], 5, {animate: false});
+			const layer = new SlowTileLayer(placeKitten);
+			layer.once('load', () => {
+				map.setZoom(4, {animate: false});
+				expect(layer.isLoading()).to.be.true;
+
+				const load = sinon.spy();
+				layer.on('load', load);
+				map.setZoom(5, {animate: false});
+				expect(layer.isLoading()).to.be.false;
+				expect(load.calledOnce).to.be.true;
+				done();
+			});
+			layer.addTo(map);
+		});
+
+		it('does not throw when a load listener removes the layer as the zoom animation starts', (done) => {
+			map.setView([0, 0], 5, {animate: false});
+			const layer = new SlowTileLayer(placeKitten);
+			layer.once('load', () => {
+				map.setZoom(4, {animate: false});
+				layer.on('load', () => map.removeLayer(layer));
+
+				// zoomanim listeners run in order, so the layer has handled it when this one runs
+				map.once('zoomanim', () => setTimeout(() => {
+					expect(map.hasLayer(layer)).to.be.false;
+					done();
+				}));
+				map.setZoom(5, {animate: true});
+			});
+			layer.addTo(map);
+		});
+	});
+
 	describe('errorTileUrl option', () => {
 		const brokenTile = 'data:image/png;base64,broken';
 
