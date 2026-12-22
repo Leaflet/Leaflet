@@ -79,6 +79,12 @@ describe('LineUtil', () => {
 	});
 
 	describe('#simplify', () => {
+		it('handles long zigzags without overflowing the call stack', () => {
+			const points = Array.from({length: 8192}, (_, i) => new Point(i * 2, (i % 2) * 8));
+
+			expect(LineUtil.simplify(points, 0.5)).to.eql(points);
+		});
+
 		it('simplifies polylines according to tolerance', () => {
 			const points = [
 				new Point(0, 0),

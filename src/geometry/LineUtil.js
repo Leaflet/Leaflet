@@ -94,23 +94,31 @@ function _simplifyDP(points, sqTolerance) {
  */
 function _simplifyDPStep(points, markers, sqTolerance, first, last) {
 
-	let maxSqDist = 0,
-	index = 0, i, sqDist;
+	while (last - first > 1) {
+		let maxSqDist = sqTolerance,
+		index = 0;
 
-	for (i = first + 1; i <= last - 1; i++) {
-		sqDist = _sqClosestPointOnSegment(points[i], points[first], points[last], true);
+		for (let i = first + 1; i < last; i++) {
+			const sqDist = _sqClosestPointOnSegment(points[i], points[first], points[last], true);
 
-		if (sqDist > maxSqDist) {
-			index = i;
-			maxSqDist = sqDist;
+			if (sqDist > maxSqDist) {
+				index = i;
+				maxSqDist = sqDist;
+			}
 		}
-	}
 
-	if (maxSqDist > sqTolerance) {
+		if (!index) { return; }
+
 		markers[index] = 1;
 
-		_simplifyDPStep(points, markers, sqTolerance, first, index);
-		_simplifyDPStep(points, markers, sqTolerance, index, last);
+		// Recurse only on the shorter part to keep stack depth logarithmic even for zigzags.
+		if (index - first < last - index) {
+			_simplifyDPStep(points, markers, sqTolerance, first, index);
+			first = index;
+		} else {
+			_simplifyDPStep(points, markers, sqTolerance, index, last);
+			last = index;
+		}
 	}
 }
 
