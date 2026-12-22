@@ -140,8 +140,8 @@ export class Layer extends LayerBase {
 	 */
 	openPopup(latlng) {
 		if (this._popup) {
-			// groups keep the member layer the popup was last opened on
-			if (this._getOverlaySource() === this) {
+			// groups keep the member layer the popup was last opened on, unless it was removed
+			if (!this._popup._source?._map || this._getOverlaySource() === this) {
 				this._popup._source = this;
 			}
 			if (this._popup._prepareOpen(latlng)) {
@@ -298,8 +298,8 @@ export class Layer extends LayerBase {
 	 */
 	openTooltip(latlng) {
 		if (this._tooltip) {
-			// groups keep the member layer the tooltip was last opened on
-			if (this._getOverlaySource() === this) {
+			// groups keep the member layer the tooltip was last opened on, unless it was removed
+			if (!this._tooltip._source?._map || this._getOverlaySource() === this) {
 				this._tooltip._source = this;
 			}
 			if (this._tooltip._prepareOpen(latlng)) {

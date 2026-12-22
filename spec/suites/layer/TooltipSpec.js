@@ -172,6 +172,33 @@ describe('Tooltip', () => {
 		expect(group.isTooltipOpen()).to.be.false;
 	});
 
+	it('opens on the next member after the source member is removed', () => {
+		const marker1 = new Marker([41.18, 9.45]);
+		const marker2 = new Marker([41.18, 9.46]);
+		const group = new FeatureGroup([marker1, marker2]).addTo(map).bindTooltip('Tooltip');
+
+		group.openTooltip();
+		group.closeTooltip();
+		group.removeLayer(marker1);
+		group.openTooltip();
+
+		expect(group.isTooltipOpen()).to.be.true;
+		expect(group.getTooltip()._source).to.equal(marker2);
+	});
+
+	it('opens after GeoJSON clearLayers and addData', () => {
+		const group = new GeoJSON({type: 'Point', coordinates: [9.45, 41.18]}).addTo(map).bindTooltip('Tooltip');
+
+		group.openTooltip();
+		group.closeTooltip();
+		group.clearLayers();
+		group.addData({type: 'Point', coordinates: [9.46, 41.19]});
+		group.openTooltip();
+
+		expect(group.isTooltipOpen()).to.be.true;
+		expect(group.getTooltip()._source).to.equal(group.getLayers()[0]);
+	});
+
 	it('opens on marker focus and ignore layers without getElement function', () => {
 		const marker1 = new Marker([41.18, 9.45]);
 		const someLayerWithoutGetElement = new LayerGroup();
