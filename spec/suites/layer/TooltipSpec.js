@@ -805,6 +805,33 @@ describe('Tooltip', () => {
 		expect(spy2.called).to.be.true;
 	});
 
+	it('fires tooltipclose and tooltipopen when it opens on another marker', () => {
+		const a = new Marker(center).addTo(map), b = new Marker([57.1, 44.9]).addTo(map);
+		const tooltip = new Tooltip().setContent('test');
+		a.bindTooltip(tooltip);
+		b.bindTooltip(tooltip);
+
+		const events = [];
+		a.on('tooltipopen tooltipclose', e => events.push(`${e.type} a`));
+		b.on('tooltipopen tooltipclose', e => events.push(`${e.type} b`));
+
+		a.openTooltip();
+		b.openTooltip();
+
+		expect(events).to.eql(['tooltipopen a', 'tooltipclose a', 'tooltipopen b']);
+	});
+
+	it('moves the description when a group tooltip goes from a focused marker to a hovered one', () => {
+		const a = new Marker(center), b = new Marker([54.6, 38.2]);
+		const group = new FeatureGroup([a, b]).addTo(map).bindTooltip('test');
+
+		a.getElement().focus({focusVisible: true});
+		UIEventSimulator.fire('pointerover', b.getElement());
+
+		expect(a.getElement().hasAttribute('aria-describedby')).to.be.false;
+		expect(b.getElement().getAttribute('aria-describedby')).to.equal(group.getTooltip().getElement().id);
+	});
+
 	const focusListeners = spy => spy.args.filter(([type]) => type === 'focus').map(args => args[1]);
 
 	it('removes focus listeners after unbinding tooltip from Layer', () => {

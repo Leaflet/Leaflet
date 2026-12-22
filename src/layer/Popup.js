@@ -179,6 +179,9 @@ export class Popup extends DivOverlay {
 
 	/** @param {LeafletMap} map */
 	onRemove(map) {
+		const source = this._openSource;
+		this._openSource = null; // before focusing, which can run listeners
+
 		// closing removes the focused element, which would send focus back to the start of the page
 		if (this._container.contains(document.activeElement)) {
 			const el = /** @type {HTMLElement | null | undefined} */ (this._source?.getElement?.());
@@ -190,10 +193,10 @@ export class Popup extends DivOverlay {
 		map.fire('popupclose', {popup: this});
 		this._updateSourceAria(false);
 
-		if (this._source) {
-			this._source.fire('popupclose', {popup: this}, true);
-			if (this._source._togglesPopupOnClick()) {
-				this._source.off('preclick', DomEvent.stopPropagation);
+		if (source) {
+			source.fire('popupclose', {popup: this}, true);
+			if (source._togglesPopupOnClick()) {
+				source.off('preclick', DomEvent.stopPropagation);
 			}
 		}
 	}

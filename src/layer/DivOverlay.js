@@ -147,6 +147,10 @@ export class DivOverlay extends LayerBase {
 
 	/** @param {LeafletMap} map */
 	onAdd(map) {
+		// `_source` can change while open; `null` while closing, so that a listener reopening it doesn't close it again
+		/** @type {typeof this._source | null} */
+		this._openSource = this._source;
+
 		if (!this._container) {
 			this._initLayout();
 		}
@@ -173,6 +177,8 @@ export class DivOverlay extends LayerBase {
 
 	/** @param {LeafletMap} map */
 	onRemove(map) {
+		this._openSource = null;
+
 		if (map._fadeAnimated) {
 			this._container.style.opacity = '0';
 			/** @type {ReturnType<typeof setTimeout> | undefined} */
@@ -289,6 +295,10 @@ export class DivOverlay extends LayerBase {
 			getBounds?: () => LatLngBounds} | undefined} */ (layer._getOverlaySource());
 		if (!source) { return false; } // Unable to get source layer.
 		this._source = source;
+		// moving from another source closes it there first, so that each gets its open and close events
+		if (this._map && this._openSource !== null && this._openSource !== source) {
+			this.close();
+		}
 
 		latlng ??= source.getCenter?.() ?? source.getLatLng?.() ?? source.getBounds?.().getCenter();
 		if (!latlng) { throw new Error('Unable to get source layer LatLng.'); }

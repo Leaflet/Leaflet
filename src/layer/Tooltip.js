@@ -118,17 +118,19 @@ export class Tooltip extends DivOverlay {
 
 	/** @param {LeafletMap} map */
 	onRemove(map) {
+		const source = this._openSource;
+
 		super.onRemove(map);
 
 		map.fire('tooltipclose', {tooltip: this});
 
-		if (this._source) {
-			this.removeEventParent(this._source);
+		if (source) {
+			this.removeEventParent(source);
 
 			if (this._ariaSource) { updateDescribedBy(this._ariaSource, this._container.id, false); }
 			this._ariaSource = null;
 
-			this._source.fire('tooltipclose', {tooltip: this}, true);
+			source.fire('tooltipclose', {tooltip: this}, true);
 		}
 	}
 

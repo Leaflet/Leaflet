@@ -262,6 +262,66 @@ describe('Popup', () => {
 		expect(spy.called).to.be.true;
 	});
 
+	it('fires popupclose and popupopen when an open popup moves to another marker', () => {
+		const a = new Marker(center).addTo(map), b = new Marker([57.1, 44.9]).addTo(map);
+		const popup = new Popup().setContent('test');
+		a.bindPopup(popup);
+		b.bindPopup(popup);
+
+		const events = [];
+		a.on('popupopen popupclose', e => events.push(`${e.type} a`));
+		b.on('popupopen popupclose', e => events.push(`${e.type} b`));
+
+		a.openPopup();
+		b.openPopup();
+		b.closePopup();
+
+		expect(events).to.eql(['popupopen a', 'popupclose a', 'popupopen b', 'popupclose b']);
+		expect(a.listens('preclick')).to.be.false;
+	});
+
+	it('fires popupclose and popupopen when a click moves a group popup that does not close on click', () => {
+		const a = new Marker(center), b = new Marker([54.6, 38.2]);
+		new FeatureGroup([a, b]).bindPopup('test', {closeOnClick: false}).addTo(map);
+
+		const events = [];
+		a.on('popupopen popupclose', e => events.push(`${e.type} a`));
+		b.on('popupopen popupclose', e => events.push(`${e.type} b`));
+
+		UIEventSimulator.fire('click', a._icon);
+		UIEventSimulator.fire('click', b._icon);
+
+		expect(events).to.eql(['popupopen a', 'popupclose a', 'popupopen b']);
+	});
+
+	it('fires popupclose on the marker it opened on after being bound to another one', () => {
+		const a = new Marker(center).addTo(map), b = new Marker([57.1, 44.9]).addTo(map);
+		const popup = new Popup().setContent('test');
+		a.bindPopup(popup).openPopup();
+
+		const spy = sinon.spy();
+		a.on('popupclose', spy);
+
+		b.bindPopup(popup);
+		popup.close();
+
+		expect(spy.calledOnce).to.be.true;
+		expect(a.listens('preclick')).to.be.false;
+	});
+
+	it('is not left on screen when a popupclose listener opens it on another marker', () => {
+		const a = new Marker(center).addTo(map), b = new Marker([57.1, 44.9]).addTo(map);
+		const popup = new Popup().setContent('test');
+		a.bindPopup(popup);
+		b.bindPopup(popup);
+		a.openPopup();
+		a.once('popupclose', () => b.openPopup());
+
+		popup.close();
+
+		expect(popup.getElement().style.opacity).to.equal('0'); // fading out
+	});
+
 	it('triggers popupclose on marker when popup closes', () => {
 		const marker1 = new Marker(center);
 		const marker2 = new Marker([57.123076977278, 44.861962891635]);
