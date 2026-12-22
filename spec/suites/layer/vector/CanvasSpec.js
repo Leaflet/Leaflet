@@ -230,6 +230,20 @@ describe('Canvas', () => {
 			expect(map.getContainer().classList.contains('leaflet-interactive')).to.be.false;
 		});
 
+		it('clears the cursor and fires no pointerout when the hovered layer is removed', () => {
+			const outSpy = sinon.spy();
+			layer.on('pointerout', outSpy);
+
+			UIEventSimulator.fireAt('pointermove', 50, 50);
+			expect(map.getContainer().classList.contains('leaflet-interactive')).to.be.true;
+
+			layer.remove();
+			expect(map.getContainer().classList.contains('leaflet-interactive')).to.be.false;
+
+			UIEventSimulator.fireAt('pointermove', 150, 150);
+			expect(outSpy.called).to.be.false;
+		});
+
 		it('should not block pointermove event going to non-canvas features', () => {
 			const spyMap = sinon.spy();
 			map.on('pointermove', spyMap);

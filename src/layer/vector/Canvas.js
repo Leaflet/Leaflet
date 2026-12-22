@@ -143,6 +143,12 @@ export class Canvas extends Renderer {
 
 		delete this._layers[Util.stamp(layer)];
 
+		// forget a hovered layer that is gone, so the map doesn't keep the pointer cursor or fire pointerout on it
+		if (this._map?._hoveredCanvasLayer === layer) {
+			this._map._hoveredCanvasLayer = undefined;
+			this._map._container.classList.remove('leaflet-interactive');
+		}
+
 		this._requestRedraw(layer);
 	}
 
