@@ -2773,6 +2773,21 @@ describe('Map', () => {
 			expect(map.getZoom()).to.equal(5);
 		});
 
+		it('drops the zoom limits of a layer removed before the map has a view', () => {
+			const layer = new GridLayer({minZoom: 5, maxZoom: 10});
+
+			map.remove();
+			map = new LeafletMap(container, {zoomAnimation: false});
+			map.addLayer(layer).removeLayer(layer);
+
+			expect(map.hasLayer(layer)).to.be.false;
+			expect(map.getMinZoom()).to.equal(0);
+			expect(map.getMaxZoom()).to.equal(Infinity);
+
+			map.setView([0, 0], 2);
+			expect(map.getZoom()).to.equal(2);
+		});
+
 		it('doesn\'t update zoom levels when min and max zoom are both NaN in a layer that is added to map', () => {
 			map._addZoomLimit(new TileLayer('', {minZoom: NaN, maxZoom: NaN}));
 			expect(map._layersMinZoom === undefined && map._layersMaxZoom === undefined).to.be.true;

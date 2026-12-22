@@ -1458,6 +1458,9 @@ export class LeafletMap extends Evented {
 
 		if (this._loaded) {
 			layer.onRemove(this);
+		} else {
+			// onRemove won't run, and the layer's `beforeAdd` may have set its zoom limits already
+			this._removeZoomLimit(/** @type {GridLayer} */ (layer));
 		}
 
 		delete this._layers[id];
