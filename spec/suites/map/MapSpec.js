@@ -2788,6 +2788,25 @@ describe('Map', () => {
 			expect(map.getZoom()).to.equal(2);
 		});
 
+		it('doesn\'t render a removed layer when its dropped zoom limits trigger the first view', () => {
+			const tiles = new TileLayer('', {minZoom: 5, maxZoom: 10}),
+			removeSpy = sinon.spy();
+
+			map.remove();
+			map = new LeafletMap(container, {zoomAnimation: false});
+			map.addLayer(tiles);
+			map.on('layerremove', removeSpy);
+			map.once('zoomlevelschange', () => map.setView([0, 0], 7));
+			map.removeLayer(tiles);
+
+			const tilePane = map.getPane('tilePane');
+			expect(map.getZoom()).to.equal(7);
+			expect(map.hasLayer(tiles)).to.be.false;
+			expect(tilePane.childElementCount).to.equal(0);
+			expect(tilePane.contains(tiles.getContainer() ?? null)).to.be.false;
+			expect(removeSpy.called).to.be.false;
+		});
+
 		it('doesn\'t update zoom levels when min and max zoom are both NaN in a layer that is added to map', () => {
 			map._addZoomLimit(new TileLayer('', {minZoom: NaN, maxZoom: NaN}));
 			expect(map._layersMinZoom === undefined && map._layersMaxZoom === undefined).to.be.true;

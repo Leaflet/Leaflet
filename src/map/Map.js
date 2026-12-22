@@ -1458,16 +1458,14 @@ export class LeafletMap extends Evented {
 
 		if (this._loaded) {
 			layer.onRemove(this);
-		} else {
-			// onRemove won't run, and the layer's `beforeAdd` may have set its zoom limits already
-			this._removeZoomLimit(/** @type {GridLayer} */ (layer));
-		}
-
-		delete this._layers[id];
-
-		if (this._loaded) {
+			delete this._layers[id];
 			this.fire('layerremove', {layer});
 			layer.fire('remove');
+		} else {
+			// unregister first, as a `zoomlevelschange` listener can set the view, which adds all registered layers
+			delete this._layers[id];
+			// onRemove won't run, and the layer's `beforeAdd` may have set its zoom limits already
+			this._removeZoomLimit(/** @type {GridLayer} */ (layer));
 		}
 
 		/** @type {any} */ (layer)._map = layer._mapToAdd = null;
