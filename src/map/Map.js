@@ -975,12 +975,13 @@ export class LeafletMap extends Evented {
 
 	/**
 	 * @param {Point} offset
-	 * @param {PanOptions} [options]
+	 * @param {PanOptions} options
+	 * @param {LatLng} center
 	 */
-	_panBy(offset, options) {
-		options ??= {};
-
+	_panBy(offset, options, center) {
 		if (!offset.x && !offset.y) {
+			// Ignore projection noise from calls such as panInside at the edge of the view.
+			if (!center.equals(this.getCenter())) { this._setLastCenter(center); }
 			return this._moveStart(false, true, options.originalEvent)._moveEnd(false);
 		}
 
@@ -1003,6 +1004,7 @@ export class LeafletMap extends Evented {
 			this._panAnim.run(this._mapPane, newPos, options.duration || 0.25, options.easeLinearity);
 		} else {
 			this._rawPanBy(offset);
+			this._setLastCenter(center);
 			this._wrapWorldCopy();
 			this._fireMove('move')._moveEnd(false);
 		}
@@ -2269,6 +2271,15 @@ export class LeafletMap extends Evented {
 		return this.fire(type, originalEvent ? {...data, originalEvent} : data);
 	}
 
+	// Keep the exact center for a subsequent zoom, even when the pan rounded to zero pixels (#7158).
+	/** @param {LatLng} center */
+	_setLastCenter(center) {
+		/** @type {LatLng | null} */
+		this._lastCenter = center;
+		/** @type {Point} */
+		this._lastCenterPanePos = this._getMapPanePos();
+	}
+
 	/**
 	 * @param {LatLng} center
 	 * @param {number} [zoom]
@@ -2280,10 +2291,7 @@ export class LeafletMap extends Evented {
 		const zoomChanged = this._zoom !== zoom;
 
 		this._zoom = zoom;
-		/** @type {LatLng | null} */
-		this._lastCenter = center;
-		/** @type {Point} */
-		this._lastCenterPanePos = this._getMapPanePos();
+		this._setLastCenter(center);
 		/** @type {Point} */
 		this._pixelOrigin = this._getNewPixelOrigin(center);
 
@@ -2806,14 +2814,14 @@ export class LeafletMap extends Evented {
 	 * @param {LatLng} center
 	 * @param {PanOptions} [options]
 	 */
-	_tryAnimatedPan(center, options) {
+	_tryAnimatedPan(center, options = {}) {
 		// difference between the new and current centers in pixels
 		const offset = this._getCenterOffset(center)._round();
 
 		// don't animate too far unless animate: true specified in options
-		if (options?.animate !== true && !this.getSize().contains(offset)) { return false; }
+		if (options.animate !== true && !this.getSize().contains(offset)) { return false; }
 
-		this._panBy(offset, options);
+		this._panBy(offset, options, center);
 
 		return true;
 	}
