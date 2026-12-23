@@ -578,6 +578,16 @@ describe('Popup', () => {
 			});
 		});
 
+		it('passes autoPanOptions to the pan', () => {
+			const popup = new Popup(map.containerPointToLatLng([200, 50]), {
+				content: '<div style="height: 100px;"></div>',
+				autoPanPadding: [10, 10],
+				autoPanOptions: {animate: false}
+			}).openOn(map);
+
+			expect(getPopupOffset(map, popup)).to.equal(10);
+		});
+
 		it('does not throw if stopping the current pan removes the popup', () => {
 			const marker = new Marker(center).addTo(map);
 			marker.bindPopup('Popup').openPopup();
