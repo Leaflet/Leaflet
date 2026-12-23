@@ -1072,7 +1072,7 @@ export class LeafletMap extends Evented {
 
 		const start = Date.now(),
 		S = (r(1) - r0) / rho,
-		duration = 1000 * (options.duration || Math.min(S * 0.8, options.maxDuration ?? Infinity));
+		duration = 1000 * (options.duration ?? Math.min(S * 0.8, options.maxDuration ?? Infinity));
 
 		const frame = () => {
 			const t = (Date.now() - start) / duration,

@@ -1852,6 +1852,15 @@ describe('Map', () => {
 			expect(map.getZoom()).to.equal(12);
 		});
 
+		it('honours an explicit duration of 0', () => {
+			map.setView([0, 0], 0);
+
+			map.flyTo([10, 11], 12, {animate: true, duration: 0});
+
+			expect(map.getCenter()).to.eqlLatLng([10, 11]);
+			expect(map.getZoom()).to.equal(12);
+		});
+
 		it('does not stretch a short flight to maxDuration', () => {
 			map.setView([0, 0], 0);
 			const clock = sinon.useFakeTimers({toFake: ['Date', 'requestAnimationFrame', 'cancelAnimationFrame']});
