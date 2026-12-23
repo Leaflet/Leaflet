@@ -60,6 +60,14 @@ describe('PolyUtil', () => {
 			expect(layer.getCenter()).to.be.nearLatLng([42.87103105887729, -81.12585412685742]);
 		});
 
+		it('keeps the center of a rotated square far from the projection origin (#9044)', () => {
+			const center = new Point(14000000, 3000000);
+			const ring = [[30.2, 10.1], [-10.1, 30.2], [-30.2, -10.1], [10.1, -30.2]]
+				.map(([x, y]) => crs.unproject(center.add(new Point(x, y))));
+
+			expect(crs.project(PolyUtil.polygonCenter(ring, crs))).to.be.near(center, 0.01);
+		});
+
 		it('computes center of a big polygon', () => {
 			const latlngs = [[90, -180], [90, 180], [-90, 180], [-90, -180]];
 			const layer = new Polygon(latlngs).addTo(map);
