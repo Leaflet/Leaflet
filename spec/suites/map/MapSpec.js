@@ -3266,10 +3266,16 @@ describe('Map', () => {
 			expect(map.getCenter()).to.be.nearLatLng([-10.9196177602, 10.9863281250]);
 		});
 
-		it('honours an explicit duration of 0', () => {
+		it('moves at once and still fires movestart and moveend with a duration of 0', () => {
 			map.setView([51.505, -0.09], 13);
+			const events = [];
+			map.on('movestart moveend', e => events.push(e.type));
+			const pos = map._getMapPanePos();
+
 			map.panBy([100, 0], {duration: 0});
-			expect(map._panAnim._duration).to.eql(0);
+
+			expect(events).to.eql(['movestart', 'moveend']);
+			expect(pos.subtract(map._getMapPanePos())).to.eql(new Point(100, 0));
 		});
 	});
 
