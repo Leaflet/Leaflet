@@ -581,6 +581,18 @@ describe('DragHandler', () => {
 	});
 
 	describe('maxBoundsViscosity', () => {
+		it('keeps the viewport inside solid bounds during a drag', async () => {
+			map = new LeafletMap(container, {
+				crs: SimpleCRS, maxBounds: [[-150, -150], [150, 150]], maxBoundsViscosity: 1, inertia: false
+			}).setView([0, 0], 1);
+
+			// A 600px square in a 400px viewport leaves 100px to drag in each direction.
+			let center;
+			map.once('dragend', () => { center = map.getCenter(); });
+			await new Finger().moveTo(200, 200).down().moveBy(150, -150).up();
+			expect(center).to.be.nearLatLng([-50, -50]);
+		});
+
 		it('limits the drag by all four corners when the projection rotates the axes (#7650)', () => {
 			// SimpleCRS with the axes rotated by 30°
 			const cos = Math.cos(Math.PI / 6), sin = Math.sin(Math.PI / 6);
@@ -595,10 +607,13 @@ describe('DragHandler', () => {
 			map.setView([5, 1], 7);
 
 			map.dragging._onDragStart();
-			// each corner can be dragged to the top left of the map
-			for (const corner of [bounds.getNorthWest(), bounds.getNorthEast(), bounds.getSouthEast(), bounds.getSouthWest()]) {
-				expect(map.dragging._offsetLimit.contains(map.latLngToContainerPoint(corner).multiplyBy(-1))).to.be.true;
-			}
+			// The top and bottom extremes come from the north-east and south-west corners.
+			const project = ll => map.latLngToContainerPoint(ll);
+			const {min, max} = map.dragging._offsetLimit;
+			expect(max.x).to.equal(-project(bounds.getNorthWest()).x);
+			expect(max.y).to.equal(-project(bounds.getNorthEast()).y);
+			expect(min.x).to.equal(map.getSize().x - project(bounds.getSouthEast()).x);
+			expect(min.y).to.equal(map.getSize().y - project(bounds.getSouthWest()).y);
 		});
 	});
 
