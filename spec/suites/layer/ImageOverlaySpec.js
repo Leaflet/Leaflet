@@ -61,6 +61,21 @@ describe('ImageOverlay', () => {
 			map.addLayer(overlay);
 		});
 
+		it('still covers the view when the projected width exceeds the browser layout limit (#8541)', () => {
+			map.setView([0, 135], 18, {animate: false});
+			overlay.setBounds([[-60, -180], [60, 180]]);
+
+			const image = overlay.getElement(),
+			rect = image.getBoundingClientRect(),
+			view = container.getBoundingClientRect();
+
+			expect(rect.left).to.be.lessThan(view.left);
+			expect(rect.right).to.be.greaterThan(view.right);
+
+			map.setZoom(6, {animate: false});
+			expect(image.getBoundingClientRect().width).to.equal(256 * 2 ** 6);
+		});
+
 		function raiseImageEvent(event) {
 			overlay._image.dispatchEvent(new Event(event));
 		}

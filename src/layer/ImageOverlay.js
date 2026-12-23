@@ -291,9 +291,19 @@ export class ImageOverlay extends Layer {
 		clip.style.width  = `${Math.max(0, clipMax.x - clipMin.x)}px`;
 		clip.style.height = `${Math.max(0, clipMax.y - clipMin.y)}px`;
 
-		DomUtil.setPosition(image, min.subtract(clipMin), true);
-		image.style.width  = `${max.x - min.x}px`;
-		image.style.height = `${max.y - min.y}px`;
+		// Browsers clamp layout dimensions and translations on deeply zoomed overlays (#8541).
+		// Keep the full offset for zoom animation, but lay out a smaller image and scale it back up.
+		const offset = min.subtract(clipMin),
+		width = max.x - min.x,
+		height = max.y - min.y,
+		scale = Math.max(1, Math.max(width, height) / 2 ** 23);
+
+		DomUtil.setPosition(image, offset, true);
+		if (scale > 1) {
+			image.style.transform = `scale(${scale}) translate(${offset.x / scale}px,${offset.y / scale}px)`;
+		}
+		image.style.width  = `${width / scale}px`;
+		image.style.height = `${height / scale}px`;
 	}
 
 	_updateOpacity() {

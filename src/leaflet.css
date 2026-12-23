@@ -221,6 +221,7 @@
 	opacity: 1;
 }
 
+.leaflet-image-layer,
 .leaflet-zoom-animated {
 	transform-origin: 0 0;
 }
