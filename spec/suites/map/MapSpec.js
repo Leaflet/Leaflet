@@ -372,6 +372,14 @@ describe('Map', () => {
 			expect(map._panBy.args[0][1].duration).to.eql(13);
 		});
 
+		it('passes duration option to the pan animation without animate', () => {
+			map.setView([51.505, -0.09], 13);
+			map._panBy = sinon.spy();
+			map.setView([51.505, -0.0728], 13, {duration: 13});
+			expect(map._panBy.callCount).to.eql(1);
+			expect(map._panBy.args[0][1].duration).to.eql(13);
+		});
+
 		it('accepts frozen animation options when changing the view', () => {
 			map.setView([0, 0], 13);
 			const center = new LatLng(51.505, -0.09);
@@ -3247,6 +3255,12 @@ describe('Map', () => {
 			expect(map.panBy(offset, {animate: false})).to.equal(map);
 			expect(map.getCenter().distanceTo(target)).to.be.lessThan(5);
 			expect(map.getCenter()).to.be.nearLatLng([-10.9196177602, 10.9863281250]);
+		});
+
+		it('honours an explicit duration of 0', () => {
+			map.setView([51.505, -0.09], 13);
+			map.panBy([100, 0], {duration: 0});
+			expect(map._panAnim._duration).to.eql(0);
 		});
 	});
 

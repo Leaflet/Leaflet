@@ -787,7 +787,7 @@ export class LeafletMap extends Evented {
 
 		if (this._loaded && !options.reset) {
 
-			if (options.animate !== undefined) {
+			if (options.animate !== undefined || options.duration !== undefined) {
 				options = {
 					...options,
 					zoom: {animate: options.animate, ...options.zoom},
@@ -1000,7 +1000,7 @@ export class LeafletMap extends Evented {
 			this._mapPane.classList.add('leaflet-pan-anim');
 
 			const newPos = this._getMapPanePos().subtract(offset).round();
-			this._panAnim.run(this._mapPane, newPos, options.duration || 0.25, options.easeLinearity);
+			this._panAnim.run(this._mapPane, newPos, options.duration ?? 0.25, options.easeLinearity);
 		} else {
 			this._rawPanBy(offset);
 			this._wrapWorldCopy();
