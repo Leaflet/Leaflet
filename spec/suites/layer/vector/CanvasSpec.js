@@ -112,6 +112,32 @@ describe('Canvas', () => {
 			expect(topSpy.callCount).to.eql(2);
 		});
 
+		it('fires on the layer under an unfilled shape, unless its stroke is hit', () => {
+			const shapes = [
+				new Polygon([p2ll(20, 20), p2ll(20, 80), p2ll(80, 80), p2ll(80, 20)], {fill: false}),
+				new CircleMarker(p2ll(50, 50), {radius: 30, fill: false}),
+				new Circle(p2ll(50, 50), {fill: false, radius: map.distance(p2ll(50, 50), p2ll(80, 50))})
+			];
+			for (const shape of shapes) {
+				const layerSpy = sinon.spy(), shapeSpy = sinon.spy();
+				layer.off('click').on('click', layerSpy);
+				shape.on('click', shapeSpy).addTo(map);
+
+				UIEventSimulator.fireAt('click', 50, 50);
+				expect(shapeSpy.callCount).to.eql(0);
+				expect(layerSpy.callCount).to.eql(1);
+
+				UIEventSimulator.fireAt('click', 80, 50);
+				expect(shapeSpy.callCount).to.eql(1);
+				expect(layerSpy.callCount).to.eql(1);
+
+				shape.setStyle({fill: true});
+				UIEventSimulator.fireAt('click', 50, 50);
+				expect(shapeSpy.callCount).to.eql(2);
+				shape.remove();
+			}
+		});
+
 		it('handles every pointermove without throttling', () => {
 			const moveSpy = sinon.spy(), overSpy = sinon.spy(), outSpy = sinon.spy();
 			layer.on({pointermove: moveSpy, pointerover: overSpy, pointerout: outSpy});
