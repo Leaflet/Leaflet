@@ -700,6 +700,20 @@ describe('Map', () => {
 			expect(map.containerPointToLatLng(point)).to.eqlLatLng(latlng);
 		});
 
+		it('keeps the point stationary when the zoom is limited or snapped', () => {
+			map.options.maxZoom = 5;
+			const point = new Point(40, 60);
+
+			for (const zoom of [7, 4.6]) {
+				map.setView([20, 30], 4, {animate: false});
+				const latlng = map.containerPointToLatLng(point);
+				map.setZoomAround(point, zoom, {animate: false});
+
+				expect(map.getZoom()).to.equal(5);
+				expect(map.latLngToContainerPoint(latlng)).to.be.near(point);
+			}
+		});
+
 		it('throws if map is not loaded', () => {
 			const unloadedMap = new LeafletMap(document.createElement('div'));
 

@@ -42,6 +42,30 @@ describe('DoubleClickZoomHandler', () => {
 		UIEventSimulator.fire('dblclick', container, {shiftKey: true});
 	});
 
+	it('does not move the map on dblclick at the max zoom', (done) => {
+		map.options.maxZoom = 3;
+
+		map.on('moveend', () => {
+			expect(map.getZoom()).to.equal(3);
+			expect(map.getCenter()).to.be.nearLatLng([0, 0]);
+			done();
+		});
+
+		UIEventSimulator.fire('dblclick', container);
+	});
+
+	it('does not move the map on dblclick with shift at the min zoom', (done) => {
+		map.options.minZoom = 3;
+
+		map.on('moveend', () => {
+			expect(map.getZoom()).to.equal(3);
+			expect(map.getCenter()).to.be.nearLatLng([0, 0]);
+			done();
+		});
+
+		UIEventSimulator.fire('dblclick', container, {shiftKey: true});
+	});
+
 	it('doubleClickZoom: \'center\'', (done) => {
 		map.options.doubleClickZoom = 'center';
 		const zoom = map.getZoom();
