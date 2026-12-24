@@ -225,7 +225,10 @@ export class Polyline extends Path {
 	}
 
 	_updateBounds() {
-		const w = this._clickTolerance(),
+		const {stroke, lineJoin, weight} = this.options,
+		// mitered corners reach up to 10 half-widths (the canvas miter limit) from their vertex
+		miter = stroke && lineJoin === 'miter' ? weight / 2 * 9 || 0 : 0,
+		w = this._clickTolerance() + miter,
 		p = new Point(w, w);
 
 		if (!this._rawPxBounds) {

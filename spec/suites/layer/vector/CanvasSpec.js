@@ -456,6 +456,67 @@ describe('Canvas', () => {
 		});
 	});
 
+	describe('mitered corners', () => {
+		const frame = () => new Promise((resolve) => { requestAnimationFrame(resolve); });
+		let spike;
+
+		function paintedPixels() {
+			const {_container: {width, height}, _ctx} = map.getRenderer(spike);
+			return _ctx.getImageData(0, 0, width, height).data.filter((v, i) => i % 4 === 3 && v > 0).length;
+		}
+
+		beforeEach(() => {
+			spike = new Polyline([p2ll(50, 130), p2ll(200, 150), p2ll(50, 170)], {weight: 10, lineJoin: 'miter', opacity: 1});
+		});
+
+		it('are drawn in full when the line is added', async () => {
+			spike.addTo(map);
+			await frame();
+			const added = paintedPixels();
+
+			map.getRenderer(spike)._redraw(); // repaints the whole canvas
+			expect(added).to.equal(paintedPixels());
+		});
+
+		it('are erased when the line is removed', async () => {
+			spike.addTo(map);
+			map.getRenderer(spike)._redraw();
+			map.getRenderer(spike)._redraw(); // repaints the whole canvas
+			expect(paintedPixels()).to.be.above(0);
+
+			spike.remove();
+			await frame();
+			expect(paintedPixels()).to.equal(0);
+		});
+
+		async function expectFullRepaint(before, after) {
+			spike.setStyle(before).addTo(map);
+			await frame();
+			spike.setStyle(after);
+			await frame();
+			const updated = paintedPixels();
+
+			map.getRenderer(spike)._redraw(); // repaints the whole canvas
+			expect(updated).to.equal(paintedPixels());
+		}
+
+		it('are erased when the weight is reduced', () => expectFullRepaint({weight: 10}, {weight: 1}));
+		it('are erased when the line join changes', () => expectFullRepaint({lineJoin: 'miter'}, {lineJoin: 'round'}));
+		it('are drawn in full when the line join changes', () => expectFullRepaint({lineJoin: 'round'}, {lineJoin: 'miter'}));
+
+		it('are kept when a layer next to them is redrawn', async () => {
+			// covers only the tip of the spike, beyond the plain stroke width
+			const dot = new CircleMarker(p2ll(222, 150), {radius: 2, stroke: false, fill: false}).addTo(map);
+			spike.addTo(map);
+			await frame();
+			const before = paintedPixels();
+
+			dot.redraw();
+			await frame();
+			expect(paintedPixels()).to.equal(before);
+		});
+	});
+
 	describe('draw order', () => {
 		let layers;
 

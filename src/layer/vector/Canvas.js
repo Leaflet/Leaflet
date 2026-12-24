@@ -161,6 +161,9 @@ export class Canvas extends Renderer {
 	/** @param {Path} layer */
 	_updateStyle(layer) {
 		this._updateDashArray(layer);
+		// redraw both the old and the new stroke extent
+		this._extendRedrawBounds(layer);
+		layer._updateBounds();
 		this._requestRedraw(layer);
 	}
 
