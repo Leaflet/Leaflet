@@ -67,7 +67,10 @@ export class Polygon extends Polyline {
 		return !this._latlngs.length || !this._latlngs[0].length;
 	}
 
-	/** Returns the center ([centroid](http://en.wikipedia.org/wiki/Centroid)) of the Polygon. */
+	/**
+	 * Returns the center ([centroid](http://en.wikipedia.org/wiki/Centroid)) of the Polygon's outer ring.
+	 * Holes are ignored, and a multi-polygon uses only its first polygon.
+	 */
 	getCenter() {
 		// throws error when not yet added to map as this center calculation requires projected coordinates
 		if (!this._map) {
