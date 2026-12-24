@@ -275,13 +275,13 @@ export class Popup extends DivOverlay {
 
 		style.maxWidth = `${this.options.maxWidth}px`;
 		style.minWidth = `${this.options.minWidth}px`;
-		style.height = '';
+		style.maxHeight = '';
 
 		const maxHeight = this.options.maxHeight,
 		scrolled = !!maxHeight && container.offsetHeight > maxHeight;
 
 		if (scrolled) {
-			style.height = `${maxHeight}px`;
+			style.maxHeight = `${maxHeight}px`;
 		}
 		container.classList.toggle('leaflet-popup-scrolled', scrolled);
 
