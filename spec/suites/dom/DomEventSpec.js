@@ -474,6 +474,16 @@ describe('DomEvent', () => {
 			expect(listenerB.called).to.be.false;
 		});
 
+		it('removes digit-containing types when only passed the HTMLElement', () => {
+			const listener = sinon.spy();
+
+			DomEvent.on(el, 'custom1', listener);
+			DomEvent.off(el);
+			el.dispatchEvent(new Event('custom1'));
+
+			sinon.assert.notCalled(listener);
+		});
+
 		it('only removes specified listeners type', () => {
 			const listenerClick = sinon.spy(),
 			listenerDblClick = sinon.spy();
@@ -486,6 +496,20 @@ describe('DomEvent', () => {
 
 			sinon.assert.notCalled(listenerClick);
 			sinon.assert.called(listenerDblClick);
+		});
+
+		it('only removes the specified digit-containing listener type', () => {
+			const listenerCustom1 = sinon.spy(),
+			listenerCustom2 = sinon.spy();
+
+			DomEvent.on(el, 'custom1', listenerCustom1);
+			DomEvent.on(el, 'custom2', listenerCustom2);
+			DomEvent.off(el, 'custom1');
+			el.dispatchEvent(new Event('custom1'));
+			el.dispatchEvent(new Event('custom2'));
+
+			sinon.assert.notCalled(listenerCustom1);
+			sinon.assert.calledOnce(listenerCustom2);
 		});
 
 		it('throws when types/fn are undefined/null/false', () => {

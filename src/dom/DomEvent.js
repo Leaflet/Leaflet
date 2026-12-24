@@ -71,7 +71,7 @@ export function on(obj, types, fn, context) {
 }
 
 // the wrapped listeners added to each target, by type + listener id + context id
-/** @type {WeakMap<EventTarget, Map<string, EventListener>>} */
+/** @type {WeakMap<EventTarget, Map<string, {type: string, handler: EventListener}>>} */
 const handlers = new WeakMap();
 
 /**
@@ -136,19 +136,26 @@ export function off(obj, types, fn, context) {
 	}
 }
 
-const DIGIT_RE = /\d/;
-
 /**
  * @param {EventTarget} obj
  * @param {(type: string) => boolean} [filterFn]
  */
 function batchRemove(obj, filterFn) {
-	for (const id of handlers.get(obj)?.keys() ?? []) {
-		const type = id.split(DIGIT_RE)[0];
+	for (const [id, {type}] of handlers.get(obj) ?? []) {
 		if (!filterFn || filterFn(type)) {
 			removeOne(obj, type, null, null, id);
 		}
 	}
+}
+
+/**
+ * @param {string} type
+ * @param {any} fn
+ * @param {unknown} [context]
+ * @returns {string}
+ */
+function handlerId(type, fn, context) {
+	return `${type}_${Util.stamp(fn)}_${context ? Util.stamp(context) : ''}`;
 }
 
 /**
@@ -158,7 +165,7 @@ function batchRemove(obj, filterFn) {
  * @param {unknown} [context]
  */
 function addOne(obj, type, fn, context) {
-	const id = type + Util.stamp(fn) + (context ? `_${Util.stamp(context)}` : '');
+	const id = handlerId(type, fn, context);
 
 	let objHandlers = handlers.get(obj);
 	if (objHandlers?.has(id)) { return; }
@@ -174,7 +181,7 @@ function addOne(obj, type, fn, context) {
 		objHandlers = new Map();
 		handlers.set(obj, objHandlers);
 	}
-	objHandlers.set(id, handler);
+	objHandlers.set(id, {type, handler});
 }
 
 /**
@@ -185,9 +192,10 @@ function addOne(obj, type, fn, context) {
  * @param {string} [id]
  */
 function removeOne(obj, type, fn, context, id) {
-	id ??= type + Util.stamp(fn) + (context ? `_${Util.stamp(context)}` : '');
+	id ??= handlerId(type, fn, context);
 	const objHandlers = handlers.get(obj);
-	const handler = objHandlers?.get(id);
+	const entry = objHandlers?.get(id);
+	const handler = entry?.handler;
 
 	if (!objHandlers || !handler) { return; }
 
