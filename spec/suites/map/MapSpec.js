@@ -581,6 +581,98 @@ describe('Map', () => {
 			});
 		});
 
+		describe('immediately after a pan (#7158)', () => {
+			let clock;
+
+			beforeEach(() => {
+				map.setView([0, 0], 10);
+				clock = sinon.useFakeTimers({
+					toFake: ['Date', 'requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout']
+				});
+			});
+
+			afterEach(() => {
+				clock.restore();
+			});
+
+			function checkPanTo(zoom, {animatePan, animateZoom}) {
+				const center = [0.1, 0.1], events = [];
+				map.on('movestart moveend zoomstart zoomend', e => events.push(e.type));
+
+				map.panTo(center, {animate: animatePan});
+				expect(events).to.eql(animatePan ? ['movestart'] : ['movestart', 'moveend']);
+				map.setZoom(zoom, {animate: animateZoom});
+				expect(map.getZoom()).to.equal(animateZoom ? 10 : zoom);
+				clock.tick(1100);
+
+				expect(map.getCenter()).to.eqlLatLng(center);
+				expect(map.getZoom()).to.equal(zoom);
+				expect(events).to.eql(['movestart', 'moveend', 'zoomstart', 'movestart', 'zoomend', 'moveend']);
+			}
+
+			it('zooms in towards an animated panTo target', () => {
+				checkPanTo(11, {animatePan: true, animateZoom: true});
+			});
+
+			it('zooms out instantly during an animated panTo', () => {
+				checkPanTo(9, {animatePan: true, animateZoom: false});
+			});
+
+			it('animates a zoom out from the exact target of an instant panTo', () => {
+				checkPanTo(9, {animatePan: false, animateZoom: true});
+			});
+
+			it('keeps the exact panTo target with both animations disabled', () => {
+				checkPanTo(16, {animatePan: false, animateZoom: false});
+			});
+
+			it('uses the panTo target even after the pane has started moving', () => {
+				const center = [0.1, 0.1];
+				map.panTo(center);
+				clock.tick(100);
+				expect(map.getCenter().lat).to.be.above(0).and.below(center[0]);
+				map.setZoom(16);
+				clock.tick(300);
+				expect(map.getZoom()).to.equal(16);
+				expect(map.getCenter()).to.eqlLatLng(center);
+			});
+
+			it('keeps a panTo target less than half a pixel away when zooming in', () => {
+				const center = [0.0005, 0.0005];
+				map.panTo(center).setZoom(16);
+				expect(map.getZoom()).to.equal(16);
+				expect(map.getCenter()).to.eqlLatLng(center);
+			});
+
+			it('keeps a distant panTo target when both changes reset the view', () => {
+				const center = [51.505, -0.09];
+				map.panTo(center).setZoom(16);
+				expect(map.getZoom()).to.equal(16);
+				expect(map.getCenter()).to.eqlLatLng(center);
+			});
+
+			it('limits an animated panTo target to maxBounds at the new zoom', () => {
+				const center = [0, 1];
+				map.setMaxBounds([[-1, -1], [1, 1]]);
+				map.panTo(center, {animate: true}).setZoom(9, {animate: false});
+				const actual = map.getCenter();
+				map.setView(center, 9, {reset: true});
+				expect(actual).to.eqlLatLng(map.getCenter());
+			});
+
+			['setZoom', 'zoomIn', 'zoomOut'].forEach((method) => {
+				it(`keeps the panBy target when calling ${method}`, () => {
+					const offset = [50, 25];
+					const expected = map.unproject(map.project(map.getCenter()).add(offset));
+					map.panBy(offset);
+					map[method](method === 'setZoom' ? 11 : 1);
+					clock.tick(1100);
+					expect(map.getZoom()).to.equal(method === 'zoomOut' ? 9 : 11);
+					expect(map.getCenter()).to.eqlLatLng(expected);
+				});
+			});
+		});
+
 		it('can be passed without a zoom specified and keep previous zoom', () => {
 			map.setView([0, 0], 5);
 			map.setZoom();
