@@ -625,6 +625,22 @@ describe('Popup', () => {
 			expect(content.classList.contains('leaflet-popup-scrolled')).to.be.true;
 		});
 
+		it('shrinks when a child gets shorter without setContent', async () => {
+			const child = document.createElement('div');
+			child.style.cssText = 'width: 80px; height: 200px';
+			const popup = new Popup(center, {maxHeight: 100, content: child}).openOn(map);
+			const content = popup.getElement().querySelector('.leaflet-popup-content');
+
+			// Wait until the observer has measured the capped height.
+			await new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
+			expect(content.offsetHeight).to.equal(100);
+
+			child.style.height = '20px';
+			await new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
+			expect(content.offsetHeight).to.equal(20);
+			expect(content.classList.contains('leaflet-popup-scrolled')).to.be.false;
+		});
+
 		it('updates the height when the content changes', () => {
 			const popup = new Popup(center, {maxHeight: 100, content: '<div style="height: 20px;"></div>'})
 				.openOn(map);
