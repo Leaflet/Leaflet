@@ -7,4 +7,4 @@ demo: https://map-track-pos.utilmind.com/
 compatible-v2: true
 ---
 
-Share a map’s center and zoom or bounds in the URL hash and restore the last view from `localStorage`. Bounds links fit the shared area to the viewer’s screen.
+Save and restore the last map view using `localStorage`, the URL hash, or both. Track the center and zoom level or viewport bounds. Share links that fit the saved area on any screen.
