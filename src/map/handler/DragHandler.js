@@ -75,7 +75,7 @@ export class DragHandler extends Handler {
 			{min, max} = new Bounds(corners.map(c => map.latLngToContainerPoint(c)));
 
 			/** @type {Bounds | null} */
-			this._offsetLimit = new Bounds(max.multiplyBy(-1), min.multiplyBy(-1).add(map.getSize()));
+			this._offsetLimit = new Bounds(min.multiplyBy(-1), map.getSize().subtract(max));
 
 			/** @type {number} */
 			this._viscosity = Math.min(1.0, Math.max(0.0, map.options.maxBoundsViscosity));
