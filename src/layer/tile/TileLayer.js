@@ -135,8 +135,9 @@ export class TileLayer extends GridLayer {
 		this._url = upgradeOSMUrl(url);
 
 		// detecting retina displays, adjusting tileSize and zoom levels; below 1.5 (e.g. 125% scaling), half-size
-		// tiles from the next zoom make labels too small to read (#6721)
-		if (opts.detectRetina && window.devicePixelRatio >= 1.5 && opts.maxZoom > 0) {
+		// tiles from the next zoom make labels too small to read (#6721); a layer with a single zoom level has no
+		// next zoom to load, so it keeps its tile size
+		if (opts.detectRetina && window.devicePixelRatio >= 1.5 && opts.maxZoom > 0 && opts.maxZoom > opts.minZoom) {
 
 			const tileSize = opts.tileSize;
 			opts.tileSize = tileSize instanceof Point ? tileSize.divideBy(2).floor() : Math.floor(tileSize / 2);

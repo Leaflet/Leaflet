@@ -622,6 +622,15 @@ describe('TileLayer', () => {
 			expect(urlZooms({zoomReverse: true, minZoom: 3})).to.eql([0]);
 		});
 
+		it('keeps the URL zoom within maxZoom for a single zoom level with detectRetina', () => {
+			const dpr = sinon.stub(window, 'devicePixelRatio').value(2);
+			const layer = new TileLayer('{z}', {detectRetina: true, minZoom: 5, maxZoom: 5});
+
+			expect(+layer.getTileUrl({x: 0, y: 0, z: 5})).to.equal(5);
+			expect(layer.options.tileSize).to.equal(256);
+			dpr.restore();
+		});
+
 		it('halves a number or Point tileSize with detectRetina', () => {
 			const dpr = sinon.stub(window, 'devicePixelRatio').value(2);
 			expect(new TileLayer('', {detectRetina: true}).options.tileSize).to.equal(128);
