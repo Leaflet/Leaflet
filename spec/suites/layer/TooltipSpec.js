@@ -593,6 +593,15 @@ describe('Tooltip', () => {
 		expect(map.hasLayer(layer._tooltip)).to.be.true;
 	});
 
+	it('is not opened under the popup when tapping on touch', async () => {
+		const layer = new Marker(center).addTo(map).bindTooltip('Tooltip').bindPopup('Popup');
+		const {x, y} = layer.getElement().getBoundingClientRect();
+
+		await new Finger('touch').moveTo(x + 10, y + 10).down().up();
+		expect(layer.isPopupOpen()).to.be.true;
+		expect(layer.isTooltipOpen()).to.be.false;
+	});
+
 	it('is closed if not permanent when clicking on the map elsewhere on touch', () => {
 		const layer = new Marker(center).addTo(map);
 
