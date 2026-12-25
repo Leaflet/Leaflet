@@ -5,7 +5,7 @@ import * as DomUtil from '../dom/DomUtil.js';
 import * as Util from '../core/Util.js';
 import {Point} from '../geometry/Point.js';
 
-/** @import {Defaults, DivOverlayEventMap, PointExpression, PopupDefaults, PopupOptions, ZoomAnimEvent} from '../types.js' */
+/** @import {Defaults, DivOverlayEventMap, PanOptions, PointExpression, PopupDefaults, PopupOptions, ZoomAnimEvent} from '../types.js' */
 /** @import {LatLng} from '../geo/LatLng.js' */
 /** @import {LeafletMap} from '../map/Map.js' */
 /** @import {Layer} from './Layer.js' */
@@ -91,6 +91,8 @@ const defaultOptions = {
  * @typedef {Object} PopupProps
  * @property {boolean} [closeOnClick] Set it if you want to override the default behavior of the popup closing
  *   when user clicks on the map. Defaults to the map's [`closePopupOnClick`](#map-closepopuponclick) option.
+ * @property {PanOptions} [autoPanOptions] Options for the panning animation that fits the opened popup, e.g.
+ *   `{animate: false}` to move the map at once, or `{duration: 1}` to pan it more slowly.
  */
 
 /**
@@ -347,7 +349,7 @@ export class Popup extends DivOverlay {
 
 			map
 				.fire('autopanstart')
-				.panBy([dx, dy]);
+				.panBy([dx, dy], this.options.autoPanOptions);
 		}
 	}
 
