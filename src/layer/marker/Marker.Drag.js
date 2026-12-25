@@ -132,8 +132,8 @@ export class MarkerDrag extends Handler {
 
 		if (alt !== undefined) { latlng.alt = alt; }
 
-		// Draggable only moved the icon and dropped its rotation
-		marker._positionElements(iconPos);
+		// Draggable only moved the icon: restore its rotation, move the shadow and update the stacking order
+		marker._setPos(iconPos);
 
 		marker._latlng = latlng;
 		e.latlng = latlng;

@@ -85,6 +85,16 @@ describe('Marker.Drag', () => {
 			expect(marker.getOffset().equals(new Point(56, 32))).to.be.true;
 		});
 
+		it('updates the stacking order while dragging', async () => {
+			const marker = new Marker([0, 0], {draggable: true}).addTo(map);
+			const base = Number(marker.getElement().style.zIndex);
+
+			await new Finger(pointerType).moveTo(300, 280).down().moveBy(5, 0).moveTo(356, 312).up();
+			document.activeElement.blur(); // a focused marker is raised
+
+			expect(Number(marker.getElement().style.zIndex) - base).to.equal(32);
+		});
+
 		describe('in CSS scaled container', () => {
 			const scale = new Point(2, 1.5);
 
