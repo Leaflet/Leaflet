@@ -81,6 +81,11 @@ describe('LatLngBounds', () => {
 			expect(a.pad(-0.25)).to.eql(new LatLngBounds([[18, 19], [26, 33]]));
 			expect(a.pad(-0.5)).to.eql(new LatLngBounds([[22, 26], [22, 26]]));
 		});
+
+		it('does not grow the bounds again for ratios below -0.5', () => {
+			expect(a.pad(-0.75)).to.eql(new LatLngBounds([[22, 26], [22, 26]]));
+			expect(a.pad(-1)).to.eql(new LatLngBounds([[22, 26], [22, 26]]));
+		});
 	});
 
 	describe('#equals', () => {
