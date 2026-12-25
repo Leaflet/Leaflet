@@ -1835,8 +1835,9 @@ export class LeafletMap extends Evented {
 		boundsSize = new Bounds(corners.map(c => this.project(c, zoom))).getSize(),
 		snap = this.options.zoomSnap,
 		// padding larger than the map leaves no room: zoom out, not in
-		scalex = Math.max(size.x, 0) / boundsSize.x,
-		scaley = Math.max(size.y, 0) / boundsSize.y,
+		// (|| 0 turns 0 / 0, no room for bounds with no extent along that axis, into zoom out too)
+		scalex = Math.max(size.x, 0) / boundsSize.x || 0,
+		scaley = Math.max(size.y, 0) / boundsSize.y || 0,
 		scale = inside ? Math.max(scalex, scaley) : Math.min(scalex, scaley);
 
 		zoom = this.getScaleZoom(scale, zoom);

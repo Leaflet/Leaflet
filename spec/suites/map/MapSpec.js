@@ -823,6 +823,18 @@ describe('Map', () => {
 			expect(map.getBoundsZoom(wideBounds, false, big)).to.equal(map.getMinZoom());
 		});
 
+		it('returns the min zoom for a horizontal or vertical line when padding is larger than the map', () => {
+			container.style.width = '736px';
+			container.style.height = '220px';
+			expect(map.getBoundsZoom([[0, 0], [0, 10]], false, [0, 300])).to.equal(map.getMinZoom());
+			expect(map.getBoundsZoom([[0, 0], [10, 0]], false, [800, 0])).to.equal(map.getMinZoom());
+		});
+
+		it('returns the min zoom for a line when the map has no size', () => {
+			container.style.width = container.style.height = '0px';
+			expect(map.getBoundsZoom([[0, 0], [0, 10]])).to.equal(map.getMinZoom());
+		});
+
 		it('respects the \'inside\' parameter', () => {
 			container.style.height = height;
 			container.style.width = '1024px'; // Make sure the width is defined
