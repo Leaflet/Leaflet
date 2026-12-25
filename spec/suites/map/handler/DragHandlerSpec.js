@@ -388,6 +388,25 @@ describe('DragHandler', () => {
 			expect(events).to.eql(['dragend', 'unload']);
 		});
 
+		it('lets a flyTo finish if the map is clicked without dragging', () => {
+			map = new LeafletMap(container).setView([0, 0], 2);
+			const clock = sinon.useFakeTimers({toFake: ['Date', 'requestAnimationFrame', 'cancelAnimationFrame']});
+			const events = [];
+			map.on('zoomend moveend click', e => events.push(e.type));
+			map.flyTo([10, 10], 5, {animate: true, duration: 1});
+			clock.tick(500);
+			expect(map.getZoom()).to.be.below(5);
+
+			const finger = new Finger();
+			finger.dispatch('down', 200, 200);
+			finger.dispatch('up', 200, 200);
+			clock.tick(1000);
+
+			expect(events).to.eql(['click', 'zoomend', 'moveend']);
+			expect(map.getZoom()).to.equal(5);
+			expect(map.getCenter()).to.be.nearLatLng([10, 10]);
+		});
+
 		// #10376: pointerdown during inertia captured a stale pane position;
 		// after inertia finished, the first move jumped back to that press point.
 		it('does not jump when dragging after pointerdown during inertia panning', async () => {
