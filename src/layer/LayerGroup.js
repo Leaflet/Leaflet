@@ -192,8 +192,10 @@ export class LayerGroup extends Layer {
 
 	/**
 	 * Coordinates values are rounded with [`formatNum`](#util-formatnum) function with given `precision`.
-	 * Returns a [`GeoJSON`](https://en.wikipedia.org/wiki/GeoJSON) representation of the layer group
-	 * (as a GeoJSON `FeatureCollection`, `GeometryCollection`, or `MultiPoint`).
+	 * Returns a [`GeoJSON`](https://en.wikipedia.org/wiki/GeoJSON) representation of the layer group as a
+	 * `FeatureCollection` by default. A group representing an individual `MultiPoint` or `GeometryCollection`
+	 * feature in a [`GeoJSON`](#geojson) layer returns a `Feature` with that geometry type instead.
+	 * To explicitly export a group of markers as a `MultiPoint` feature, use [`toMultiPoint`](#layergroup-tomultipoint).
 	 * @param {number | false} [precision]
 	 * @returns {Feature | FeatureCollection}
 	 */
