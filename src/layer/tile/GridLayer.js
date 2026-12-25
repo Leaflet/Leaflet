@@ -854,8 +854,17 @@ export class GridLayer extends Layer {
 		if (!this.options.bounds) { return true; }
 
 		// don't load tile if it doesn't intersect the bounds in options
-		const tileBounds = this._tileCoordsToBounds(coords);
-		return new LatLngBounds(this.options.bounds).overlaps(tileBounds);
+		const bounds = new LatLngBounds(this.options.bounds),
+		tileBounds = this._tileCoordsToBounds(coords);
+		if (crs.wrapLng && !this.options.noWrap) {
+			// the tile is wrapped but the bounds aren't, and they can extend past the antimeridian (e.g. 170 to 190),
+			// so compare them with the first copy of the tile that ends after their west edge
+			const world = crs.wrapLng[1] - crs.wrapLng[0],
+			shift = world * (Math.floor((bounds.getWest() - tileBounds.getEast()) / world) + 1);
+			tileBounds.getSouthWest().lng += shift;
+			tileBounds.getNorthEast().lng += shift;
+		}
+		return bounds.overlaps(tileBounds);
 	}
 
 	/**

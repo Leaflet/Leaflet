@@ -1311,6 +1311,31 @@ describe('GridLayer', () => {
 			});
 		});
 
+		it('When false, loads the tiles of bounds that cross the antimeridian on both sides of it', () => {
+			const loadedColumns = (lng, bounds) => {
+				const columns = new Set();
+				const grid = new GridLayer({bounds});
+				grid.createTile = (coords) => {
+					columns.add(coords.x);
+					return document.createElement('div');
+				};
+				map.setView([0, lng], 5);
+				grid.addTo(map).remove();
+				return [...columns].sort((a, b) => a - b);
+			};
+
+			for (const lng of [-180, 180, 540]) {
+				expect(loadedColumns(lng, [[-5, 170], [5, 190]])).to.eql([0, 31]);
+				expect(loadedColumns(lng, [[-5, -190], [5, -170]])).to.eql([0, 31]);
+				expect(loadedColumns(lng, [[-5, 170], [5, 180]])).to.eql([31]);
+			}
+			// a Pacific-centered world
+			expect(loadedColumns(180, [[-5, 0], [5, 360]])).to.eql(loadedColumns(180));
+			// bounds within the world still apply to all of its copies, and only to them
+			expect(loadedColumns(360, [[-5, -10], [5, 10]])).to.eql([15, 16]);
+			expect(loadedColumns(180, [[-5, -10], [5, 10]])).to.eql([]);
+		});
+
 		it('When false, wraps the columns of non-square tiles by the tile width', (done) => {
 			container.style.width = '512px';
 			container.style.height = '512px';
