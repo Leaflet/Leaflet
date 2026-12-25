@@ -233,6 +233,31 @@ describe('PinchZoomHandler', () => {
 
 	});
 
+	async function pinchWithoutMovingCenter(options, dx) {
+		map.remove();
+		map = new LeafletMap(container, {inertia: false, ...options}).setView([0, 0], 5);
+		const zoomend = sinon.spy();
+		map.on('zoomend', zoomend);
+		let endedOnRelease;
+		document.addEventListener('pointerup', () => { endedOnRelease = zoomend.called; }, {once: true});
+		const ended = new Promise((resolve) => { map.once('zoomend', resolve); });
+
+		await Promise.all([
+			new Finger('touch').moveTo(250, 300).down().moveBy(-dx, 0).up(),
+			new Finger('touch').moveTo(350, 300).down().moveBy(dx, 0).up()
+		]);
+		await ended;
+
+		expect(endedOnRelease).to.be.false;
+		expect(map.getZoom()).to.equal(5);
+	}
+
+	it('animates back when a pinch snaps to the starting zoom around the same center', () => pinchWithoutMovingCenter({pinchZoom: 'center'}, 10));
+
+	it('animates the bounce from the max zoom around the same center', () => pinchWithoutMovingCenter({maxZoom: 5}, 100));
+
+	it('animates the bounce from the max zoom with zoomSnap off', () => pinchWithoutMovingCenter({maxZoom: 5, zoomSnap: 0}, 100));
+
 	it('ends a pinch when disabled during it and pinch zooms again after enable', async () => {
 		map.setView([0, 0], 1);
 		const interruptedZoomend = sinon.spy();
