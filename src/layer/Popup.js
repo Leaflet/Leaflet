@@ -298,10 +298,6 @@ export class Popup extends DivOverlay {
 
 	_adjustPan() {
 		if (!this.options.autoPan) { return; }
-		this._map._panAnim?.stop();
-
-		// Stopping the pan fires `moveend`, whose listeners may have removed this popup.
-		if (!this._map) { return; }
 
 		// We can endlessly recurse if keepInView is set and the view resets.
 		// Let's guard against that by exiting early if we're responding to our own autopan.
@@ -311,6 +307,9 @@ export class Popup extends DivOverlay {
 		}
 
 		const map = this._map,
+		pan = map._panAnim,
+		// let a running pan finish, and check whether the popup fits where it ends
+		mapPanePos = pan?._inProgress ? pan._startPos.add(pan._offset) : map._getMapPanePos(),
 		marginBottom = parseInt(getComputedStyle(this._container).marginBottom, 10) || 0,
 		containerHeight = this._containerHeight + marginBottom,
 		containerWidth = this._containerWidth,
@@ -318,7 +317,7 @@ export class Popup extends DivOverlay {
 
 		layerPos._add(DomUtil.getPosition(this._container));
 
-		const containerPos = map.layerPointToContainerPoint(layerPos),
+		const containerPos = layerPos.add(mapPanePos),
 		padding = new Point(this.options.autoPanPadding),
 		paddingTL = new Point(this.options.autoPanPaddingTopLeft ?? padding),
 		paddingBR = new Point(this.options.autoPanPaddingBottomRight ?? padding),
