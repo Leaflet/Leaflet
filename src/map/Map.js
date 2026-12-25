@@ -875,6 +875,7 @@ export class LeafletMap extends Evented {
 	 * @param {ZoomOptions} [options]
 	 */
 	setZoomAround(latlng, zoom, options) {
+		zoom = this._limitZoom(zoom);
 		// work in unrounded projected coordinates so that zooming back and forth around the same point
 		// doesn't accumulate pixel rounding errors (amplified by the zoom scale) and drift the view
 		const center = this.project(this.getCenter()),
