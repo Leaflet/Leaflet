@@ -522,11 +522,13 @@ const defaultOptions = {
 
 /**
  * @typedef {Object} LeafletPointerEventProps
- * @property {LatLng} latlng The geographical point where the pointer event occurred.
- * @property {Point} layerPoint Pixel coordinates of the point where the pointer event
- *   occurred relative to the map layer.
- * @property {Point} containerPoint Pixel coordinates of the point where the pointer event
- *   occurred relative to the map container.
+ * @property {LatLng} latlng The geographical point associated with the pointer event. When the first event target
+ *   is a layer with `getLatLng()` and no pixel radius (e.g. a marker), or a circle whose projected horizontal
+ *   radius is at most 10 pixels, this is the layer's position rather than the exact pointer location. These
+ *   coordinates are retained when the event propagates. To get the actual pointer location, use
+ *   `map.pointerEventToLatLng(event.originalEvent)`.
+ * @property {Point} layerPoint Pixel coordinates of that point relative to the map layer.
+ * @property {Point} containerPoint Pixel coordinates of that point relative to the map container.
  * @property {PointerEvent | MouseEvent} originalEvent The original
  *   [DOM `MouseEvent`](https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent) or
  *   [DOM `PointerEvent`](https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent) that triggered this event.
