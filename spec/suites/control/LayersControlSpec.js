@@ -35,6 +35,18 @@ describe('LayersControl', () => {
 			expect(spy.args[1][0].layer).to.equal(baseLayers['Layer 2']);
 		});
 
+		it('finishes switching base layers when a remove handler removes the control', () => {
+			const first = new LayerGroup().addTo(map),
+			second = new LayerGroup(),
+			layers = new LayersControl({first, second}).addTo(map).expand();
+
+			first.on('remove', () => layers.remove());
+			layers._baseLayersList.querySelectorAll('input')[1].click();
+
+			expect(map.hasLayer(first)).to.be.false;
+			expect(map.hasLayer(second)).to.be.true;
+		});
+
 		it('works after removing and re-adding the LayersControl to the map', () => {
 			const baseLayers = {'Layer 1': new TileLayer(''), 'Layer 2': new TileLayer('')},
 			layers = new LayersControl(baseLayers).addTo(map),

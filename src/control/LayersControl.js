@@ -433,6 +433,9 @@ export class LayersControl extends Control {
 			return;
 		}
 
+		// A layer event handler may remove the control while we're switching layers.
+		const map = this._map;
+
 		// a layer can be listed under several inputs, so it should be on the map if any of them is checked
 		/** @type {Map<Layer, boolean>} */
 		const checked = new Map();
@@ -446,7 +449,7 @@ export class LayersControl extends Control {
 		/** @type {Layer[]} */
 		const removedLayers = [];
 		for (const [layer, on] of checked) {
-			if (on !== this._map.hasLayer(layer)) {
+			if (on !== map.hasLayer(layer)) {
 				(on ? addedLayers : removedLayers).push(layer);
 			}
 		}
@@ -455,16 +458,17 @@ export class LayersControl extends Control {
 
 		// Bugfix issue 2318: Should remove all old layers before re-adding new ones
 		for (const layer of removedLayers) {
-			this._map.removeLayer(layer);
+			map.removeLayer(layer);
 		}
 		for (const layer of addedLayers) {
-			this._map.addLayer(layer);
+			map.addLayer(layer);
 		}
 
 		this._handlingClick = false;
+		if (this._map !== map) { return; }
 
 		for (const [layer, on] of checked) {
-			if (on !== this._map.hasLayer(layer)) {
+			if (on !== map.hasLayer(layer)) {
 				this._update();
 				break;
 			}
