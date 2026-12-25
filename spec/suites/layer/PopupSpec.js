@@ -1,4 +1,4 @@
-import {DivIcon, DomUtil, FeatureGroup, DefaultIcon, LeafletMap, Marker, Point, Polygon, Popup} from 'leaflet';
+import {DivIcon, DomUtil, FeatureGroup, GeoJSON, DefaultIcon, LeafletMap, Marker, Point, Polygon, Popup} from 'leaflet';
 import sinon from 'sinon';
 import {onTestFinished} from 'vitest';
 import UIEventSimulator from 'ui-event-simulator';
@@ -902,6 +902,33 @@ describe('Popup', () => {
 
 			expect(map.hasLayer(popup)).to.be.true;
 			expect(popup._source).to.equal(marker2);
+		});
+
+		it('opens on the next member after the source member is removed', () => {
+			const marker1 = new Marker([1, 1]);
+			const marker2 = new Marker([2, 2]);
+			const group = new FeatureGroup([marker1, marker2]).bindPopup('Popup').addTo(map);
+
+			group.openPopup();
+			group.closePopup();
+			group.removeLayer(marker1);
+			group.openPopup();
+
+			expect(group.isPopupOpen()).to.be.true;
+			expect(group.getPopup()._source).to.equal(marker2);
+		});
+
+		it('opens after GeoJSON clearLayers and addData', () => {
+			const group = new GeoJSON({type: 'Point', coordinates: [9.45, 41.18]}).bindPopup('Popup').addTo(map);
+
+			group.openPopup();
+			group.closePopup();
+			group.clearLayers();
+			group.addData({type: 'Point', coordinates: [9.46, 41.19]});
+			group.openPopup();
+
+			expect(group.isPopupOpen()).to.be.true;
+			expect(group.getPopup()._source).to.equal(group.getLayers()[0]);
 		});
 	});
 });
