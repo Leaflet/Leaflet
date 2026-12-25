@@ -133,7 +133,10 @@ export class Polyline extends Path {
 		return minPoint && Object.assign(minPoint, {distance: Math.sqrt(minDistance)});
 	}
 
-	/** Returns the center ([centroid](https://en.wikipedia.org/wiki/Centroid)) of the polyline. */
+	/**
+	 * Returns the center ([centroid](https://en.wikipedia.org/wiki/Centroid)) of the polyline.
+	 * A multi-polyline uses only its first line.
+	 */
 	getCenter() {
 		// throws error when not yet added to map as this center calculation requires projected coordinates
 		if (!this._map) {
