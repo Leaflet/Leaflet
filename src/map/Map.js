@@ -6,8 +6,8 @@ import {Bounds} from '../geometry/Bounds.js';
 import {LatLng} from '../geo/LatLng.js';
 import {LatLngBounds} from '../geo/LatLngBounds.js';
 import * as DomEvent from '../dom/DomEvent.js';
-import {stoppedEvents, isClickDisabled, mapHandlingDisabled, enablePointerDetection, disablePointerDetection,
-	simulateDblclick}
+import {stoppedEvents, clickDisabledElements, isClickDisabled, mapHandlingDisabled, enablePointerDetection,
+	disablePointerDetection, simulateDblclick}
 	from '../dom/DomEventUtil.js';
 import * as DomUtil from '../dom/DomUtil.js';
 import {PosAnimation} from '../dom/PosAnimation.js';
@@ -2563,9 +2563,9 @@ export class LeafletMap extends Evented {
 	 * @param {boolean} click
 	 */
 	_canvasLayerAt(e, click) {
-		// skip events on interactive DOM layers and controls
+		// skip events on interactive DOM layers, controls and click-disabled elements (like popups)
 		for (let el = /** @type {Node | null} */ (e.target); el !== this._container; el = el.parentNode) {
-			if (!el || el === this._controlContainer || this._targets[Util.stamp(el)]) { return; }
+			if (!el || el === this._controlContainer || this._targets[Util.stamp(el)] || clickDisabledElements.has(el)) { return; }
 		}
 		for (const renderer of this._canvases) {
 			const layer = renderer._layerAt(e, click);

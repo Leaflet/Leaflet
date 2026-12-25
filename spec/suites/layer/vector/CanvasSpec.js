@@ -1,4 +1,4 @@
-import {Canvas, Circle, CircleMarker, DomEvent, LayerGroup, LeafletMap, Marker, Polygon, Polyline, SVG, Util} from 'leaflet';
+import {Canvas, Circle, CircleMarker, DomEvent, LayerGroup, LeafletMap, Marker, Polygon, Polyline, Popup, SVG, Util} from 'leaflet';
 import sinon from 'sinon';
 import UIEventSimulator from 'ui-event-simulator';
 import {createContainer, removeMapContainer, Finger} from '../../SpecHelper.js';
@@ -227,6 +227,53 @@ describe('Canvas', () => {
 			UIEventSimulator.fireAt('pointermove', 150, 148);
 			expect(outSpy.calledOnce).to.be.true;
 			expect(markerSpy.called).to.be.false;
+			expect(map.getContainer().classList.contains('leaflet-interactive')).to.be.false;
+		});
+
+		it('does not hit canvas layers through an open popup', () => {
+			const overSpy = sinon.spy(), moveSpy = sinon.spy(), outSpy = sinon.spy(), upSpy = sinon.spy();
+			layer.bindTooltip('Tooltip').on({pointerover: overSpy, pointermove: moveSpy, pointerout: outSpy, pointerup: upSpy});
+
+			const popup = new Popup({autoPan: false}).setLatLng(p2ll(50, 90)).setContent('Popup content').openOn(map);
+			const rect = popup.getElement().querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect();
+			const px = Math.round(rect.left + rect.width / 2), py = Math.round(rect.top + rect.height / 2);
+			expect(layer._containsPoint(map.containerPointToLayerPoint([px, py]))).to.be.true;
+
+			// Hover the canvas polygon below the popup
+			UIEventSimulator.fireAt('pointermove', 50, 95);
+			expect(overSpy.callCount).to.eql(1);
+			expect(moveSpy.callCount).to.eql(1);
+			expect(layer.isTooltipOpen()).to.be.true;
+			expect(map.getContainer().classList.contains('leaflet-interactive')).to.be.true;
+
+			// Move onto the popup covering the polygon
+			UIEventSimulator.fireAt('pointermove', px, py);
+			expect(outSpy.callCount).to.eql(1);
+			expect(moveSpy.callCount).to.eql(1);
+			expect(layer.isTooltipOpen()).to.be.false;
+			expect(map.getContainer().classList.contains('leaflet-interactive')).to.be.false;
+
+			// Further pointer movement and release inside the popup stay off the canvas polygon
+			UIEventSimulator.fireAt('pointermove', px + 1, py);
+			UIEventSimulator.fireAt('pointerup', px + 1, py);
+			expect(overSpy.callCount).to.eql(1);
+			expect(moveSpy.callCount).to.eql(1);
+			expect(upSpy.callCount).to.eql(0);
+			expect(layer.isTooltipOpen()).to.be.false;
+		});
+
+		it('does not hit canvas layers through click-disabled elements', () => {
+			const spy = sinon.spy();
+			layer.on('pointerover pointermove pointerup', spy);
+
+			const overlay = document.createElement('div');
+			Object.assign(overlay.style, {position: 'absolute', left: '10px', top: '10px', width: '40px', height: '40px', zIndex: '500'});
+			DomEvent.disableClickPropagation(overlay);
+			map.getContainer().append(overlay);
+
+			UIEventSimulator.fireAt('pointermove', 30, 30);
+			UIEventSimulator.fireAt('pointerup', 30, 30);
+			expect(spy.called).to.be.false;
 			expect(map.getContainer().classList.contains('leaflet-interactive')).to.be.false;
 		});
 
