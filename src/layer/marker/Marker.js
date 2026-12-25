@@ -225,7 +225,7 @@ export class Marker extends Layer {
 		this._latlng = new LatLng(latlng);
 		this.update();
 
-		return this.fire('move', {oldLatLng, latlng: this._latlng});
+		return this.fire('move', {oldLatLng, latlng: this._latlng}, true);
 	}
 
 	/**

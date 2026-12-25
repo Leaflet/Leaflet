@@ -216,9 +216,11 @@ export class Layer extends LayerBase {
 		this.openPopup(e.latlng);
 	}
 
-	/** @param {{latlng: LatLng}} e */
+	/** @param {MarkerMoveEvent} e */
 	_movePopup(e) {
-		/** @type {Popup} */ (this._popup).setLatLng(e.latlng);
+		const popup = /** @type {Popup} */ (this._popup);
+		if (e.propagatedFrom && e.propagatedFrom !== popup._source) { return; }
+		popup.setLatLng(e.latlng);
 	}
 
 	/**
@@ -426,10 +428,11 @@ export class Layer extends LayerBase {
 		this.openTooltip(this._tooltip.options.sticky ? e.latlng : undefined);
 	}
 
-	/** @param {{latlng: LatLng, originalEvent?: PointerEvent | MouseEvent}} e */
+	/** @param {LeafletEvent & {latlng: LatLng, originalEvent?: Event}} e */
 	_moveTooltip(e) {
 		const tooltip = /** @type {Tooltip} */ (this._tooltip);
-		tooltip.setLatLng(tooltip.options.sticky && e.originalEvent ?
+		if (e.type === 'move' && e.propagatedFrom && e.propagatedFrom !== tooltip._source) { return; }
+		tooltip.setLatLng(tooltip.options.sticky && e.originalEvent instanceof MouseEvent ?
 			this._map.pointerEventToLatLng(e.originalEvent) : e.latlng);
 	}
 

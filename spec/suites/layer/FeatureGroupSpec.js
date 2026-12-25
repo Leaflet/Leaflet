@@ -1,4 +1,6 @@
-import {Marker, FeatureGroup, LayerGroup, LatLngBounds, TileLayer, Util} from 'leaflet';
+import {CircleMarker, LeafletMap, Marker, FeatureGroup, LayerGroup, LatLngBounds, TileLayer, Util} from 'leaflet';
+import {onTestFinished} from 'vitest';
+import {createContainer, removeMapContainer} from '../SpecHelper.js';
 
 describe('FeatureGroup', () => {
 	describe('#_propagateEvent', () => {
@@ -6,6 +8,27 @@ describe('FeatureGroup', () => {
 
 		beforeEach(() => {
 			marker = new Marker([0, 0]);
+		});
+
+		it('moves group overlays only with their source marker', () => {
+			const container = createContainer();
+			const map = new LeafletMap(container).setView([0, 0], 3);
+			onTestFinished(() => removeMapContainer(map, container));
+			const other = new CircleMarker([1, 1]);
+			const group = new FeatureGroup([marker, other]).addTo(map);
+			group.bindPopup('Popup').openPopup();
+			group.bindTooltip('Tooltip').openTooltip();
+			const moved = [];
+			group.on('move', e => moved.push(e.propagatedFrom));
+
+			marker.setLatLng([2, 2]);
+			other.setLatLng([3, 3]);
+
+			expect(moved).to.have.length(2);
+			expect(moved[0]).to.equal(marker);
+			expect(moved[1]).to.equal(other);
+			expect(group.getPopup().getLatLng()).to.eql(marker.getLatLng());
+			expect(group.getTooltip().getLatLng()).to.eql(marker.getLatLng());
 		});
 
 		describe('when a Marker is added to multiple FeatureGroups ', () => {

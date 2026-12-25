@@ -103,7 +103,7 @@ export interface MarkerDefaults extends MarkerDefaultsValues {}
 export interface MarkerOptions extends InteractiveLayerOptions, Partial<MarkerDefaults> {}
 export interface MarkerEventMap extends InteractiveLayerEventMap, MarkerEvents, MarkerDragEvents {}
 
-export interface FeatureGroupEventMap extends InteractiveLayerEventMap, FeatureGroupEvents {}
+export interface FeatureGroupEventMap extends InteractiveLayerEventMap, FeatureGroupEvents, MarkerEvents, MarkerDragEvents {}
 
 export interface BlanketOverlayDefaults extends BlanketOverlayDefaultsValues {}
 export interface BlanketOverlayOptions extends LayerOptions, Partial<BlanketOverlayDefaults> {}

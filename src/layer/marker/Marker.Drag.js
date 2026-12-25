@@ -111,8 +111,8 @@ export class MarkerDrag extends Handler {
 
 		const {originalEvent} = e;
 		this._marker
-			.fire('movestart', {originalEvent})
-			.fire('dragstart', {originalEvent});
+			.fire('movestart', {originalEvent}, true)
+			.fire('dragstart', {originalEvent}, true);
 	}
 
 	/** @param {LeafletEvent} e */
@@ -140,8 +140,8 @@ export class MarkerDrag extends Handler {
 		e.oldLatLng = this._oldLatLng;
 
 		marker
-			.fire('move', e)
-			.fire('drag', e);
+			.fire('move', e, true)
+			.fire('drag', e, true);
 	}
 
 	/** @param {DragEndEvent} e */
@@ -149,8 +149,8 @@ export class MarkerDrag extends Handler {
 		cancelAnimationFrame(this._panRequest);
 
 		this._marker
-			.fire('moveend')
-			.fire('dragend', e);
+			.fire('moveend', undefined, true)
+			.fire('dragend', e, true);
 	}
 
 	// Arrow keys move a focused marker. Holding a key down is one drag, driven through the Draggable like a pointer
