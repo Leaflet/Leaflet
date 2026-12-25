@@ -142,14 +142,15 @@ export class ScaleControl extends Control {
 		// Below 1, count the zeros after the decimal point instead, so that 0.35 gives 0.3 rather than 1
 		// (which would draw the scale wider than maxWidth)
 		const exponent = num < 1 ? Math.floor(Math.log10(num)) : (`${Math.floor(num)}`).length - 1;
-		let d = num / 10 ** exponent;
+		const magnitude = 10 ** Math.abs(exponent);
 
-		d = d >= 10 ? 10 :
-			d >= 5 ? 5 :
-			d >= 3 ? 3 :
-			d >= 2 ? 2 : 1;
+		// Compare the labels themselves: 0.3 / 0.1 is just below 3.
+		for (const digit of [10, 5, 3, 2, 1]) {
+			const distance = exponent < 0 ? digit / magnitude : digit * magnitude;
+			if (distance <= num) { return distance; }
+		}
 
-		// dividing by a power of ten keeps 0.3 exact, where 3 * 0.1 gives 0.30000000000000004
-		return exponent < 0 ? d / 10 ** -exponent : d * 10 ** exponent;
+		// Math.log10 can round up just below a power of ten.
+		return 0.5 / magnitude;
 	}
 }

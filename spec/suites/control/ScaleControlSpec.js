@@ -19,6 +19,18 @@ describe('ScaleControl', () => {
 		}
 	});
 
+	it('keeps exact sub-meter steps and rounds down just below them', () => {
+		const scale = new ScaleControl();
+
+		scale.onAdd(new LeafletMap(document.createElement('div')));
+		scale._updateScales(0.3);
+		expect(scale._mScale.textContent).to.equal('0.3 m');
+		expect(scale._mScale.style.width).to.equal('100px');
+		expect(scale._getRoundNum(0.0003)).to.equal(0.0003);
+		expect(scale._getRoundNum(0.29999999999999993)).to.equal(0.2);
+		expect(scale._getRoundNum(0.09999999999999999)).to.equal(0.05);
+	});
+
 	it('keeps rounding distances of 1 m and more as before', () => {
 		const scale = new ScaleControl();
 
