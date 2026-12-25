@@ -112,14 +112,19 @@ export class LatLngBounds {
 
 	/**
 	 * Returns bounds created by extending or retracting the current bounds by a given ratio in each direction. For
-	 * example, a ratio of 0.5 extends the bounds by 50% in each direction. Negative values will retract the bounds.
+	 * example, a ratio of 0.5 extends the bounds by 50% in each direction. Negative values will retract the bounds,
+	 * down to their center at a ratio of -0.5; smaller ratios are treated as -0.5.
 	 * @param {number} bufferRatio
 	 */
 	pad(bufferRatio) {
-		const sw = this._southWest,
+		// Retracting by more than half in each direction would invert the
+		// corners, and the constructor would normalize them back into
+		// bounds that grow again (pad(-1) returned the original bounds).
+		const ratio = Math.max(bufferRatio, -0.5),
+		sw = this._southWest,
 		ne = this._northEast,
-		heightBuffer = Math.abs(sw.lat - ne.lat) * bufferRatio,
-		widthBuffer = Math.abs(sw.lng - ne.lng) * bufferRatio;
+		heightBuffer = Math.abs(sw.lat - ne.lat) * ratio,
+		widthBuffer = Math.abs(sw.lng - ne.lng) * ratio;
 
 		return new LatLngBounds(
 			new LatLng(sw.lat - heightBuffer, sw.lng - widthBuffer),
