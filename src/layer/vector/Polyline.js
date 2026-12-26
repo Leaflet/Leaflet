@@ -272,6 +272,12 @@ export class Polyline extends Path {
 			return;
 		}
 
+		if (this._rawPxBounds && bounds.contains(this._rawPxBounds)) {
+			// Keep only rings with segments. Simplification replaces entries in _parts.
+			this._parts = this._rings.filter(ring => ring.length > 1);
+			return;
+		}
+
 		const parts = this._parts;
 		let k = 0;
 
