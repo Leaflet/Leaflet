@@ -59,6 +59,24 @@ export class VideoOverlay extends ImageOverlay {
 	/** @type {Defaults<VideoOverlayOptions>} */
 	static defaultOptions = defaultOptions;
 
+	/**
+	 * Changes the URL (or array of URLs) of the video.
+	 * @param {string | string[]} url
+	 */
+	setUrl(url) {
+		this._url = url;
+
+		if (this._image) {
+			const vid = /** @type {HTMLVideoElement} */ (this._image);
+			// a `src` attribute, e.g. of a supplied video element, takes precedence over the sources
+			vid.removeAttribute('src');
+			for (const source of vid.querySelectorAll('source')) { source.remove(); }
+			this._addSources(vid);
+			vid.load();
+		}
+		return this;
+	}
+
 	_initImage() {
 		const video = this._url,
 		wasElementSupplied = video instanceof HTMLVideoElement,
@@ -83,8 +101,6 @@ export class VideoOverlay extends ImageOverlay {
 			return;
 		}
 
-		const urls = this._url = Array.isArray(video) ? video : [video];
-
 		if (!this.options.keepAspectRatio) {
 			vid.style.objectFit = 'fill';
 		}
@@ -93,10 +109,18 @@ export class VideoOverlay extends ImageOverlay {
 		vid.loop = !!this.options.loop;
 		vid.muted = !!this.options.muted;
 		vid.playsInline = !!this.options.playsInline;
-		for (const url of urls) {
+		this._addSources(vid);
+	}
+
+	/** @param {HTMLVideoElement} vid */
+	_addSources(vid) {
+		const urls = /** @type {string[]} */ (Array.isArray(this._url) ? this._url : [this._url]);
+		this._url = urls;
+		// sources go before any `<track>` of a supplied video element
+		vid.prepend(...urls.map((url) => {
 			const source = DomUtil.create('source');
 			source.src = url;
-			vid.append(source);
-		}
+			return source;
+		}));
 	}
 }

@@ -83,6 +83,28 @@ describe('VideoOverlay', () => {
 		expect(overlay.getElement().parentNode.style.zIndex).to.equal('10');
 	});
 
+	it('replaces the sources when setUrl is called on an added overlay', () => {
+		const overlay = new VideoOverlay(videoUrls, videoBounds).addTo(map);
+		const newUrls = ['data:video/webm;base64,AAAA', 'data:video/mp4;base64,AAAA'];
+
+		overlay.setUrl(newUrls);
+
+		const video = overlay.getElement();
+		expect(video.hasAttribute('src')).to.be.false;
+		expect(Array.from(video.querySelectorAll('source'), e => e.src)).to.eql(newUrls);
+	});
+
+	it('replaces the src attribute of a supplied video element on setUrl', () => {
+		const element = document.createElement('video');
+		element.src = videoUrl;
+		const overlay = new VideoOverlay(element, videoBounds).addTo(map);
+
+		overlay.setUrl(videoUrls[1]);
+
+		expect(element.hasAttribute('src')).to.be.false;
+		expect(Array.from(element.querySelectorAll('source'), e => e.src)).to.eql([videoUrls[1]]);
+	});
+
 	async function dragOverVideo(controls) {
 		const videoOverlay = new VideoOverlay(videoUrls, videoBounds, {interactive: true, controls}).addTo(map);
 		expect(map.hasLayer(videoOverlay)).to.be.true;
