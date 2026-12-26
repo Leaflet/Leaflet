@@ -1338,6 +1338,17 @@ describe('GridLayer', () => {
 	});
 
 	describe('Sanity checks for infinity', () => {
+		it('can be added after fitting the map to a single point', () => {
+			map.fitBounds([[10, 9], [10, 9]]);
+			expect(map.getZoom()).to.equal(Infinity);
+
+			const grid = new GridLayer({maxZoom: 19}).addTo(map);
+
+			expect(map.getZoom()).to.equal(19);
+			expect(map.getCenter()).to.be.nearLatLng([10, 9]);
+			expect(Object.keys(grid._tiles)).not.to.be.empty;
+		});
+
 		it('Throws error on map center at plus Infinity longitude', () => {
 			expect(() => {
 				map.panTo([Infinity, Infinity]);
