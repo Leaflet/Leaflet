@@ -1,4 +1,4 @@
-import {DomUtil, GridLayer, LeafletMap, Point} from 'leaflet';
+import {DomUtil, EPSG3857, EPSG4326, GridLayer, LeafletMap, Point, SimpleCRS} from 'leaflet';
 import sinon from 'sinon';
 import {createClock, createContainer, removeMapContainer} from '../../SpecHelper.js';
 
@@ -592,6 +592,24 @@ describe('GridLayer', () => {
 			});
 
 			map.addLayer(grid);
+		});
+
+		it('shows tiles on redraw after changing maxZoom', () => {
+			map.setMaxZoom(5);
+			map.setView([0, 0], 1);
+			const grid = new GridLayer({maxZoom: 2}).addTo(map);
+			map.setView([0, 0], 5, {animate: false});
+
+			// one layer was shown at a lower zoom before, the other one never
+			for (const layer of [grid, new GridLayer({maxZoom: 2}).addTo(map)]) {
+				expect(Object.keys(layer._tiles)).to.be.empty;
+
+				layer.options.maxZoom = 5;
+				layer.redraw();
+
+				expect(Object.keys(layer._tiles)).not.to.be.empty;
+				expect(Object.values(layer._tiles).every(({coords}) => coords.z === 5)).to.be.true;
+			}
 		});
 
 		it('redraws tiles properly after changing maxNativeZoom', () => {
@@ -1339,14 +1357,18 @@ describe('GridLayer', () => {
 
 	describe('Sanity checks for infinity', () => {
 		it('can be added after fitting the map to a single point', () => {
-			map.fitBounds([[10, 9], [10, 9]]);
-			expect(map.getZoom()).to.equal(Infinity);
+			for (const crs of [EPSG3857, EPSG4326, SimpleCRS]) {
+				map.remove();
+				map = new LeafletMap(container, {crs});
+				map.fitBounds([[10, 9], [10, 9]]);
+				expect(map.getZoom()).to.equal(Infinity);
 
-			const grid = new GridLayer({maxZoom: 19}).addTo(map);
+				const grid = new GridLayer({maxZoom: 19}).addTo(map);
 
-			expect(map.getZoom()).to.equal(19);
-			expect(map.getCenter()).to.be.nearLatLng([10, 9]);
-			expect(Object.keys(grid._tiles)).not.to.be.empty;
+				expect(map.getZoom()).to.equal(19);
+				expect(map.getCenter()).to.be.nearLatLng([10, 9]);
+				expect(Object.keys(grid._tiles)).not.to.be.empty;
+			}
 		});
 
 		it('Throws error on map center at plus Infinity longitude', () => {

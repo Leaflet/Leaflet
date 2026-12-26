@@ -309,6 +309,7 @@ export class GridLayer extends Layer {
 			if (tileZoom !== this._tileZoom) {
 				this._tileZoom = tileZoom;
 				this._updateLevels();
+				this._resetGrid();
 			}
 			this._update();
 
@@ -695,6 +696,8 @@ export class GridLayer extends Layer {
 		crs = map.options.crs,
 		tileSize = this._tileSize = this.getTileSize(),
 		tileZoom = this._tileZoom;
+
+		if (tileZoom === undefined) { return; }	// if out of minzoom/maxzoom
 
 		const bounds = this._map.getPixelWorldBounds(this._tileZoom);
 		if (bounds) {
