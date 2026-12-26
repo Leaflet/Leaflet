@@ -178,6 +178,7 @@ export class GeoJSON extends FeatureGroup {
 
 		case 'MultiPoint':
 			for (const coord of coords) {
+				if (coord.length === 0) { continue; }
 				latlng = _coordsToLatLng(coord);
 				layers.push(GeoJSON._pointToLayer(pointToLayer, geojson, latlng, options));
 			}

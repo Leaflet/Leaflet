@@ -45,6 +45,11 @@ describe('GeoJSON', () => {
 			expect(collection.getLayers()[0].getLayers().length).to.eql(1);
 		});
 
+		it('skips empty positions in a MultiPoint', () => {
+			const layer = new GeoJSON({type: 'MultiPoint', coordinates: [[20, 10], [], [40, 30]]});
+			expect(layer.toGeoJSON().features[0].geometry.coordinates).to.eql([[20, 10], [40, 30]]);
+		});
+
 		it('passes features to filter and onEachFeature, skipping null geometries', () => {
 			const filter = sinon.spy(() => true);
 			const onEachFeature = sinon.spy();
