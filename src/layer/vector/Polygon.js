@@ -63,10 +63,6 @@ export class Polygon extends Polyline {
 	/** @type {Defaults<PolylineOptions>} */
 	static defaultOptions = defaultOptions;
 
-	isEmpty() {
-		return !this._latlngs.length || !this._latlngs[0].length;
-	}
-
 	/**
 	 * Returns the center ([centroid](http://en.wikipedia.org/wiki/Centroid)) of the Polygon's outer ring.
 	 * Holes are ignored, and a multi-polygon uses only its first polygon.

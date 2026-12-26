@@ -86,6 +86,14 @@ describe('Polygon', () => {
 			expect(layer.isEmpty()).to.be.true;
 		});
 
+		it('checks all parts of a multi-polygon for points', () => {
+			const layer = new Polygon([[], [[[0, 0], [0, 1], [1, 0]]]]).addTo(map);
+			expect(layer.isEmpty()).to.be.false;
+
+			layer.setLatLngs([[[]], [[]]]);
+			expect(layer.isEmpty()).to.be.true;
+		});
+
 		it('should return false for simple polygon', () => {
 			const latLngs = [[1, 2], [3, 4], [5, 6]];
 			const layer = new Polygon(latLngs);

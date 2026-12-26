@@ -62,6 +62,17 @@ describe('Polyline', () => {
 			expect(polyln.isEmpty()).to.be.true;
 		});
 
+		it('tracks whether any part of a multi-polyline has points', () => {
+			const polyln = new Polyline([[], []]).addTo(map);
+			expect(polyln.isEmpty()).to.be.true;
+
+			polyln.addLatLng([1, 2], polyln.getLatLngs()[1]);
+			expect(polyln.isEmpty()).to.be.false;
+
+			polyln.setLatLngs([[]]);
+			expect(polyln.isEmpty()).to.be.true;
+		});
+
 		it('should return false for simple polyline', () => {
 			const latLngs = [[1, 2], [3, 4]];
 			const polyln = new Polyline(latLngs);

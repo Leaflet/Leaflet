@@ -100,7 +100,7 @@ export class Polyline extends Path {
 
 	/** Returns `true` if the Polyline has no LatLngs. */
 	isEmpty() {
-		return !this._latlngs.length;
+		return this._latlngs.every(isEmptyPart);
 	}
 
 	/**
@@ -340,4 +340,12 @@ export class Polyline extends Path {
 		}
 		return false;
 	}
+}
+
+/**
+ * @param {LatLng | LatLng[] | LatLng[][]} part
+ * @returns {boolean}
+ */
+function isEmptyPart(part) {
+	return Array.isArray(part) && part.every(isEmptyPart);
 }
