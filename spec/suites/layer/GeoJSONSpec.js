@@ -1,4 +1,4 @@
-import {Canvas, Circle, CircleMarker, FeatureGroup, GeoJSON, LatLng, Layer, LayerGroup, LeafletMap, Marker, Polygon, Polyline, TileLayer} from 'leaflet';
+import {Canvas, Circle, CircleMarker, FeatureGroup, GeoJSON, Icon, LatLng, Layer, LayerGroup, LeafletMap, Marker, Polygon, Polyline, TileLayer} from 'leaflet';
 import {createContainer, removeMapContainer} from '../SpecHelper.js';
 import sinon from 'sinon';
 
@@ -69,6 +69,33 @@ describe('GeoJSON', () => {
 			layer.options.markersInheritOptions = true;
 			layer.addData(geojson);
 			expect(layer.getLayers()[1].options.customOption).to.eql(options.customOption);
+		});
+
+		it('keeps the options of member layers when they are passed to another layer', () => {
+			const icon = new Icon({iconUrl: 'icon.png'});
+			const layer = new GeoJSON([geojson, {type: 'LineString', coordinates: [[1, 2], [3, 4]]}], {
+				pointToLayer: (_, latlng) => new Marker(latlng, {icon}),
+				weight: 7,
+				style: {color: 'chocolate'}
+			});
+
+			const checkCopies = () => {
+				const [marker, line] = layer.getLayers();
+				expect(new Marker(marker.getLatLng(), marker.options).getIcon()).to.equal(icon);
+				const {options} = new Polyline(line.getLatLngs(), line.options);
+				expect(options.weight).to.equal(7);
+				expect(options.color).to.equal('chocolate');
+			};
+			checkCopies();
+			layer.resetStyle();
+			checkCopies();
+		});
+
+		it('keeps the options of an added layer when they are passed to another layer', () => {
+			const icon = new Icon({iconUrl: 'icon.png'});
+			const marker = new Marker([1, 2], {icon});
+			new GeoJSON().addLayer(marker);
+			expect(new Marker([1, 2], marker.options).getIcon()).to.equal(icon);
 		});
 	});
 

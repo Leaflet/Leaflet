@@ -14,7 +14,7 @@ import {latLngToCoords, latLngsToCoords, getFeature, asFeature} from './GeoJSONU
 
 // GeoJSON keeps each created layer's own options there, for `resetStyle`; plugins like leaflet-realtime set it on
 // layers they create themselves before calling `resetStyle`, so it stays a plain property
-/** @typedef {Layer & {defaultOptions?: object}} StyledLayer */
+/** @typedef {Layer & {defaultOptions?: Layer['options']}} StyledLayer */
 
 /**
  * A function returning the `Path` options for a GeoJSON feature.
@@ -287,13 +287,24 @@ export class GeoJSON extends FeatureGroup {
 
 }
 
+// Own properties rather than a prototype of the kept options, so that `new Marker(latlng, layer.options)` or
+// `{...layer.options}` copies all of them; class defaults are still inherited.
+/**
+ * @template {object} T
+ * @param {T} options
+ * @returns {T}
+ */
+function copyOptions(options) {
+	return Object.assign(Object.create(Object.getPrototypeOf(options)), options);
+}
+
 // the layers of a MultiPoint or GeometryCollection are in a group, which passes its style on to them
 
 /** @param {StyledLayer} layer */
 function keepOptions(layer) {
 	if (!layer.defaultOptions) {
 		layer.defaultOptions = layer.options;
-		layer.options = Object.create(layer.options);
+		layer.options = copyOptions(layer.options);
 	}
 	if (layer instanceof LayerGroup) { layer.eachLayer(keepOptions); }
 }
@@ -301,7 +312,7 @@ function keepOptions(layer) {
 /** @param {StyledLayer} layer */
 function restoreOptions(layer) {
 	if (layer.defaultOptions) {
-		layer.options = Object.create(layer.defaultOptions);
+		layer.options = copyOptions(layer.defaultOptions);
 	}
 	if (layer instanceof GeoJSON) {
 		layer.resetStyle();
