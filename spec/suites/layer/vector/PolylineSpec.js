@@ -282,6 +282,20 @@ describe('Polyline', () => {
 		});
 	});
 
+	describe('clipping', () => {
+		it('keeps the original rings when simplifying a fully visible multiline', () => {
+			const line = new Polyline([
+				[[55.8, 37.5], [55.8, 37.6], [55.8, 37.7]],
+				[[55.8, 37.6]],
+				[]
+			]).addTo(map);
+
+			expect(line._rings.map(ring => ring.length)).to.eql([3, 1, 0]);
+			const [first, , last] = line._rings[0];
+			expect(line._parts).to.eql([[first, last]]);
+		});
+	});
+
 	describe('SVG path', () => {
 		it('keeps vertices at subpixel precision', () => {
 			const polyline = new Polyline([[55.8, 37.6], [55.8, 37.61]], {renderer: new SVG()}).addTo(map);
