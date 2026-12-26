@@ -737,6 +737,16 @@ describe('Map', () => {
 	});
 
 	describe('#getBounds', () => {
+		it('contains the visible corners when the projection rotates the axes', () => {
+			map.remove();
+			container.style.width = container.style.height = '400px';
+			map = new LeafletMap(container, {crs: RotatedCRS}).setView([0, 0], 3);
+			const bounds = map.getBounds();
+			for (const corner of [[0, 0], [400, 0], [400, 400], [0, 400]]) {
+				expect(bounds.contains(map.containerPointToLatLng(corner))).to.be.true;
+			}
+		});
+
 		it('is safe to call from within a moveend callback during initial load (#1027)', () => {
 			const map = new LeafletMap(document.createElement('div'));
 			map.on('moveend', () => {

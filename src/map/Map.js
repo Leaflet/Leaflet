@@ -1789,11 +1789,14 @@ export class LeafletMap extends Evented {
 	 * @category Methods for getting map state
 	 */
 	getBounds() {
-		const bounds = this.getPixelBounds(),
-		sw = this.unproject(bounds.getBottomLeft()),
-		ne = this.unproject(bounds.getTopRight());
-
-		return new LatLngBounds(sw, ne);
+		const bounds = this.getPixelBounds();
+		// With rotated axes, any corner can be a geographic extreme.
+		return new LatLngBounds([
+			this.unproject(bounds.getTopLeft()),
+			this.unproject(bounds.getTopRight()),
+			this.unproject(bounds.getBottomRight()),
+			this.unproject(bounds.getBottomLeft())
+		]);
 	}
 
 	/**
