@@ -1726,6 +1726,9 @@ export class LeafletMap extends Evented {
 		clearTimeout(this._transitionEndTimer);
 		clearTimeout(this._sizeTimer);
 
+		// each layer removed changes the zoom limits, but a map being removed shouldn't zoom to fit the ones left
+		this._changingLayers = true;
+
 		if (this._loaded) {
 			this.fire('unload');
 		}
