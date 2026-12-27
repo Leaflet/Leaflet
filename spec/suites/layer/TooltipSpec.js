@@ -671,6 +671,20 @@ describe('Tooltip', () => {
 		expect(tooltip.getLatLng().equals(latlng)).to.be.true;
 	});
 
+	it('follows the pointer over every layer of a group (sticky)', async () => {
+		const group = new FeatureGroup([
+			new Rectangle([[58, 33], [54, 37.4]]),
+			new Rectangle([[58, 37.8], [54, 42]])
+		]).bindTooltip('Sticky', {sticky: true, permanent: true}).addTo(map);
+		const tooltip = group.getTooltip();
+
+		// over the second rectangle, while the tooltip opened on the first
+		await new Finger().moveTo(300, 200);
+
+		const latlng = map.containerPointToLatLng([300, 200]);
+		expect(tooltip.getLatLng().equals(latlng)).to.be.true;
+	});
+
 	it('closes existent tooltip on new bindTooltip call', () => {
 		const layer = new Marker(center).addTo(map);
 		const eventSpy = sinon.spy(layer, 'unbindTooltip');
@@ -803,6 +817,31 @@ describe('Tooltip', () => {
 		expect(spy2.called).to.be.false;
 		layer2.openTooltip();
 		expect(spy2.called).to.be.true;
+	});
+
+	it('stays on its marker when another marker bound to the same tooltip moves or is removed', () => {
+		const tooltip = new Tooltip().setContent('test');
+		const marker1 = new Marker(center).bindTooltip(tooltip).addTo(map);
+		const marker2 = new Marker([56, 38]).bindTooltip(tooltip).addTo(map);
+		marker2.openTooltip();
+
+		marker1.setLatLng([55, 37]);
+		expect(tooltip.getLatLng()).to.be.nearLatLng([56, 38]);
+		marker1.remove();
+		expect(map.hasLayer(tooltip)).to.be.true;
+
+		marker2.setLatLng([56.5, 38.5]);
+		expect(tooltip.getLatLng()).to.be.nearLatLng([56.5, 38.5]);
+		marker2.remove();
+		expect(map.hasLayer(tooltip)).to.be.false;
+	});
+
+	it('closes a group tooltip when the group is removed', () => {
+		const group = new FeatureGroup([new Marker(center)]).bindTooltip('test').addTo(map);
+		group.openTooltip();
+
+		group.remove();
+		expect(map.hasLayer(group.getTooltip())).to.be.false;
 	});
 
 	const focusListeners = spy => spy.args.filter(([type]) => type === 'focus').map(args => args[1]);

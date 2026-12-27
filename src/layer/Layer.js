@@ -12,6 +12,17 @@ import * as Util from '../core/Util.js';
 /** @type {WeakMap<Element, () => void>} */
 const focusHandlers = new WeakMap();
 
+// A popup or tooltip can be bound to several layers, but only the one it's open on moves it or closes it on removal.
+// Any layer does once that one is off the map, as a group's layers are by the time the group fires `remove`.
+/**
+ * @param {Popup | Tooltip} overlay
+ * @param {LeafletEvent} e
+ */
+function fromSource(overlay, e) {
+	const source = overlay._source;
+	return !source?._map || (e.propagatedFrom ?? e.target) === source;
+}
+
 /**
  * Events that bound popups and tooltips listen to, with the event objects they expect if a layer fires them.
  * @typedef {Object} OverlayTriggerEvents
@@ -106,7 +117,7 @@ export class Layer extends LayerBase {
 		this._popup._updateSourceAria(this._popup.isOpen());
 		this.on({
 			click: this._openPopup,
-			remove: this.closePopup,
+			remove: this._closePopupOnRemove,
 			move: this._movePopup
 		});
 
@@ -121,7 +132,7 @@ export class Layer extends LayerBase {
 		if (this._popup) {
 			this.off({
 				click: this._openPopup,
-				remove: this.closePopup,
+				remove: this._closePopupOnRemove,
 				move: this._movePopup
 			});
 			const el = this.getElement?.();
@@ -216,9 +227,15 @@ export class Layer extends LayerBase {
 		this.openPopup(e.latlng);
 	}
 
-	/** @param {{latlng: LatLng}} e */
+	/** @param {LeafletEvent & {latlng: LatLng}} e */
 	_movePopup(e) {
-		/** @type {Popup} */ (this._popup).setLatLng(e.latlng);
+		const popup = /** @type {Popup} */ (this._popup);
+		if (fromSource(popup, e)) { popup.setLatLng(e.latlng); }
+	}
+
+	/** @param {LeafletEvent} e */
+	_closePopupOnRemove(e) {
+		if (fromSource(/** @type {Popup} */ (this._popup), e)) { this.closePopup(); }
 	}
 
 	/**
@@ -267,7 +284,7 @@ export class Layer extends LayerBase {
 	_initTooltipInteractions(remove) {
 		const {permanent, sticky} = /** @type {Tooltip} */ (this._tooltip).options,
 		events = /** @type {{[type: string]: (e: any) => void}} */ ({
-			remove: this.closeTooltip,
+			remove: this._closeTooltipOnRemove,
 			move: this._moveTooltip
 		});
 		if (permanent) {
@@ -426,11 +443,18 @@ export class Layer extends LayerBase {
 		this.openTooltip(this._tooltip.options.sticky ? e.latlng : undefined);
 	}
 
-	/** @param {{latlng: LatLng, originalEvent?: PointerEvent | MouseEvent}} e */
+	/** @param {LeafletEvent & {latlng: LatLng, originalEvent?: PointerEvent | MouseEvent}} e */
 	_moveTooltip(e) {
 		const tooltip = /** @type {Tooltip} */ (this._tooltip);
+		// a sticky tooltip follows the pointer over any layer it's bound to, e.g. over every member of a group
+		if (e.type === 'move' && !fromSource(tooltip, e)) { return; }
 		tooltip.setLatLng(tooltip.options.sticky && e.originalEvent ?
 			this._map.pointerEventToLatLng(e.originalEvent) : e.latlng);
+	}
+
+	/** @param {LeafletEvent} e */
+	_closeTooltipOnRemove(e) {
+		if (fromSource(/** @type {Tooltip} */ (this._tooltip), e)) { this.closeTooltip(); }
 	}
 
 	/**
@@ -444,7 +468,8 @@ export class Layer extends LayerBase {
 		let overlay = content;
 		if (overlay instanceof OverlayClass) {
 			Util.setOptions(/** @type {{options: object}} */ (overlay), options);
-			overlay._source = this;
+			// an overlay open on another layer stays there
+			if (!overlay.isOpen() || !overlay._source?._map) { overlay._source = this; }
 		} else {
 			overlay = (old && !options) ? old : new OverlayClass(options, this);
 			overlay.setContent(/** @type {OverlayContent} */ (content));

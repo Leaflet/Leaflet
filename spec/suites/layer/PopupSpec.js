@@ -262,6 +262,36 @@ describe('Popup', () => {
 		expect(spy.called).to.be.true;
 	});
 
+	it('stays on its marker when another marker bound to the same popup moves or is removed', () => {
+		const popup = new Popup().setContent('test');
+		const marker1 = new Marker(center).bindPopup(popup).addTo(map);
+		const marker2 = new Marker([56, 38]).bindPopup(popup).addTo(map);
+		marker2.openPopup();
+
+		marker1.setLatLng([55, 37]);
+		expect(popup.getLatLng()).to.be.nearLatLng([56, 38]);
+		marker1.remove();
+		expect(map.hasLayer(popup)).to.be.true;
+
+		// binding the open popup to another marker leaves it on the one it's open on
+		const marker3 = new Marker([55.5, 37.5]).bindPopup(popup).addTo(map);
+		marker3.setLatLng([55.6, 37.6]);
+		expect(popup.getLatLng()).to.be.nearLatLng([56, 38]);
+
+		marker2.setLatLng([56.5, 38.5]);
+		expect(popup.getLatLng()).to.be.nearLatLng([56.5, 38.5]);
+		marker2.remove();
+		expect(map.hasLayer(popup)).to.be.false;
+	});
+
+	it('closes a group popup when the group is removed', () => {
+		const group = new FeatureGroup([new Marker(center)]).bindPopup('test').addTo(map);
+		group.openPopup();
+
+		group.remove();
+		expect(map.hasLayer(group.getPopup())).to.be.false;
+	});
+
 	it('triggers popupclose on marker when popup closes', () => {
 		const marker1 = new Marker(center);
 		const marker2 = new Marker([57.123076977278, 44.861962891635]);
