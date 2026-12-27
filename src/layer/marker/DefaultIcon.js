@@ -54,7 +54,7 @@ export class DefaultIcon extends Icon {
 	_getIconUrl(name) {
 		const {color} = this.options;
 		if (!color || name !== 'icon') { return super._getIconUrl(name); }
-		const c = color.replace('#', '%23');
+		const c = encodeURIComponent(color);
 		return pin(c, c, c, c, '<use href="%23p" fill="none" stroke="%23666" stroke-opacity=".4"/>');
 	}
 }

@@ -30,4 +30,11 @@ describe('DefaultIcon', () => {
 		const src = new DefaultIcon({iconUrl: 'blue.png', color: '#c00'})._getIconUrl('icon');
 		expect(src).to.contain('stop-color="%23c00"');
 	});
+
+	it('accepts a color with several hex values and a percentage', async () => {
+		const color = 'color-mix(in srgb, #126fc6, #fff 40%)';
+		const img = new DefaultIcon({color}).createIcon();
+		await img.decode(); // rejects if the image is broken
+		expect(decodeURIComponent(img.src)).to.contain(`stop-color="${color}"`);
+	});
 });
