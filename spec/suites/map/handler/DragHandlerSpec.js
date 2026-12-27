@@ -388,6 +388,27 @@ describe('DragHandler', () => {
 			expect(events).to.eql(['dragend', 'unload']);
 		});
 
+		[false, true].forEach((inertia) => {
+			it(`keeps the view set in a dragend listener (inertia: ${inertia})`, () => {
+				map = new LeafletMap(container, {inertia}).setView([0, 0], 5);
+				const clock = sinon.useFakeTimers({toFake: ['Date', 'requestAnimationFrame', 'cancelAnimationFrame']});
+				const moveend = sinon.spy();
+				map.on('moveend', moveend);
+				map.on('dragend', () => map.setView([0, 0], 5));
+
+				const finger = new Finger();
+				finger.dispatch('down', 200, 200);
+				finger.dispatch('move', 220, 200);
+				clock.tick(16);
+				finger.dispatch('move', 240, 200);
+				finger.dispatch('up', 240, 200);
+				clock.tick(1000);
+
+				expect(map.getCenter()).to.be.nearLatLng([0, 0]);
+				expect(moveend.calledOnce).to.be.true;
+			});
+		});
+
 		it('lets a flyTo finish if the map is clicked without dragging', () => {
 			map = new LeafletMap(container).setView([0, 0], 2);
 			const clock = sinon.useFakeTimers({toFake: ['Date', 'requestAnimationFrame', 'cancelAnimationFrame']});
