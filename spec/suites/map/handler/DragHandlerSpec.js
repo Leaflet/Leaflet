@@ -388,6 +388,24 @@ describe('DragHandler', () => {
 			expect(events).to.eql(['dragend', 'unload']);
 		});
 
+		it('does not start inertia when a second finger turns the drag into a pinch', () => {
+			map = new LeafletMap(container, {inertia: true}).setView([0, 0], 5);
+			const clock = sinon.useFakeTimers({toFake: ['Date', 'requestAnimationFrame', 'cancelAnimationFrame']});
+			const first = new Finger('touch'), second = new Finger('touch');
+			first.dispatch('down', 100, 200);
+			first.dispatch('move', 120, 200);
+			clock.tick(16);
+			first.dispatch('move', 140, 200);
+
+			second.dispatch('down', 300, 200);
+			const center = map.getCenter();
+			clock.tick(1000);
+			expect(map.getCenter()).to.eqlLatLng(center);
+
+			second.dispatch('up', 300, 200);
+			first.dispatch('up', 140, 200);
+		});
+
 		it('lets a flyTo finish if the map is clicked without dragging', () => {
 			map = new LeafletMap(container).setView([0, 0], 2);
 			const clock = sinon.useFakeTimers({toFake: ['Date', 'requestAnimationFrame', 'cancelAnimationFrame']});
