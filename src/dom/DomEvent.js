@@ -214,11 +214,18 @@ export function stopPropagation(e) {
 }
 
 /**
- * Adds `stopPropagation` to the element's `'wheel'` events (plus browser variants).
+ * Stops the element's `'wheel'` events from reaching its parents (such as the map), except for a trackpad pinch
+ * (or Ctrl + wheel) that nothing inside the element has handled.
  * @param {HTMLElement} el
  */
 export function disableScrollPropagation(el) {
-	addOne(el, 'wheel', stopPropagation);
+	addOne(el, 'wheel', stopScroll);
+}
+
+/** @param {WheelEvent} e */
+function stopScroll(e) {
+	// browsers report a trackpad pinch as Ctrl + wheel, and zoom the whole page if the map doesn't handle it
+	if (!e.ctrlKey || e.defaultPrevented) { stopPropagation(e); }
 }
 
 /**

@@ -612,6 +612,19 @@ describe('Popup', () => {
 		expect(popup.getContent()).to.equal('Test');
 	});
 
+	// https://github.com/Leaflet/Leaflet/issues/6799
+	it('lets a trackpad pinch over the content reach the map, but not a scroll', () => {
+		const popup = new Popup(center, {content: 'Hello'}).openOn(map);
+		const isHandledByMap = (ctrlKey) => {
+			const event = new WheelEvent('wheel', {deltaY: -10, ctrlKey, bubbles: true, cancelable: true});
+			popup._contentNode.dispatchEvent(event);
+			return event.defaultPrevented;
+		};
+
+		expect(isHandledByMap(false)).to.be.false;
+		expect(isHandledByMap(true)).to.be.true;
+	});
+
 	describe('maxHeight option', () => {
 		it('makes content taller than maxHeight scrollable', async () => {
 			const popup = new Popup(center, {maxHeight: 100, content: '<div style="height: 300px;"></div>'})
