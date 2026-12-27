@@ -1,4 +1,4 @@
-import {CircleMarker, DomUtil, FeatureGroup, GeoJSON, ImageOverlay, LayerGroup, LeafletMap, Marker, Point, Polygon, Polyline, Rectangle, Tooltip} from 'leaflet';
+import {CircleMarker, DivIcon, DomUtil, FeatureGroup, GeoJSON, ImageOverlay, LayerGroup, LeafletMap, Marker, Point, Polygon, Polyline, Rectangle, Tooltip} from 'leaflet';
 import sinon from 'sinon';
 import UIEventSimulator from 'ui-event-simulator';
 import {createContainer, removeMapContainer, Finger} from '../SpecHelper.js';
@@ -58,6 +58,22 @@ describe('Tooltip', () => {
 		const layer = new Marker(center);
 
 		layer.bindTooltip('Tooltip').addTo(map);
+
+		const element = layer.getElement();
+
+		element.focus({focusVisible: true});
+
+		expect(map.hasLayer(layer._tooltip)).to.be.true;
+
+		element.blur();
+		expect(map.hasLayer(layer._tooltip)).to.be.false;
+	});
+
+	it('opens on marker focus and closes on blur after setIcon replaces the icon element', () => {
+		const layer = new Marker(center).addTo(map);
+
+		layer.bindTooltip('Tooltip');
+		layer.setIcon(new DivIcon());
 
 		const element = layer.getElement();
 
@@ -215,6 +231,20 @@ describe('Tooltip', () => {
 		layer.bindTooltip('Tooltip').toggleTooltip();
 
 		expect(layer.getElement().getAttribute('aria-describedby')).to.equal(layer.getTooltip()._container.id);
+	});
+
+	it('moves to aria-describedby of the new element when setIcon replaces the icon element', () => {
+		const layer = new Marker(center).bindTooltip('Tooltip', {permanent: true}).addTo(map);
+		const oldElement = layer.getElement();
+
+		layer.setIcon(new DivIcon());
+
+		const element = layer.getElement();
+		expect(element.getAttribute('aria-describedby')).to.equal(layer.getTooltip()._container.id);
+		expect(oldElement.hasAttribute('aria-describedby')).to.be.false;
+
+		layer.closeTooltip();
+		expect(element.hasAttribute('aria-describedby')).to.be.false;
 	});
 
 	it('is removed from aria-describedby when it closes or is unbound', () => {

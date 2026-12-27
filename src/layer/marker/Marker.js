@@ -258,6 +258,8 @@ export class Marker extends Layer {
 			this.update();
 			this._popup?._updatePosition();
 			this._tooltip?._updatePosition();
+			// the tooltip's focus listeners were added on the old element, which the new icon may have replaced
+			if (this._tooltip && !this._tooltip.options.permanent) { this._toggleFocusListeners(true); }
 		}
 
 		return this;
@@ -320,6 +322,9 @@ export class Marker extends Layer {
 
 		if (this._popup?._source === this) {
 			this._popup._updateSourceAria(this._popup.isOpen());
+		}
+		if (this._tooltip?._source === this) {
+			this._tooltip._updateSourceAria(this._tooltip.isOpen());
 		}
 
 		DomEvent.on(icon, 'focusin focusout', this._updateRise, this);

@@ -108,9 +108,7 @@ export class Tooltip extends DivOverlay {
 
 		if (this._source) {
 			this.addEventParent(this._source);
-			/** @type {Element | null | undefined} */
-			this._ariaSource = this._source.getElement?.();
-			if (this._ariaSource) { updateDescribedBy(this._ariaSource, this._container.id, true); }
+			this._updateSourceAria(true);
 
 			this._source.fire('tooltipopen', {tooltip: this}, true);
 		}
@@ -125,8 +123,7 @@ export class Tooltip extends DivOverlay {
 		if (this._source) {
 			this.removeEventParent(this._source);
 
-			if (this._ariaSource) { updateDescribedBy(this._ariaSource, this._container.id, false); }
-			this._ariaSource = null;
+			this._updateSourceAria(false);
 
 			this._source.fire('tooltipclose', {tooltip: this}, true);
 		}
@@ -140,6 +137,18 @@ export class Tooltip extends DivOverlay {
 		}
 
 		return events;
+	}
+
+	// lists the open tooltip in aria-describedby of the source's current element (a marker's can change on setIcon)
+	/** @param {boolean} open */
+	_updateSourceAria(open) {
+		const el = open ? this._source?.getElement?.() : null;
+		if (el === this._ariaSource) { return; }
+
+		if (this._ariaSource) { updateDescribedBy(this._ariaSource, this._container.id, false); }
+		/** @type {Element | null | undefined} */
+		this._ariaSource = el;
+		if (el) { updateDescribedBy(el, this._container.id, true); }
 	}
 
 	_initLayout() {
