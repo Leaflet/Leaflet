@@ -90,11 +90,13 @@ export class ScaleControl extends Control {
 
 	_update() {
 		const map = this._map,
-		y = map.getSize().y / 2;
+		{x, y} = map.getSize()._divideBy(2);
 
-		const maxMeters = map.distance(
-			map.containerPointToLatLng([0, y]),
-			map.containerPointToLatLng([this.options.maxWidth, y]));
+		// measure one pixel, as the shortest path across the whole width can leave the parallel or go round the other
+		// side of the globe at low zooms
+		const maxMeters = this.options.maxWidth * map.distance(
+			map.containerPointToLatLng([x, y]),
+			map.containerPointToLatLng([x + 1, y]));
 
 		this._updateScales(maxMeters);
 	}

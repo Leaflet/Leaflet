@@ -26,6 +26,24 @@ describe('ScaleControl', () => {
 			.to.eql([1, 1, 2, 3, 5, 10, 300, 500, 1000, 3000]);
 	});
 
+	it('shows the scale at the center of the map at low zooms', () => {
+		const container = createContainer();
+		const map = new LeafletMap(container).setView([0, 0], 0);
+		try {
+			const scale = new ScaleControl({maxWidth: 200, imperial: false}).addTo(map);
+			// the equator, about 40000 km long, is 256px wide at zoom 0
+			expect(scale._mScale.textContent).to.equal('30000 km');
+			expect(parseInt(scale._mScale.style.width, 10)).to.be.closeTo(192, 1);
+
+			// at 60 degrees, everything is drawn twice as large
+			map.setView([60, 0], 0, {animate: false});
+			expect(scale._mScale.textContent).to.equal('10000 km');
+			expect(parseInt(scale._mScale.style.width, 10)).to.be.closeTo(128, 1);
+		} finally {
+			removeMapContainer(map, container);
+		}
+	});
+
 	it('doesn\'t throw when removed before the map loads', () => {
 		const container = createContainer();
 		const map = new LeafletMap(container);
