@@ -2519,7 +2519,7 @@ export class LeafletMap extends Evented {
 	/** @param {Event} e */
 	_handleDOMEvent(e) {
 		const el = /** @type {Element} */ (e.target);
-		if (e.type === 'click') { simulateDblclick(/** @type {MouseEvent} */ (e)); }
+		if (e.type === 'click') { simulateDblclick(/** @type {MouseEvent} */ (e), this.options.tapTolerance); }
 		if (!this._loaded || mapHandlingDisabled.has(el) || e.type === 'click' && isClickDisabled(el, this._container)) {
 			return;
 		}

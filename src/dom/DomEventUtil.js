@@ -88,6 +88,8 @@ const dblclickProps = ['bubbles', 'cancelable', 'composed', 'view', 'screenX', '
 	'ctrlKey', 'shiftKey', 'altKey', 'metaKey', 'button', 'buttons', 'relatedTarget'];
 
 let lastClickTime = 0,
+lastClickX = 0,
+lastClickY = 0,
 clickCount = 0;
 
 /**
@@ -95,8 +97,9 @@ clickCount = 0;
  * `detail: 1` on clicks (see #7012). The pointer type comes from `pointerdown`, because iOS Safari reports `mouse`
  * on clicks from touch (WebKit bug 282988).
  * @param {MouseEvent} e
+ * @param {number} tapTolerance
  */
-export function simulateDblclick(e) {
+export function simulateDblclick(e, tapTolerance) {
 	const target = /** @type {Element} */ (e.target);
 
 	// a click on a label is followed by a click on its input, so it would count as a double tap
@@ -105,7 +108,10 @@ export function simulateDblclick(e) {
 		return;
 	}
 	const now = Date.now();
-	clickCount = now - lastClickTime <= 200 ? clickCount + 1 : 1;
+	clickCount = now - lastClickTime <= 200 &&
+		Math.hypot(e.clientX - lastClickX, e.clientY - lastClickY) <= tapTolerance ? clickCount + 1 : 1;
+	lastClickX = e.clientX;
+	lastClickY = e.clientY;
 	lastClickTime = now;
 
 	if (clickCount === 2) {

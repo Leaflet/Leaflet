@@ -42,6 +42,17 @@ describe('DomEvent.DoubleTapSpec.js', () => {
 		expect(spy.lastCall.args[0].isTrusted).to.equal(false);
 	});
 
+	it('starts a new double tap when the second tap is far from the first', () => {
+		UIEventSimulator.fire('click', container, {detail: 1, clientX: 20, clientY: 20});
+		clock.tick(100);
+		UIEventSimulator.fire('click', container, {detail: 1, clientX: 300, clientY: 250});
+		expect(spy.notCalled).to.be.true;
+
+		clock.tick(100);
+		UIEventSimulator.fire('click', container, {detail: 1, clientX: 302, clientY: 253});
+		expect(spy.calledOnce).to.be.true;
+	});
+
 	it('does not fire dblclick when delay>200', () => {
 		UIEventSimulator.fire('click', container, {detail: 1});
 		clock.tick(300);
