@@ -258,6 +258,21 @@ describe('Polyline', () => {
 	});
 
 	describe('#distance', () => {
+		it('keeps the first equally close segment across parts', () => {
+			const line = new Polyline([]);
+			line._parts = [
+				[new Point(0, 0), new Point(10, 0)],
+				[new Point(0, 4), new Point(10, 4)]
+			];
+			const point = line.closestLayerPoint(new Point(3, 2));
+			expect(point.x).to.equal(3);
+			expect(point.y).to.equal(0);
+			expect(point.distance).to.equal(2);
+
+			line._parts = [[new Point(0, 0)]];
+			expect(line.closestLayerPoint(new Point(3, 2))).to.equal(null);
+		});
+
 		it('calculates closestLayerPoint', () => {
 			const p1 = map.latLngToLayerPoint([55.8, 37.6]);
 			const p2 = map.latLngToLayerPoint([57.123076977278, 44.861962891635]);
