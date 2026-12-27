@@ -104,6 +104,18 @@ describe('FullscreenControl', () => {
 		expect(parent.classList.contains('leaflet-pseudo-fullscreen')).to.equal(true);
 		control.toggle();
 	});
+
+	it('stays out of fullscreen when removed before the browser rejects the request', async () => {
+		const request = Promise.reject(new TypeError('Permissions check failed'));
+		container.requestFullscreen = () => request;
+		const control = new FullscreenControl().addTo(map).setFullscreen(true);
+		control.remove();
+
+		await request.catch(() => {});
+		expect(control.isFullscreen()).to.equal(false);
+		expect(container.classList.contains('leaflet-pseudo-fullscreen')).to.equal(false);
+	});
+
 	describe('native', () => {
 		// a detached fullscreen element exits fullscreen right away, but fullscreenchange only reaches the document,
 		// and in WebKit not even that when the target is in an iframe (as in tests)
