@@ -269,4 +269,22 @@ describe('BoxZoomHandler', () => {
 		expect(boxEndSpy.called).to.be.false;
 		expect(map.getZoom()).to.equal(3);
 	});
+
+	it('cancels a box being drawn when the browser cancels the pointer', async () => {
+		const boxEndSpy = sinon.spy();
+		map.on('boxzoomend', boxEndSpy);
+
+		finger.moveTo(100, 100).down(shift);
+		await finger.moveBy(100, 100, shift);
+		expect(map.getContainer().querySelectorAll('.leaflet-zoom-box').length).to.equal(1);
+
+		UIEventSimulator.fire('pointercancel', map.getContainer(), {pointerId: finger.id});
+		expect(map.getContainer().querySelectorAll('.leaflet-zoom-box').length).to.equal(0);
+		expect(map.getContainer().classList.contains('leaflet-crosshair')).to.be.false;
+		expect(map.boxZoom.moved()).to.be.false;
+
+		await finger.up();
+		expect(boxEndSpy.called).to.be.false;
+		expect(map.getZoom()).to.equal(3);
+	});
 });

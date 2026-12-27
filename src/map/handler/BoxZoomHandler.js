@@ -24,9 +24,7 @@ export class BoxZoomHandler extends Handler {
 	removeHooks() {
 		DomEvent.off(this._map._container, 'pointerdown', this._onPointerDown, this);
 		this._map._container.classList.remove('leaflet-box-zoom');
-		// cancel a box being drawn, as Escape does
-		this._finish();
-		this._resetState();
+		this._cancel();
 	}
 
 	/** Returns `true` if a box is being drawn or was just drawn, e.g. to ignore the click that ends it. */
@@ -44,7 +42,8 @@ export class BoxZoomHandler extends Handler {
 		onOff(this._map._container, {
 			contextmenu: DomEvent.stop,
 			pointermove: this._onPointerMove,
-			pointerup: this._onPointerUp
+			pointerup: this._onPointerUp,
+			pointercancel: this._cancel
 		}, this);
 		onOff(document, 'keydown', this._onKeyDown, this);
 	}
@@ -106,6 +105,12 @@ export class BoxZoomHandler extends Handler {
 		this._toggleListeners(DomEvent.off);
 	}
 
+	// drops a box being drawn without zooming to it
+	_cancel() {
+		this._finish();
+		this._resetState();
+	}
+
 	/** @param {PointerEvent} e */
 	_onPointerUp(e) {
 		if (e.button !== 0) { return; }
@@ -131,9 +136,6 @@ export class BoxZoomHandler extends Handler {
 
 	/** @param {KeyboardEvent} e */
 	_onKeyDown(e) {
-		if (e.code === 'Escape') {
-			this._finish();
-			this._resetState();
-		}
+		if (e.code === 'Escape') { this._cancel(); }
 	}
 }
