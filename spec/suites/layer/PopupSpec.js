@@ -170,6 +170,21 @@ describe('Popup', () => {
 		expect(group._popup._contentNode.innerHTML).to.equal('I\'m marker 2.');
 	});
 
+	it('opens a FeatureGroup popup on the layer whose interactive tooltip was clicked', () => {
+		const marker1 = new Marker(center);
+		const marker2 = new Marker([54.6, 38.2]).bindTooltip('Label', {permanent: true, interactive: true});
+		const group = new FeatureGroup([marker1, marker2]).addTo(map);
+
+		marker2.description = 'I\'m marker 2.';
+		group.bindPopup(layer => layer.description);
+
+		UIEventSimulator.fire('click', marker2.getTooltip().getElement());
+
+		expect(group.isPopupOpen()).to.be.true;
+		expect(group.getPopup().getLatLng()).to.eql(marker2.getLatLng());
+		expect(group.getPopup()._contentNode.innerHTML).to.equal('I\'m marker 2.');
+	});
+
 	it('uses a function as popup content for layers added to a FeatureGroup after bindPopup', () => {
 		const marker1 = new Marker(center);
 		const marker2 = new Marker([54.6, 38.2]);

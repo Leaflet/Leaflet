@@ -206,7 +206,7 @@ export class Layer extends LayerBase {
 		// prevent map click
 		DomEvent.stopPropagation(e);
 
-		const target = /** @type {Layer} */ (e.propagatedFrom ?? e.target);
+		const target = eventLayer(e);
 		// clicking a marker-like source again toggles its popup closed
 		if (this._popup._source === target && target._togglesPopupOnClick() && this._map.hasLayer(this._popup)) {
 			this.closePopup();
@@ -421,7 +421,7 @@ export class Layer extends LayerBase {
 			return;
 		}
 
-		this._tooltip._source = /** @type {Layer} */ (e.propagatedFrom ?? e.target);
+		this._tooltip._source = eventLayer(e);
 
 		this.openTooltip(this._tooltip.options.sticky ? e.latlng : undefined);
 	}
@@ -464,4 +464,11 @@ export class Layer extends LayerBase {
 	_togglesPopupOnClick() {
 		return true;
 	}
+}
+
+// the layer an event comes from; one on an interactive tooltip comes from the layer it's open on
+/** @param {LeafletEvent} e */
+function eventLayer(e) {
+	const layer = e.propagatedFrom ?? e.target;
+	return /** @type {Layer} */ (layer instanceof Tooltip ? layer._source : layer);
 }
