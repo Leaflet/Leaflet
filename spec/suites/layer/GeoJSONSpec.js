@@ -70,6 +70,27 @@ describe('GeoJSON', () => {
 			layer.addData(geojson);
 			expect(layer.getLayers()[1].options.customOption).to.eql(options.customOption);
 		});
+
+		it('gives the layers of MultiPoint and GeometryCollection features the feature id and properties', () => {
+			const container = createContainer();
+			const map = new LeafletMap(container).setView([0, 0], 6);
+			const line = {type: 'LineString', coordinates: [[0, 0], [1, 1]]};
+			const points = {type: 'MultiPoint', coordinates: [[0, 0], [1, 1]]};
+
+			for (const geometry of [points, {type: 'GeometryCollection', geometries: [line, points]}]) {
+				const layer = new GeoJSON({type: 'Feature', id: 7, properties: {name: 'Null Island'}, geometry})
+					.bindPopup(({feature}) => `${feature.id} ${feature.properties.name}`)
+					.addTo(map);
+
+				let source = layer;
+				while (source.getLayers) { source = source.getLayers().at(-1); }
+				source.getElement().click();
+
+				expect(layer.getPopup().getElement().textContent).to.contain('7 Null Island');
+				layer.remove();
+			}
+			removeMapContainer(map, container);
+		});
 	});
 
 	describe('resetStyle', () => {

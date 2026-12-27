@@ -179,7 +179,10 @@ export class GeoJSON extends FeatureGroup {
 		case 'MultiPoint':
 			for (const coord of coords) {
 				latlng = _coordsToLatLng(coord);
-				layers.push(GeoJSON._pointToLayer(pointToLayer, geojson, latlng, options));
+				const pointLayer = GeoJSON._pointToLayer(pointToLayer, geojson, latlng, options);
+				// a popup or tooltip bound to the GeoJSON layer opens on the point, and its content function may need this
+				pointLayer.feature = /** @type {Feature} */ (GeoJSON.asFeature(geojson));
+				layers.push(pointLayer);
 			}
 			return new FeatureGroup(layers);
 
@@ -195,15 +198,12 @@ export class GeoJSON extends FeatureGroup {
 
 		case 'GeometryCollection':
 			for (const g of geometry.geometries) {
-				const geoLayer = GeoJSON.geometryToLayer({
-					geometry: g,
-					type: 'Feature',
-					properties: /** @type {Feature} */ (geojson).properties
-				}, options);
+				const feature = /** @type {Feature} */ ({...GeoJSON.asFeature(geojson), geometry: g});
+				const geoLayer = GeoJSON.geometryToLayer(feature, options);
 
 				if (geoLayer) {
 					// so toGeoJSON exports MultiPoint and GeometryCollection members with their own type
-					geoLayer.feature = GeoJSON.asFeature(g);
+					geoLayer.feature = feature;
 					// groups keep their layers by id, so number the members in input order
 					Util.stamp(geoLayer);
 					layers.push(geoLayer);
