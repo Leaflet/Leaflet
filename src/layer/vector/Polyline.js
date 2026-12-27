@@ -111,26 +111,26 @@ export class Polyline extends Path {
 	closestLayerPoint(p) {
 		p = new Point(p);
 		let minDistance = Infinity,
-		/** @type {Point | null} */
-		minPoint = null,
-		p1, p2;
+		start, end;
 		const closest = LineUtil._sqClosestPointOnSegment,
 		closed = this._isClosed();
 
 		for (const points of this._parts) {
 			for (let i = closed ? 0 : 1, len = points.length; i < len; i++) {
-				p1 = points[(i || len) - 1];
+				const p1 = points[(i || len) - 1],
 				p2 = points[i];
 
 				const sqDist = closest(p, p1, p2, true);
 
 				if (sqDist < minDistance) {
 					minDistance = sqDist;
-					minPoint = closest(p, p1, p2);
+					start = p1;
+					end = p2;
 				}
 			}
 		}
-		return minPoint && Object.assign(minPoint, {distance: Math.sqrt(minDistance)});
+		if (!start || !end) { return null; }
+		return Object.assign(closest(p, start, end), {distance: Math.sqrt(minDistance)});
 	}
 
 	/**
