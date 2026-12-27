@@ -45,6 +45,11 @@ export class Renderer extends BlanketOverlay {
 		this._setPathView();
 		super.onAdd(map);
 		this.on('update', this._updatePaths, this);
+
+		// paths stay with a renderer that's removed and added again, but the view may have changed meanwhile
+		for (const layer of Object.values(this._layers)) {
+			layer._reset();
+		}
 	}
 
 	/** @param {LeafletMap} map */

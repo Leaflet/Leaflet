@@ -1,4 +1,4 @@
-import {Canvas, Circle, FeatureGroup, LeafletMap, SVG} from 'leaflet';
+import {Canvas, Circle, CircleMarker, FeatureGroup, LeafletMap, SVG} from 'leaflet';
 import sinon from 'sinon';
 import {createContainer, removeMapContainer} from '../SpecHelper.js';
 
@@ -11,6 +11,36 @@ describe('Renderer', () => {
 
 	afterEach(() => {
 		removeMapContainer(map, container);
+	});
+
+	describe('when removed and added again', () => {
+		// moves a path and zooms the map while the renderer is off the map
+		async function toggle(renderer) {
+			map = new LeafletMap(container).setView([0, 0], 6);
+			const path = new CircleMarker([0, 0], {renderer}).addTo(map);
+			await new Promise((resolve) => { requestAnimationFrame(resolve); });
+
+			map.removeLayer(renderer);
+			path.setLatLng([1, 1]);
+			map.setView([0, 0], 7, {animate: false});
+			map.addLayer(renderer);
+
+			expect(path._point).to.eql(map.latLngToLayerPoint([1, 1]).round());
+			return path;
+		}
+
+		it('shows its paths again on SVG', async () => {
+			const path = await toggle(new SVG());
+			const {x, y} = map.latLngToContainerPoint([1, 1]);
+			expect(document.elementFromPoint(x, y)).to.equal(path.getElement());
+		});
+
+		it('shows its paths again on Canvas', async () => {
+			const renderer = new Canvas();
+			const path = await toggle(renderer);
+			const {x, y} = path._point.subtract(renderer._bounds.min).multiplyBy(window.devicePixelRatio);
+			expect(renderer._ctx.getImageData(x, y, 1, 1).data[3]).to.be.greaterThan(0);
+		});
 	});
 
 	describe('default renderer', () => {
