@@ -289,6 +289,35 @@ export class Popup extends DivOverlay {
 		this._containerHeight = this._container.offsetHeight;
 	}
 
+	_updatePosition() {
+		super._updatePosition();
+		const map = this._map;
+		if (!map) { return; }
+
+		const bounds = map.options.maxBounds;
+		let below = false;
+		if (bounds && this.options.autoPan) {
+			const margin = parseInt(getComputedStyle(this._container).marginBottom, 10) || 0,
+			height = this._containerHeight + margin,
+			y = map.layerPointToContainerPoint(DomUtil.getPosition(this._container)).y,
+			top = y - this._containerBottom - height,
+			room = map.getSize().y;
+
+			// If even a pan to the northern limit would leave the popup cut off, try below the marker.
+			if (top < 0 && height <= room && map._limitOffset(new Point(0, top), bounds).y > top) {
+				const bottom = y - this._getAnchor().y + this._containerBottom + height,
+				overflow = bottom - room;
+				below = overflow <= 0 || map._limitOffset(new Point(0, overflow), bounds).y >= overflow;
+				if (below) {
+					// Leave room for the tip above the content, but include it in the box used for autopan.
+					this._containerBottom = y - bottom;
+					this._container.style.bottom = `${this._containerBottom - margin}px`;
+				}
+			}
+		}
+		this._container.classList.toggle('leaflet-popup-below', below);
+	}
+
 	/** @param {ZoomAnimEvent} e */
 	_animateZoom(e) {
 		const pos = this._map._latLngToNewLayerPoint(/** @type {LatLng} */ (this._latlng), e.zoom, e.center),
@@ -337,6 +366,11 @@ export class Popup extends DivOverlay {
 		}
 		if (containerPos.y - dy - paddingTL.y < 0) { // top
 			dy = containerPos.y - paddingTL.y;
+		}
+
+		if (this._container.classList.contains('leaflet-popup-below')) {
+			// On short maps, give up padding before cutting off the content.
+			dy = Math.max(dy, containerPos.y + containerHeight - size.y);
 		}
 
 		if (dx || dy) {

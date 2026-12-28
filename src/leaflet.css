@@ -559,6 +559,11 @@ path.leaflet-interactive:focus:not(:focus-visible) {
 	pointer-events: none;
 }
 
+.leaflet-popup-below .leaflet-popup-tip-container {
+	bottom: calc(100% - 1px);
+	transform: rotate(180deg);
+}
+
 .leaflet-popup-tip {
 	width: 17px;
 	height: 17px;

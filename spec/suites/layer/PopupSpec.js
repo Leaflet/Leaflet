@@ -529,6 +529,37 @@ describe('Popup', () => {
 		});
 	});
 
+	describe('autoPan with maxBounds', () => {
+		it('opens below a marker at the northern limit and above it again after zooming in', () => {
+			map.setMaxBounds(map.getBounds());
+			const latlng = map.containerPointToLatLng([200, 60]);
+			const marker = new Marker(latlng).addTo(map).bindPopup('<div style="height: 90px"></div>').openPopup();
+			const popup = marker.getPopup().getElement();
+			const frame = container.getBoundingClientRect();
+
+			expect(popup.getBoundingClientRect().top).to.be.above(frame.top + 60);
+			expect(popup.getBoundingClientRect().bottom).to.be.at.most(frame.bottom);
+
+			map.setZoomAround(new Point(200, 0), 8, {animate: false});
+			expect(popup.getBoundingClientRect().top).to.be.at.least(frame.top);
+			expect(popup.getBoundingClientRect().bottom).to.be.below(frame.top + map.latLngToContainerPoint(latlng).y);
+		});
+
+		it('still pans to show the popup above the point when the bounds allow it', (done) => {
+			map.setMaxBounds(map.getBounds().pad(1));
+			const latlng = map.containerPointToLatLng([200, 20]);
+			const popup = new Popup({trackResize: false}).setContent('Popup').setLatLng(latlng);
+			map.once('moveend', () => {
+				const rect = popup.getElement().getBoundingClientRect();
+				const top = container.getBoundingClientRect().top;
+				expect(rect.top).to.be.at.least(top);
+				expect(rect.bottom).to.be.below(top + map.latLngToContainerPoint(latlng).y);
+				done();
+			});
+			popup.openOn(map);
+		});
+	});
+
 	describe('autoPan option should pan popup into visibility', () => {
 		// Helper function which calculates the offset of the map-container & popup-container in pixel
 		function getPopupOffset(map, popup) {
