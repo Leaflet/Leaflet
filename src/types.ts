@@ -192,7 +192,8 @@ export interface GeoJSONOptions extends InteractiveLayerOptions {
 	 */
 	coordsToLatLng?(coords: Position): LatLng;
 	/**
-	 * Whether default Markers for "Point" type Features inherit from group options.
+	 * Whether default Markers for "Point" type Features inherit from group options. For example, a custom `pane`
+	 * applies to lines and polygons, but not to these markers unless this is `true`.
 	 * @default false
 	 */
 	markersInheritOptions?: boolean;
