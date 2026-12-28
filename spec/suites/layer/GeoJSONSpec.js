@@ -696,6 +696,21 @@ describe('LayerGroup#toGeoJSON', () => {
 		expect(geoJSON.features[1].type).to.eql('Feature');
 	});
 
+	it('flattens large nested collections without exceeding the argument limit', () => {
+		const nested = new LayerGroup(),
+		first = new Marker([1, 2]).toGeoJSON(),
+		last = new Marker([3, 4]).toGeoJSON(),
+		features = new Array(200000).fill(first);
+		features.push(last);
+		// Exercise the export without creating thousands of markers.
+		nested.toGeoJSON = () => ({type: 'FeatureCollection', features});
+
+		const result = new LayerGroup([nested]).toGeoJSON();
+		expect(result.features.length).to.equal(features.length);
+		expect(result.features[0]).to.equal(first);
+		expect(result.features.at(-1)).to.equal(last);
+	});
+
 	it('should allow specific precisions', () => {
 		const marker = new Marker([10, 20]),
 		polyline = new Polyline([[10, 20], [2, 5]]),
