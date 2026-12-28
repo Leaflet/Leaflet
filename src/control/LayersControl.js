@@ -365,7 +365,8 @@ export class LayersControl extends Control {
 		}
 
 		// Hide base layers section if there's only one layer.
-		if (this.options.hideSingleBase) {
+		this._lastHideSingleBase = this.options.hideSingleBase;
+		if (this._lastHideSingleBase) {
 			baseLayersPresent = baseLayersPresent && baseLayersCount > 1;
 			this._baseLayersList.style.display = baseLayersPresent ? '' : 'none';
 		}
@@ -381,7 +382,18 @@ export class LayersControl extends Control {
 	/** @param {LeafletEvent} e */
 	_onLayerChange(e) {
 		if (!this._handlingClick) {
-			this._update();
+			const expanded = this._container.classList.contains('leaflet-control-layers-expanded');
+			if (!expanded || this._lastHideSingleBase !== this.options.hideSingleBase) {
+				this._update();
+			} else {
+				// The list hasn't changed. Keep focus and sync all inputs, including duplicate entries.
+				for (const [input, layer] of this._layerControlInputs) {
+					const checked = this._map.hasLayer(layer);
+					if (input.checked !== checked) { input.checked = checked; }
+					if (input.defaultChecked !== checked) { input.defaultChecked = checked; }
+				}
+				this._checkDisabledLayers();
+			}
 		}
 
 		const obj = /** @type {LayersControlEntry} */ (this._layers.find(o => o.layer === e.target));

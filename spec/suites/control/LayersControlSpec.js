@@ -141,6 +141,47 @@ describe('LayersControl', () => {
 			expect(isChecked()).to.be.false;
 		});
 
+		it('keeps focus and syncs repeated overlays after a click and a programmatic change', () => {
+			const overlay = new LayerGroup(),
+			layers = new LayersControl(null, {Other: new LayerGroup(), One: overlay, Two: overlay}).addTo(map).expand(),
+			[other, one, two] = layers._overlaysList.querySelectorAll('input');
+
+			one.click();
+			other.focus();
+			overlay.remove();
+			expect(document.activeElement).to.equal(other);
+			expect(one.checked).to.be.false;
+
+			overlay.addTo(map);
+			expect(one.checked).to.be.true;
+			expect(one.defaultChecked).to.be.true;
+			expect(two.checked).to.be.true;
+		});
+
+		it('updates the existing radio buttons before firing baselayerchange', () => {
+			const a = new LayerGroup().addTo(map), b = new LayerGroup(),
+			layers = new LayersControl({A: a, B: b}, null, {collapsed: false}).addTo(map),
+			[first, second] = layers._baseLayersList.querySelectorAll('input');
+
+			let checked;
+			map.on('baselayerchange', () => {
+				checked = [first.checked, second.checked];
+			});
+			a.remove();
+			b.addTo(map);
+			expect(checked).to.eql([false, true]);
+		});
+
+		it('honors a change to hideSingleBase on the next layer update', () => {
+			const overlay = new LayerGroup(),
+			layers = new LayersControl({Base: new LayerGroup()}, {Overlay: overlay}).addTo(map).expand();
+
+			Util.setOptions(layers, {hideSingleBase: true});
+			overlay.addTo(map);
+			expect(layers._baseLayersList.style.display).to.equal('none');
+			expect(layers._separator.style.display).to.equal('none');
+		});
+
 		it('not when a non-included layer is added or removed', () => {
 			const baseLayer = new TileLayer(),
 			overlay = new Marker([0, 0]),
