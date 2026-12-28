@@ -4,6 +4,7 @@ import * as DomEvent from '../dom/DomEvent.js';
 import * as Util from '../core/Util.js';
 
 /** @import {Defaults, LeafletEvent, VideoOverlayDefaults, VideoOverlayEventMap, VideoOverlayOptions} from '../types.js' */
+/** @import {LeafletMap} from '../map/Map.js' */
 
 const defaultOptions = {
 	/**
@@ -58,6 +59,20 @@ export class VideoOverlay extends ImageOverlay {
 
 	/** @type {Defaults<VideoOverlayOptions>} */
 	static defaultOptions = defaultOptions;
+
+	/** @param {LeafletMap} map */
+	onAdd(map) {
+		super.onAdd(map);
+		if (this._resumeOnAdd) {
+			this._image.play().catch(() => {}); // rejects if the browser blocks it or the overlay is removed again
+		}
+	}
+
+	/** @param {LeafletMap} map */
+	onRemove(map) {
+		this._resumeOnAdd = !this._image.paused; // browsers pause a video when it leaves the page
+		super.onRemove(map);
+	}
 
 	_initImage() {
 		const video = this._url,
