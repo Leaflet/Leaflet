@@ -83,26 +83,26 @@ describe('VideoOverlay', () => {
 		expect(overlay.getElement().parentNode.style.zIndex).to.equal('10');
 	});
 
-	// removes the overlay long enough for the browser to pause the video, and adds it back
-	async function readd(overlay) {
-		overlay.remove();
-		await new Promise((resolve) => { setTimeout(resolve); });
-		expect(overlay.getElement().paused).to.be.true;
-		overlay.addTo(map);
-	}
-
 	it('keeps playing when removed and added back', async () => {
 		const overlay = new VideoOverlay(videoUrls, videoBounds, {autoplay: false, muted: true}).addTo(map);
-		overlay.getElement().play().catch(() => {});
+		const video = overlay.getElement();
+		video.play().catch(() => {});
 
-		await readd(overlay);
-		expect(overlay.getElement().paused).to.be.false;
+		// browsers pause a removed video asynchronously, in WebKit sometimes only after a pending timeout
+		const paused = new Promise((resolve) => { video.addEventListener('pause', resolve, {once: true}); });
+		overlay.remove();
+		await paused;
+		expect(video.paused).to.be.true;
+
+		overlay.addTo(map);
+		expect(video.paused).to.be.false;
 	});
 
-	it('stays paused when removed and added back', async () => {
+	it('stays paused when removed and added back', () => {
 		const overlay = new VideoOverlay(videoUrls, videoBounds, {autoplay: false, muted: true}).addTo(map);
 
-		await readd(overlay);
+		overlay.remove();
+		overlay.addTo(map);
 		expect(overlay.getElement().paused).to.be.true;
 	});
 
