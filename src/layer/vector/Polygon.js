@@ -142,8 +142,9 @@ export class Polygon extends Polyline {
 			return;
 		}
 
+		const inside = this._rawPxBounds && bounds.contains(this._rawPxBounds);
 		for (const ring of this._rings) {
-			const clipped = PolyUtil.clipPolygon(ring, bounds);
+			const clipped = inside ? ring : PolyUtil.clipPolygon(ring, bounds);
 			if (clipped.length) {
 				this._parts.push(clipped);
 			}

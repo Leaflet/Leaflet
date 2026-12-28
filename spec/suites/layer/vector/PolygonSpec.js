@@ -387,6 +387,17 @@ describe('Polygon', () => {
 	});
 
 	describe('#_clipPoints', () => {
+		it('keeps the original rings when simplifying a fully visible polygon', () => {
+			const outer = [[55, 37], [55, 37.01], [55, 38], [56, 38], [56, 37]],
+			hole = [[55.2, 37.2], [55.2, 37.4], [55.4, 37.4]],
+			poly = new Polygon([outer, hole, []]).addTo(map);
+
+			expect(poly._parts).to.have.length(2);
+			expect(poly._parts[0].length).to.be.lessThan(outer.length);
+			expect(poly._rings[0]).to.have.length(outer.length);
+			expect(poly._parts[1]).to.eql(poly._rings[1]);
+		});
+
 		it('handles a string weight after panning', () => {
 			const poly = new Polygon([], {weight: '3'}).addTo(map);
 			map.panBy([-300, -300], {animate: false});
