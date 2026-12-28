@@ -823,6 +823,13 @@ describe('Map', () => {
 			expect(map.getBoundsZoom(wideBounds, false, big)).to.equal(map.getMinZoom());
 		});
 
+		it('returns the min zoom for collinear bounds when padding is larger than the map (#10742)', () => {
+			container.style.height = height;
+			container.style.width = '1024px';
+			expect(map.getBoundsZoom([[0, 0], [0, 10]], false, [0, 2000])).to.equal(map.getMinZoom());
+			expect(map.getBoundsZoom([[0, 0], [10, 0]], false, [2000, 0])).to.equal(map.getMinZoom());
+		});
+
 		it('respects the \'inside\' parameter', () => {
 			container.style.height = height;
 			container.style.width = '1024px'; // Make sure the width is defined
