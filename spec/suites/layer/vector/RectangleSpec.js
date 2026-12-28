@@ -14,6 +14,17 @@ describe('Rectangle', () => {
 	});
 
 	describe('#initialize', () => {
+		it('keeps all four corners when the bounds have zero width', () => {
+			const rect = new Rectangle([[1, 2], [1, 2]]);
+			expect(rect.getLatLngs()[0]).to.have.length(4);
+
+			rect.setBounds([[1, 2], [3, 2]]);
+			expect(rect.getLatLngs()[0]).to.eql([
+				new LatLng(1, 2), new LatLng(3, 2),
+				new LatLng(3, 2), new LatLng(1, 2)
+			]);
+		});
+
 		it('should never be flat', () => {
 			const latLngs = [[1, 2], [3, 4]];
 

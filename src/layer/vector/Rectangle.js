@@ -45,10 +45,14 @@ export class Rectangle extends Polygon {
 /** @param {LatLngBoundsExpression} latLngBounds */
 function boundsToLatLngs(latLngBounds) {
 	latLngBounds = new LatLngBounds(latLngBounds);
+	// Close the ring explicitly so Polygon removes the closing point even
+	// when the south-east and south-west corners coincide.
+	const southWest = latLngBounds.getSouthWest();
 	return [
-		latLngBounds.getSouthWest(),
+		southWest,
 		latLngBounds.getNorthWest(),
 		latLngBounds.getNorthEast(),
-		latLngBounds.getSouthEast()
+		latLngBounds.getSouthEast(),
+		southWest
 	];
 }
