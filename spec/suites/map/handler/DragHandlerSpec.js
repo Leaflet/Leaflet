@@ -264,6 +264,45 @@ describe('DragHandler', () => {
 			expect(clickSpy.called).to.be.false;
 		});
 
+		it('does not trigger click after a pinch when dragging is disabled', async () => {
+			map = new LeafletMap(container, {zoomAnimation: false, dragging: false});
+			map.setView([0, 0], 1);
+			const clickSpy = sinon.spy();
+			map.on('click', clickSpy);
+
+			await Promise.all([
+				new Finger('touch').moveTo(200, 200).down().moveBy(-50, 0).up(),
+				new Finger('touch').moveTo(250, 200).down().moveBy(50, 0).up()
+			]);
+
+			UIEventSimulator.fire('click', container, {detail: 1});
+			expect(map.getZoom()).to.be.above(1);
+			expect(clickSpy.called).to.be.false;
+
+			// a plain tap after the pinch still clicks
+			await new Finger('touch').moveTo(200, 200).down().up();
+			expect(clickSpy.calledOnce).to.be.true;
+		});
+
+		it('does not open a marker popup after a pinch that starts on it when dragging is disabled', async () => {
+			map = new LeafletMap(container, {zoomAnimation: false, dragging: false});
+			map.setView([0, 0], 1);
+			const marker = new Marker(map.containerPointToLatLng([200, 200])).addTo(map).bindPopup('Shop');
+
+			await Promise.all([
+				new Finger('touch').moveTo(200, 195).down().moveBy(-50, 0).up(),
+				new Finger('touch').moveTo(250, 195).down().moveBy(50, 0).up()
+			]);
+
+			UIEventSimulator.fire('click', marker.getElement(), {detail: 1});
+			expect(marker.isPopupOpen()).to.be.false;
+
+			// a plain tap on the marker after the pinch still opens it
+			const {x, y, width, height} = marker.getElement().getBoundingClientRect();
+			await new Finger('touch').moveTo(x + width / 2, y + height / 2).down().up();
+			expect(marker.isPopupOpen()).to.be.true;
+		});
+
 		it('does not trigger preclick nor click when dragging on top of a static marker', async () => {
 			container.style.width = container.style.height = '600px';
 			map = new LeafletMap(container, {

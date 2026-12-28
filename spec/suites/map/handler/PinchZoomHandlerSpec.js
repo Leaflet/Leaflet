@@ -259,6 +259,22 @@ describe('PinchZoomHandler', () => {
 		expect(map.getZoom()).to.be.above(zoom);
 	});
 
+	it('lets taps click again when disabled after a pinch', async () => {
+		map.dragging.disable();
+		map.setView([0, 0], 1);
+		const clickSpy = sinon.spy();
+		map.on('click', clickSpy);
+
+		await Promise.all([
+			new Finger('touch').moveTo(275, 300).down().moveBy(-100, 0).up(),
+			new Finger('touch').moveTo(325, 300).down().moveBy(100, 0).up()
+		]);
+		map.pinchZoom.disable();
+
+		await new Finger('touch').moveTo(300, 300).down().up();
+		expect(clickSpy.calledOnce).to.be.true;
+	});
+
 	it('disables pinchZoom when touchZoom is false (backward compatibility)', () => {
 		const warnSpy = sinon.spy(console, 'warn');
 

@@ -18,6 +18,7 @@ export class PinchZoomHandler extends Handler {
 		DomEvent.off(this._map._container, 'pointerdown', this._onPointerStart, this);
 		// disabling during a pinch ends it, so the next pinch can start
 		this._onPointerEnd();
+		this._pinched = false;
 	}
 
 	/** @param {PointerEvent} e */
@@ -26,6 +27,10 @@ export class PinchZoomHandler extends Handler {
 		if (!map._loaded) { return; }
 
 		const pointers = getPointers();
+		// a second pointer makes this a pinch rather than a tap, so the map ignores the click that browsers (like
+		// iOS Safari) may fire after it, even when dragging is disabled; a new single pointer starts a fresh gesture
+		/** @type {boolean} */
+		this._pinched = pointers.length > 1;
 		if (pointers.length !== 2 || map._animatingZoom || this._zooming) { return; }
 
 		const p1 = map.pointerEventToContainerPoint(pointers[0]);
