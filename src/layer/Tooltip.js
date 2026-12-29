@@ -139,6 +139,10 @@ export class Tooltip extends DivOverlay {
 			events.preclick = this.close;
 		}
 
+		if (this.options.direction === 'auto') {
+			events.moveend = this._updatePosition;
+		}
+
 		return events;
 	}
 
