@@ -131,6 +131,52 @@ const polygon = new Polygon([
 ]).addTo(map);
 ```
 
+### Changing the appearance of existing layers
+
+You don't need to remove a layer and add it again to change its appearance. For example, a route planner can highlight a route and its destination while dimming its starting marker, then restore the original appearance when the selection is cleared.
+
+{% include frame.html url="example-styling.html" %}
+
+A regular `Marker` uses an icon, whereas `CircleMarker` and `Polyline` are vector paths. This example uses a separate map without base tiles to make the changes easy to see. Add `DefaultIcon`, `CircleMarker` and `Polyline` to your import list, then create the route layers and keep the original icon and style values:
+
+```js
+const routeStart = new Marker([51.505, -0.11], {alt: 'Route start'}).addTo(map);
+const originalIcon = routeStart.getIcon();
+const alternateIcon = new DefaultIcon({color: 'crimson'});
+
+const destinationStyle = {color: '#2763a3', fillColor: '#2763a3', fillOpacity: 0.25, weight: 2};
+const destination = new CircleMarker([51.505, -0.07], {...destinationStyle, radius: 8}).addTo(map);
+
+const routeStyle = {color: '#2763a3', weight: 3, opacity: 0.5};
+const route = new Polyline([
+	[51.505, -0.11], [51.501, -0.09], [51.505, -0.07]
+], routeStyle).addTo(map);
+```
+
+Use [`setIcon`](/reference.html#marker-seticon) and [`setOpacity`](/reference.html#marker-setopacity) for the marker, and [`setStyle`](/reference.html#path-setstyle) for the vector paths:
+
+```js
+function highlight() {
+	routeStart.setIcon(alternateIcon).setOpacity(0.6);
+	destination.setStyle({color: 'crimson', fillColor: 'crimson', fillOpacity: 0.8}).setRadius(12);
+	route.setStyle({color: 'crimson', weight: 6, opacity: 1});
+}
+```
+
+For a vector path, `opacity` controls the stroke and `fillOpacity` controls the fill. A polyline has no fill by default. `setStyle` changes only the options you supply; it doesn't reset the others. Use `setRadius` to change a `CircleMarker`'s radius in pixels.
+
+To restore the original appearance, apply the saved values again (including opacity and radius):
+
+```js
+function restore() {
+	routeStart.setIcon(originalIcon).setOpacity(1);
+	destination.setStyle(destinationStyle).setRadius(8);
+	route.setStyle(routeStyle);
+}
+```
+
+If your vector paths were created from GeoJSON, the [`GeoJSON.resetStyle`](/reference.html#geojson-resetstyle) method can restore their original GeoJSON style instead, as shown in the [interactive choropleth tutorial](../choropleth/).
+
 ### Working with popups
 
 {% include frame.html url="example.html" %}
