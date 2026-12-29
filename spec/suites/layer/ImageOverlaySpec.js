@@ -1,4 +1,4 @@
-import {LatLngBounds, LeafletMap, ImageOverlay} from 'leaflet';
+import {LatLngBounds, LeafletMap, ImageOverlay, SimpleCRS, Transformation} from 'leaflet';
 import sinon from 'sinon';
 import {createContainer, removeMapContainer} from '../SpecHelper.js';
 
@@ -117,6 +117,22 @@ describe('ImageOverlay', () => {
 
 			expect(overlay.getElement().offsetWidth).to.be.closeTo(se.x - nw.x, 1);
 			expectAt(overlay.getElement(), nw);
+		});
+
+		it('keeps the overlay visible and aligned when the CRS has a downward y axis (#4886)', () => {
+			class TopDownCRS extends SimpleCRS {
+				static transformation = new Transformation(1, 0, 1, 0);
+			}
+			map.remove();
+			map = new LeafletMap(container, {crs: TopDownCRS}).setView([0, 0], 2);
+			const overlay = new ImageOverlay('', [[-10, -20], [10, 20]]).addTo(map);
+
+			expect(overlay._clip.offsetHeight).to.equal(80);
+			expect(overlay.getElement().offsetHeight).to.equal(80);
+			expectAt(overlay.getElement(), map.latLngToContainerPoint([-10, -20]));
+
+			map.fire('zoomanim', {center: map.getCenter(), zoom: 3});
+			expectAt(overlay.getElement(), map.getSize().divideBy(2).subtract([160, 80]));
 		});
 
 		it('moves the clip with the view', () => {
