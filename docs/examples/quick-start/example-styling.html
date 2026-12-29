@@ -1,0 +1,48 @@
+---
+layout: tutorial_frame
+title: Changing Layer Styles
+customMapContainer: true
+css: |
+  body { display: flex; flex-direction: column; }
+  #map { flex: 1; min-height: 0; }
+  .style-buttons { padding: 0.5rem; }
+---
+<div class="style-buttons">
+	<button type="button" id="highlight">Highlight route</button>
+	<button type="button" id="restore">Restore styles</button>
+</div>
+<div id="map"></div>
+<script type="module">
+	import {LeafletMap, Marker, DefaultIcon, CircleMarker, Polyline} from 'leaflet';
+
+	// No tile layer is needed to demonstrate the style changes.
+	const map = new LeafletMap('map', {attributionControl: false});
+	map.fitBounds([[51.499, -0.11], [51.51, -0.07]], {padding: [45, 45]});
+
+	const routeStart = new Marker([51.505, -0.11], {alt: 'Route start'}).addTo(map);
+	const originalIcon = routeStart.getIcon();
+	const alternateIcon = new DefaultIcon({color: 'crimson'});
+
+	const destinationStyle = {color: '#2763a3', fillColor: '#2763a3', fillOpacity: 0.25, weight: 2};
+	const destination = new CircleMarker([51.505, -0.07], {...destinationStyle, radius: 8}).addTo(map);
+
+	const routeStyle = {color: '#2763a3', weight: 3, opacity: 0.5};
+	const route = new Polyline([
+		[51.505, -0.11], [51.501, -0.09], [51.505, -0.07]
+	], routeStyle).addTo(map);
+
+	function highlight() {
+		routeStart.setIcon(alternateIcon).setOpacity(0.6);
+		destination.setStyle({color: 'crimson', fillColor: 'crimson', fillOpacity: 0.8}).setRadius(12);
+		route.setStyle({color: 'crimson', weight: 6, opacity: 1});
+	}
+
+	function restore() {
+		routeStart.setIcon(originalIcon).setOpacity(1);
+		destination.setStyle(destinationStyle).setRadius(8);
+		route.setStyle(routeStyle);
+	}
+
+	document.getElementById('highlight').addEventListener('click', highlight);
+	document.getElementById('restore').addEventListener('click', restore);
+</script>
