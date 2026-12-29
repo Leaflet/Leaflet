@@ -194,6 +194,39 @@ describe('Marker.Drag', () => {
 			expect(dragend.calledOnce).to.be.true;
 		});
 
+		it('stops autoPan when a drag listener disables dragging during a pan', async () => {
+			const marker = new Marker([0, 0], {draggable: true, autoPan: true}).addTo(map);
+			const dragend = sinon.spy();
+			marker.on('dragend', dragend);
+
+			// Disable in the drag event fired by autoPan, not the one fired by the pointer move.
+			map.once('move', () => marker.once('drag', () => marker.dragging.disable()));
+
+			const finger = new Finger(pointerType);
+			await finger.moveTo(300, 280).down().moveBy(5, 0).moveTo(590, 300);
+			await frames(2);
+			expect(dragend.calledOnce).to.be.true;
+
+			const center = map.getCenter();
+			const drag = sinon.spy();
+			marker.on('drag', drag);
+			await frames(4);
+			await finger.up();
+			expect(drag.called).to.be.false;
+			expect(map.getCenter()).to.be.nearLatLng(center);
+		});
+
+		it('allows a map move listener to remove the marker during autoPan', async () => {
+			const marker = new Marker([0, 0], {draggable: true, autoPan: true}).addTo(map);
+			map.once('move', () => marker.remove());
+
+			const finger = new Finger(pointerType);
+			await finger.moveTo(300, 280).down().moveBy(5, 0).moveTo(590, 300);
+			await frames(2);
+			await finger.up();
+			expect(map.hasLayer(marker)).to.be.false;
+		});
+
 		it('stops autoPan when the marker is removed', async () => {
 			const marker = new Marker([0, 0], {draggable: true, autoPan: true}).addTo(map);
 

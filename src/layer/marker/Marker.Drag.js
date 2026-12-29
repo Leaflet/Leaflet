@@ -88,13 +88,16 @@ export class MarkerDrag extends Handler {
 
 			if (!movement.x && !movement.y) { return; }
 
+			// A map move or marker drag listener can end the drag during this frame.
 			map.panBy(movement, {animate: false});
+			if (!this._draggable._moving) { return; }
 
 			this._draggable._newPos._add(movement);
 			this._draggable._startPos._add(movement);
 
 			DomUtil.setPosition(icon, this._draggable._newPos);
 			this._onDrag(e);
+			if (!this._draggable._moving) { return; }
 
 			/** @type {number} */
 			this._panRequest = requestAnimationFrame(this._adjustPan.bind(this, e));
