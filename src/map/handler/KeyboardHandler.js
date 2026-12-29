@@ -123,7 +123,8 @@ export class KeyboardHandler extends Handler {
 				if (map.options.maxBounds) {
 					offset = map._limitOffset(offset, map.options.maxBounds);
 				}
-				map.panBy(offset, {originalEvent: e});
+				// don't slow down between pans while the key is held
+				map.panBy(offset, {originalEvent: e, easeLinearity: e.repeat ? 1 : undefined});
 			}
 		} else if (dz) {
 			if (!map._zoomInputBlocked()) {
