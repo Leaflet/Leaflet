@@ -19,6 +19,13 @@ describe('ScaleControl', () => {
 		}
 	});
 
+	it('keeps exact sub-meter steps and rounds smaller distances down', () => {
+		const scale = new ScaleControl();
+
+		expect([0.2999, 0.3, 0.02999, 0.03].map(n => scale._getRoundNum(n)))
+			.to.eql([0.2, 0.3, 0.02, 0.03]);
+	});
+
 	it('keeps rounding distances of 1 m and more as before', () => {
 		const scale = new ScaleControl();
 

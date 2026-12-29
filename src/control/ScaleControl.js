@@ -142,7 +142,8 @@ export class ScaleControl extends Control {
 		// Below 1, count the zeros after the decimal point instead, so that 0.35 gives 0.3 rather than 1
 		// (which would draw the scale wider than maxWidth)
 		const exponent = num < 1 ? Math.floor(Math.log10(num)) : (`${Math.floor(num)}`).length - 1;
-		let d = num / 10 ** exponent;
+		// Dividing 0.3 by 0.1 puts it just below the threshold for 3.
+		let d = exponent < 0 ? num * 10 ** -exponent : num / 10 ** exponent;
 
 		d = d >= 10 ? 10 :
 			d >= 5 ? 5 :
