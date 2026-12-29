@@ -309,7 +309,8 @@ and list what gets published in the [`files` field](https://docs.npmjs.com/cli/c
 
 ## Adding to the plugins list
 
-Once your plugin is published, add it to the [Leaflet plugins list](https://leafletjs.com/plugins.html):
+Once your plugin is published, you can submit it to the [Leaflet plugins list](https://leafletjs.com/plugins.html).
+It should be useful to other Leaflet users, not mainly promote a product, and have a working demo.
 
 1. [Fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo)
    the Leaflet repo.
@@ -318,8 +319,8 @@ Once your plugin is published, add it to the [Leaflet plugins list](https://leaf
    `compatible-v2: true`.
 3. Commit the file to your fork and
    [open a pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request)
-   to Leaflet's repo.
+   to Leaflet's repo. In the description, tell us what your plugin adds over similar ones on the list.
 
 A maintainer will have a quick look at your plugin, and if everything looks right, it'll appear in the list shortly
-after. The list shows the stars and last commit date of each plugin's GitHub or GitLab repository, and sorts plugins
-by stars.
+after. If we're not sure about a new plugin, we may ask you to resubmit once it has some users. The list shows the
+stars and last commit date of each plugin's GitHub or GitLab repository, and sorts plugins by stars.

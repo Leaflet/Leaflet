@@ -49,20 +49,31 @@ or on [GIS Stack Exchange](https://gis.stackexchange.com/questions/tagged/leafle
 
 ### Considerations for Accepting Patches
 
-While we happily accept patches, we're also committed to keeping Leaflet simple, lightweight and blazingly fast.
-So bugfixes, performance optimizations and small improvements that don't add a lot of code
-are much more likely to get accepted quickly.
+We're committed to keeping Leaflet simple, lightweight and blazingly fast, and every merged change adds code and tests
+that we have to maintain for years. We also get many more pull requests than we can discuss in detail.
+So we only merge a fix if it's small and does at least one of the following:
 
-Before sending a pull request with a new feature, check if it's been discussed before already
-on [GitHub issues](https://github.com/Leaflet/Leaflet/issues)
-and ask yourself two questions:
+ * fixes a regression from an earlier release;
+ * fixes a problem that someone else has already reported;
+ * fixes something that ordinary Leaflet users clearly run into.
 
- 1. Are you sure that this new feature is important enough to justify its presence in the Leaflet core?
-    Or will it look better as a plugin in a separate repository?
- 2. Is it written in a simple, concise way that doesn't add bulk to the codebase?
+**A bug being real is not enough.** We close pull requests for contrived edge cases, defensive checks against invalid input
+and problems found only by auditing the code, even if the fix is correct, and often with just a short comment.
+If you hit the problem in a real app, tell us how: that's the most useful thing a pull request can include.
 
-If your feature or API improvement did get merged into main,
-please consider submitting another pull request with the corresponding [documentation update](#improving-documentation).
+Before working on a new feature or option, check if it's been discussed on
+[GitHub issues](https://github.com/Leaflet/Leaflet/issues), and open an issue first if it hasn't.
+Most features are better as a [plugin](./PLUGIN-GUIDE.md) in a separate repository.
+
+A few more things to keep in mind:
+
+ * New contributors can only have one pull request open at a time.
+ * Short, correct documentation fixes are always welcome.
+ * You're responsible for what you submit, whatever tools you used to write it. Make sure you understand the change,
+   have tested it and can answer questions about it.
+ * Plugins submitted to the [plugins list](https://leafletjs.com/plugins.html) should be useful to other Leaflet users,
+   not mainly promote a product, and have a working demo. Tell us what yours adds over similar plugins on the list.
+   If we're not sure about a new plugin, we may ask you to resubmit once it has some users.
 
 ### Setting up the Build System
 

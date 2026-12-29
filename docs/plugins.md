@@ -352,7 +352,7 @@ Leaflet keeps it simple. If you can think of a feature that is not required by a
 
 There are no hard requirements on how to create your own plugin, but all developers are encouraged to read the recommendations in the [plugin guide](https://github.com/Leaflet/Leaflet/blob/main/PLUGIN-GUIDE.md).
 
-Once your plugin is ready, you can submit it: copy [`template.md`](https://github.com/Leaflet/Leaflet/blob/main/docs/_plugins/template.md) into the category folder in [/docs/_plugins/](https://github.com/Leaflet/Leaflet/tree/main/docs/_plugins) that fits your plugin, fill it in, and send a pull request to our GitHub repository. If your plugin works with Leaflet 2, set `compatible-v2: true` to have it listed in the [Ready for Leaflet 2](#ready-for-leaflet-2) section too.
+Once your plugin is ready, you can submit it to this list. It should be useful to other Leaflet users, not mainly promote a product, and have a working demo. Copy [`template.md`](https://github.com/Leaflet/Leaflet/blob/main/docs/_plugins/template.md) into the category folder in [/docs/_plugins/](https://github.com/Leaflet/Leaflet/tree/main/docs/_plugins) that fits your plugin, fill it in, and send a pull request to our GitHub repository, telling us what your plugin adds over similar ones on the list. If your plugin works with Leaflet 2, set `compatible-v2: true` to have it listed in the [Ready for Leaflet 2](#ready-for-leaflet-2) section too.
 
 <style>
 ul.plugins {

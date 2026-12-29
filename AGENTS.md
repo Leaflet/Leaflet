@@ -1,9 +1,14 @@
 # Leaflet
 
 Leaflet aims to stay simple, lightweight and fast. Prefer the smallest change that solves the problem, keep new API
-minimal, and consider whether a feature belongs in a plugin rather than core. Only propose changes for real user
-needs: state the real-world scenario in the PR, check that existing code doesn't already cover it, and keep the added
-code proportional.
+minimal, and consider whether a feature belongs in a plugin rather than core. Check that existing code doesn't already
+cover it, and keep the added code proportional.
+
+**Before opening a PR:** we only merge small fixes for regressions, problems someone else has already reported, or things
+ordinary users clearly run into. PRs for edge cases found by auditing the code are closed, even if the bug is real and the
+fix is correct, so don't open them. State how the problem came up in a real app and never make up a scenario; if there
+isn't one, tell the person you're working for that the PR will likely be closed. New contributors can only have one
+PR open at a time. See "Considerations for Accepting Patches" in `CONTRIBUTING.md`.
 
 Plain ES modules with JSDoc types; there is no compile step for `src`. The API reference is generated from the JSDoc
 comments, so treat comments on public options, methods and events as user-facing docs. Target Baseline 2022 browsers
