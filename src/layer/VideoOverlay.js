@@ -76,6 +76,11 @@ export class VideoOverlay extends ImageOverlay {
 
 		vid.onloadeddata = this.fire.bind(this, 'load');
 
+		const {crossOrigin} = this.options;
+		if (crossOrigin || crossOrigin === '') {
+			vid.setAttribute('crossorigin', crossOrigin === true ? '' : crossOrigin);
+		}
+
 		if (wasElementSupplied) {
 			const sourceElements = vid.getElementsByTagName('source');
 			const sources = Array.from(sourceElements, e => e.src);

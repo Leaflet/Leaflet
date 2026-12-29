@@ -37,6 +37,26 @@ describe('VideoOverlay', () => {
 		expect(map.hasLayer(videoOverlay)).to.be.true;
 	});
 
+	[
+		[false, null],
+		[true, ''],
+		['', ''],
+		['anonymous', 'anonymous'],
+		['use-credentials', 'use-credentials']
+	].forEach(([crossOrigin, expected]) => {
+		it(`sets the crossorigin attribute for crossOrigin: ${crossOrigin}`, () => {
+			const overlay = new VideoOverlay(videoUrls, videoBounds, {crossOrigin}).addTo(map);
+			expect(overlay.getElement().getAttribute('crossorigin')).to.equal(expected);
+		});
+	});
+
+	it('preserves the crossorigin attribute on a supplied video by default', () => {
+		const video = document.createElement('video');
+		video.crossOrigin = 'use-credentials';
+		new VideoOverlay(video, videoBounds).addTo(map);
+		expect(video.crossOrigin).to.equal('use-credentials');
+	});
+
 	it('create VideoOverlay from a video element with source elements', () => {
 		const video = document.createElement('video');
 		for (const url of videoUrls) {
