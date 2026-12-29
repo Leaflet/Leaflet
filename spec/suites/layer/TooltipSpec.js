@@ -344,6 +344,17 @@ describe('Tooltip', () => {
 		expect(layer._tooltip._container.classList.contains('leaflet-interactive')).to.be.false;
 	});
 
+	it('switches the auto direction when panning past an open tooltip', () => {
+		const layer = new Marker(center).bindTooltip('Tooltip', {permanent: true}).addTo(map);
+		const tooltip = layer.getTooltip().getElement();
+
+		map.panBy([-100, 0], {animate: false});
+		expect(tooltip.classList.contains('leaflet-tooltip-left')).to.be.true;
+
+		map.panBy([200, 0], {animate: false});
+		expect(tooltip.classList.contains('leaflet-tooltip-right')).to.be.true;
+	});
+
 	it('can be forced on left direction', () => {
 		const layer = new Marker(center).addTo(map);
 		const spy = sinon.spy();
