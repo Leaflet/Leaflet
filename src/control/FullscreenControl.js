@@ -149,6 +149,7 @@ export class FullscreenControl extends Control {
 	}
 
 	_onFullscreenChange() {
+		if (this._pseudo) { return; }
 		this._setFullscreen(document.fullscreenElement === this._target);
 	}
 

@@ -63,6 +63,20 @@ describe('FullscreenControl', () => {
 		expect(control.isFullscreen()).to.equal(false);
 	});
 
+	it('stays in pseudo-fullscreen when another element exits native fullscreen', () => {
+		const control = new FullscreenControl({pseudo: true}).addTo(map).toggle(),
+		exit = sinon.spy();
+		map.on('exitfullscreen', exit);
+
+		document.dispatchEvent(new Event('fullscreenchange'));
+		expect(control.isFullscreen()).to.equal(true);
+		expect(exit.called).to.equal(false);
+
+		control.toggle();
+		expect(container.classList.contains('leaflet-pseudo-fullscreen')).to.equal(false);
+		expect(exit.calledOnce).to.equal(true);
+	});
+
 	it('toggles on Space, ignoring key repeat', () => {
 		const control = new FullscreenControl({pseudo: true}).addTo(map),
 		link = control.getContainer().querySelector('a'),
