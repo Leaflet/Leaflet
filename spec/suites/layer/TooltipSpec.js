@@ -584,6 +584,32 @@ describe('Tooltip', () => {
 		expect(map.hasLayer(layer._tooltip)).to.be.true;
 	});
 
+	it('follows the center of a polygon or polyline when its shape changes', () => {
+		for (const Shape of [Polygon, Polyline]) {
+			const layer = new Shape([[55, 37], [57, 37], [57, 39]]).addTo(map);
+			const tooltip = layer.bindTooltip('Tooltip', {permanent: true}).getTooltip();
+
+			layer.setLatLngs([[50, 30], [52, 30], [52, 32]]);
+			expect(tooltip.getLatLng()).to.eql(layer.getCenter());
+
+			layer.addLatLng([50, 34]);
+			expect(tooltip.getLatLng()).to.eql(layer.getCenter());
+
+			// an empty shape has no center
+			layer.setLatLngs([]);
+			expect(layer.isTooltipOpen()).to.be.true;
+		}
+	});
+
+	it('keeps a sticky tooltip in place when the shape changes', () => {
+		const layer = new Polygon([[55, 37], [57, 37], [57, 39]]).addTo(map);
+		layer.bindTooltip('Tooltip', {sticky: true}).openTooltip([56, 37.5]);
+
+		layer.setLatLngs([[55, 37], [57, 37], [57, 40]]);
+
+		expect(layer.getTooltip().getLatLng()).to.nearLatLng([56, 37.5]);
+	});
+
 	it('is opened when tapping on touch', () => {
 		const layer = new Marker(center).addTo(map);
 
