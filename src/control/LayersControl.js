@@ -274,14 +274,19 @@ export class LayersControl extends Control {
 			e.preventDefault();
 			const focused = document.activeElement === link;
 			this._expandSafely();
-			if (focused) { section.focus(); }
+			// keep the page still on a tap or click (keyboard clicks have a `detail` of 0)
+			if (focused) { section.focus({preventScroll: e.detail > 0}); }
 		});
 
 		if (collapsed) {
 			this._map.on('click', this.collapse, this);
 
 			DomEvent.on(container, {
-				pointerenter: this._expandSafely,
+				/** @this {LayersControl} */
+				pointerenter(e) {
+					// a tap expands on `click`; expanding this early would make its `click` land on a layer in the list
+					if (e.pointerType !== 'touch') { this._expandSafely(); }
+				},
 				/** @this {LayersControl} */
 				pointerleave(e) {
 					// touch fires `pointerleave` on tapping a checkbox, which would collapse instead of toggling a layer

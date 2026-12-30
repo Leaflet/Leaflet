@@ -421,9 +421,25 @@ describe('LayersControl', () => {
 			expect(map._container.querySelector('.leaflet-control-layers-expanded')).to.be.null;
 		});
 
+		it('does not switch a layer when tapped to expand', async () => {
+			const overlay = new Marker([0, 0]);
+			const layersCtrl = new LayersControl(null, {'One': overlay, 'Two': new Marker([0, 0])}).addTo(map);
+			const {left, top} = layersCtrl._layersLink.getBoundingClientRect();
+			const x = left + 15, y = top + 15;
+
+			// the browser fires `click` at whatever is under the finger once it's lifted
+			UIEventSimulator.fire('pointerenter', layersCtrl._container, {pointerType: 'touch'});
+			await new Promise((resolve) => { setTimeout(resolve, 20); });
+			UIEventSimulator.fire('pointerleave', layersCtrl._container, {pointerType: 'touch'});
+			document.elementFromPoint(x, y).click();
+
+			expect(map._container.querySelector('.leaflet-control-layers-expanded')).to.be.ok;
+			expect(map.hasLayer(overlay)).to.be.false;
+		});
+
 		it('does not collapse when touch pointer leaves', () => {
 			const layersCtrl = new LayersControl(null, null, {collapsed: true}).addTo(map);
-			UIEventSimulator.fire('pointerenter', layersCtrl._container, {pointerType: 'touch'});
+			UIEventSimulator.fire('click', layersCtrl._layersLink);
 			expect(map._container.querySelector('.leaflet-control-layers-expanded')).not.to.be.null;
 			UIEventSimulator.fire('pointerleave', layersCtrl._container, {pointerType: 'touch'});
 			expect(map._container.querySelector('.leaflet-control-layers-expanded')).not.to.be.null;
