@@ -155,6 +155,21 @@ describe('ImageOverlay', () => {
 			const overlay = new ImageOverlay('', [[-10, -10], [-5, -5]]).addTo(map);
 			expect(overlay._clip.offsetWidth * overlay._clip.offsetHeight).to.equal(0);
 		});
+
+		it('does not throw when added after fitting the map to a single point', () => {
+			map.remove();
+			map = new LeafletMap(container);
+			map.fitBounds([[10, 9], [10, 9]]);
+			expect(map.getZoom()).to.equal(Infinity);
+
+			const overlay = new ImageOverlay('', [[9.999, 8.999], [10.001, 9.001]]).addTo(map);
+			map.setZoom(16);
+
+			const nw = map.latLngToContainerPoint([10.001, 8.999]),
+			se = map.latLngToContainerPoint([9.999, 9.001]);
+			expect(overlay.getElement().offsetWidth).to.be.closeTo(se.x - nw.x, 1);
+			expectAt(overlay.getElement(), nw);
+		});
 	});
 
 	describe('#setZIndex', () => {

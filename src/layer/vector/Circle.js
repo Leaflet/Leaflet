@@ -3,6 +3,7 @@ import {LatLngBounds} from '../../geo/LatLngBounds.js';
 import {EarthCRS} from '../../geo/crs/EarthCRS.js';
 
 /** @import {CircleMarkerEventMap, CircleOptions, LatLngExpression, PointExpression} from '../../types.js' */
+/** @import {Point} from '../../geometry/Point.js' */
 
 /**
  * A class for drawing circle overlays on a map with radius specified in meters. Extends `CircleMarker`.
@@ -36,7 +37,7 @@ export class Circle extends CircleMarker {
 
 	/** Returns the `LatLngBounds` of the path. When the circle isn't on a map, they're approximated on a sphere. */
 	getBounds() {
-		if (!this._map) { return this._latlng.toBounds(this._radius * 2); }
+		if (!this._map || !this._pxBounds) { return this._latlng.toBounds(this._radius * 2); }
 
 		/** @type {PointExpression} */
 		const half = [this._pxRadius, this._pxRadiusY ?? this._pxRadius];
@@ -55,6 +56,11 @@ export class Circle extends CircleMarker {
 		crs = map.options.crs,
 		renderer = this._renderer,
 		zoom = renderer._pathZoom;
+
+		if (!isFinite(zoom)) {
+			this._pxBounds = undefined;
+			return;
+		}
 
 		if (crs.distance === EarthCRS.distance) {
 			const d = Math.PI / 180,
@@ -89,5 +95,14 @@ export class Circle extends CircleMarker {
 		}
 
 		this._updateBounds();
+	}
+
+	_empty() {
+		return !this._pxBounds || super._empty();
+	}
+
+	/** @param {Point} p */
+	_containsPoint(p) {
+		return !!this._pxBounds && super._containsPoint(p);
 	}
 }

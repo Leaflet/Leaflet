@@ -1,4 +1,4 @@
-import {Circle, EPSG3857, EPSG4326, LatLng, LeafletMap, Point, SimpleCRS, Transformation} from 'leaflet';
+import {Canvas, Circle, EPSG3857, EPSG4326, LatLng, LeafletMap, Point, SimpleCRS, Transformation} from 'leaflet';
 import {createContainer, removeMapContainer} from '../../SpecHelper.js';
 
 describe('Circle', () => {
@@ -222,6 +222,30 @@ describe('Circle', () => {
 					expect(circle._radius).to.equal(15);
 					expect(circle._pxRadius).to.equal(240);
 				});
+			});
+		});
+	});
+
+	describe('at infinite zoom', () => {
+		[false, true].forEach((useCanvas) => {
+			it(`does not throw when added after fitting to a single point (${useCanvas ? 'Canvas' : 'SVG'})`, () => {
+				map.remove();
+				map = new LeafletMap(container, useCanvas ? {renderer: new Canvas()} : undefined);
+				map.fitBounds([[10, 9], [10, 9]]);
+				expect(map.getZoom()).to.equal(Infinity);
+
+				const c = new Circle([10, 9], {radius: 100}).addTo(map);
+				expect(c.getBounds().getCenter()).to.be.nearLatLng([10, 9]);
+				expect(c._containsPoint(new Point(0, 0))).to.be.false;
+				if (!useCanvas) {
+					expect(c.getElement().getAttribute('d')).to.equal('M0 0');
+				}
+
+				map.setZoom(16);
+				expect(c._pxRadius).to.be.above(0);
+				if (!useCanvas) {
+					expect(c.getElement().getAttribute('d')).to.not.equal('M0 0');
+				}
 			});
 		});
 	});
