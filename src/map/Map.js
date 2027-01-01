@@ -2814,6 +2814,12 @@ export class LeafletMap extends Evented {
 		// don't animate too far unless animate: true specified in options
 		if (options?.animate !== true && !this.getSize().contains(offset)) { return false; }
 
+		// Keep the target for a subsequent setZoom even if the pan rounds to zero pixels.
+		if (!offset.x && !offset.y && !center.equals(this.getCenter())) {
+			this._lastCenter = center;
+			this._lastCenterPanePos = this._getMapPanePos();
+		}
+
 		this._panBy(offset, options);
 
 		return true;

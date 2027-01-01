@@ -508,6 +508,12 @@ describe('Map', () => {
 					expect(map.getCenter()).to.be.nearLatLng([0.1, 0.1]);
 				});
 
+				it('zooms in on the panTo target even when the pan rounds to zero pixels (#7158)', () => {
+					map.setView([0, 0], 2, {animate: false});
+					map.panTo([0.1, 0.1]).setZoom(16);
+					expect(map.getCenter()).to.be.nearLatLng([0.1, 0.1]);
+				});
+
 				it('ends at the same view after setZoom then setView', async () => {
 					map.setZoom(11);
 					map.setView([0.1, 0.1]);
