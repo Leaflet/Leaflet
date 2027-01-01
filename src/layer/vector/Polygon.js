@@ -165,6 +165,9 @@ export class Polygon extends Polyline {
 
 		if (!this._pxBounds?.contains(p)) { return false; }
 
+		// like in SVG, only the stroke of an unfilled polygon can be hit
+		if (!this.options.fill) { return super._containsPoint(p, true); }
+
 		// ray casting algorithm for detecting if point is in polygon
 		for (const part of this._parts) {
 			for (let j = 0, len = part.length, k = len - 1; j < len; k = j++) {

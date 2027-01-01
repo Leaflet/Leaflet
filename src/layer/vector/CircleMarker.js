@@ -146,9 +146,13 @@ export class CircleMarker extends Path {
 	_containsPoint(p) {
 		// Canvas paints with a minimum radius of one pixel on each axis.
 		const w = this._clickTolerance(),
-		rx = Math.max(this._pxRadius, 1) + w,
-		ry = Math.max(this._pxRadiusY ?? this._pxRadius, 1) + w,
+		rx = Math.max(this._pxRadius, 1),
+		ry = Math.max(this._pxRadiusY ?? this._pxRadius, 1),
 		{x, y} = p.subtract(this._point);
-		return (x * ry) ** 2 + (y * rx) ** 2 <= (rx * ry) ** 2;
+		if ((x * (ry + w)) ** 2 + (y * (rx + w)) ** 2 > ((rx + w) * (ry + w)) ** 2) { return false; }
+
+		// like in SVG, only the stroke of an unfilled circle can be hit
+		return !!this.options.fill || rx <= w || ry <= w ||
+			(x * (ry - w)) ** 2 + (y * (rx - w)) ** 2 >= ((rx - w) * (ry - w)) ** 2;
 	}
 }
