@@ -552,6 +552,29 @@ describe('DomEvent', () => {
 
 			expect(listener.notCalled).to.be.true;
 		});
+
+		it('lets a trackpad pinch through', () => {
+			const child = document.createElement('div');
+			el.appendChild(child);
+			DomEvent.on(el, 'wheel', listener);
+
+			DomEvent.disableScrollPropagation(child);
+			UIEventSimulator.fire('wheel', child, {ctrlKey: true});
+
+			expect(listener.calledOnce).to.be.true;
+		});
+
+		it('stops a trackpad pinch that something inside the element has handled', () => {
+			const child = document.createElement('div');
+			el.appendChild(child);
+			DomEvent.on(child, 'wheel', DomEvent.preventDefault);
+			DomEvent.on(el, 'wheel', listener);
+
+			DomEvent.disableScrollPropagation(child);
+			UIEventSimulator.fire('wheel', child, {ctrlKey: true, cancelable: true});
+
+			expect(listener.notCalled).to.be.true;
+		});
 	});
 
 	describe('#disableClickPropagation', () => {
