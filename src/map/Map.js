@@ -2542,9 +2542,13 @@ export class LeafletMap extends Evented {
 		if (type === 'pointerdown') {
 			/** @type {Path | null | undefined} */
 			this._pressedCanvasLayer = skip ? undefined : layer ?? null;
-		} else if (type === 'click' && ev.detail > 0 && this._pressedCanvasLayer !== undefined) {
-			if (layer !== this._pressedCanvasLayer) { layer = undefined; }
+			this._clickStart = this.dragging.enabled() ? undefined : new Point(ev.clientX, ev.clientY);
+		} else if (type === 'click' && ev.detail > 0) {
+			if (this._pressedCanvasLayer !== undefined && layer !== this._pressedCanvasLayer) { layer = undefined; }
 			this._pressedCanvasLayer = undefined;
+			const start = this._clickStart;
+			this._clickStart = undefined;
+			if (start && start.distanceTo([ev.clientX, ev.clientY]) > this.options.tapTolerance) { return; }
 		}
 
 		if (layer !== hovered && (move && !skip || leftMap)) {

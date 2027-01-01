@@ -223,6 +223,31 @@ describe('DragHandler', () => {
 			expect(spy.callCount).to.eql(0); // No drag event should have been fired.
 		});
 
+		it('lets clicks on a marker without a click listener reach the map', async () => {
+			map = new LeafletMap(container).setView([0, 0], 1);
+			new Marker(map.getCenter()).addTo(map);
+			const spy = sinon.spy();
+			map.on('click', spy);
+
+			await new Finger().moveTo(200, 180).down().up();
+			map.dragging.disable();
+			await new Finger().moveTo(200, 180).down().moveBy(2, 0).up();
+			expect(spy.calledTwice).to.be.true;
+		});
+
+		it('ignores clicks past tapTolerance only when dragging is disabled', async () => {
+			map = new LeafletMap(container, {dragging: false, tapTolerance: 1}).setView([0, 0], 1);
+			const spy = sinon.spy();
+			map.on('preclick click', spy);
+
+			await new Finger().moveTo(200, 200).down().moveBy(2, 0).up();
+			expect(spy.called).to.be.false;
+
+			map.dragging.enable();
+			await new Finger().moveTo(200, 200).down().moveBy(2, 0).up();
+			expect(spy.calledTwice).to.be.true;
+		});
+
 		it('does not trigger preclick nor click', async () => {
 			map = new LeafletMap(container, {
 				dragging: true,
