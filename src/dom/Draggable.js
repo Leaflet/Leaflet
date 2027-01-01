@@ -39,7 +39,7 @@ const defaultOptions = {
  * @typedef {Object} DragEndEventProps
  * @property {number} distance The distance in pixels the draggable element was moved by.
  * @property {boolean} [noInertia] Whether the drag should end without inertia (set when the
- *   draggable is disabled mid-drag).
+ *   draggable is disabled or a second pointer goes down mid-drag).
  */
 
 /**
@@ -114,9 +114,9 @@ export class Draggable extends Evented {
 	_onDown(e) {
 		const pointers = getPointers().length;
 		if (pointers > 1) {
-			// Finish dragging to avoid conflict with touchZoom
+			// Finish dragging to avoid conflict with touchZoom, without inertia, which would pan the map during the pinch
 			if (Draggable._dragging === this) {
-				this.finishDrag();
+				this.finishDrag(true);
 			}
 			// a second pointer makes this a pinch rather than a tap, so count it as moved to cancel the click that
 			// browsers (like iOS Safari) may fire after it
