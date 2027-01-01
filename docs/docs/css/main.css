@@ -1131,8 +1131,13 @@ tr:target {
 	}
 }
 
-/* the longest unbreakable signature chunks are wider than the table here */
 @media screen and (max-width: 360px) {
+	/* keep sticky class headings on one line so they do not cover subsection headings */
+	.api-page #toc ~ article > h2 {
+		font-size: 1.5em;
+	}
+
+	/* the longest unbreakable signature chunks are wider than the table here */
 	.api-page td code nobr {
 		white-space: normal;
 	}
