@@ -479,6 +479,25 @@ describe('Map', () => {
 				expect(map.getZoom()).to.equal(10);
 			});
 
+			it('snaps to an exact multiple of a fractional zoomSnap', () => {
+				// 3 * 0.1 is 0.30000000000000004 and 3 * 0.3 is 0.8999999999999999
+				map.options.zoomSnap = 0.1;
+				map.setZoom(0.3, {animate: false});
+				expect(map.getZoom()).to.equal(0.3);
+				map.setZoom(5.33, {animate: false});
+				expect(map.getZoom()).to.equal(5.3);
+
+				map.options.zoomSnap = 0.3;
+				map.setZoom(0.9, {animate: false});
+				expect(map.getZoom()).to.equal(0.9);
+				map.setZoom(2.75, {animate: false});
+				expect(map.getZoom()).to.equal(2.7);
+
+				map.options.zoomSnap = 0.25;
+				map.setZoom(3.3, {animate: false});
+				expect(map.getZoom()).to.equal(3.25);
+			});
+
 			it('does not overwrite zoom passed as map option', () => {
 				const map2 = new LeafletMap(document.createElement('div'), {zoom: 13});
 				map2.setView([0, 0]);
@@ -773,11 +792,11 @@ describe('Map', () => {
 			container.style.width = container.style.height = '400px';
 			map.options.zoomSnap = 0.1;
 			map.setView([0, 0], 5.3);
-			expect(map.getBoundsZoom(map.getBounds())).to.be.closeTo(5.3, 1e-9);
+			expect(map.getBoundsZoom(map.getBounds())).to.equal(5.3);
 
 			map.options.zoomSnap = 0.3;
 			map.setView([0, 0], 2.1, {animate: false});
-			expect(map.getBoundsZoom(map.getBounds(), true)).to.be.closeTo(2.1, 1e-9);
+			expect(map.getBoundsZoom(map.getBounds(), true)).to.equal(2.1);
 		});
 
 		it('getBoundsZoom does not return Infinity when projected SE - NW has negative components', () => {
@@ -2065,6 +2084,34 @@ describe('Map', () => {
 				done();
 			});
 			map.zoomOut(null, {animate: false});
+		});
+
+		it('zoomOut stops exactly at a fractional minZoom', () => {
+			map.options.zoomSnap = 0.1;
+			map.options.zoomDelta = 0.1;
+			map.options.minZoom = 0.3;
+			map.setView(center, 0.5, {animate: false});
+			map.zoomOut(null, {animate: false});
+			map.zoomOut(null, {animate: false});
+			expect(map.getZoom()).to.equal(0.3);
+			expect(map.getZoom()).to.equal(map.getMinZoom());
+			const zoomOut = container.querySelector('.leaflet-control-zoom-out');
+			expect(zoomOut.classList.contains('leaflet-disabled')).to.be.true;
+		});
+
+		it('zoomOut stops exactly at a minZoom that is a multiple of 1/7', () => {
+			const minZoom = 11 / 7;
+			map.options.zoomSnap = 1 / 7;
+			map.options.zoomDelta = 1 / 7;
+			map.options.minZoom = minZoom;
+			map.setView(center, 13 / 7, {animate: false});
+			map.zoomOut(null, {animate: false});
+			map.zoomOut(null, {animate: false});
+			expect(map.getZoom()).to.equal(minZoom);
+			map.zoomOut(null, {animate: false});
+			expect(map.getZoom()).to.equal(minZoom);
+			const zoomOut = container.querySelector('.leaflet-control-zoom-out');
+			expect(zoomOut.classList.contains('leaflet-disabled')).to.be.true;
 		});
 
 		it('zoomIn respects the zoomDelta option', (done) => {

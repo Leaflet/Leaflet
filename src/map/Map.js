@@ -589,6 +589,20 @@ const defaultOptions = {
  * @property {number} worlds The signed number of world widths by which the map pane moved.
  */
 
+// `steps * snap` without the float error of the product (3 * 0.1 is 0.30000000000000004): when `snap`
+// is a short decimal, scale it to an integer so the only rounding is the final division.
+/**
+ * @param {number} steps
+ * @param {number} snap
+ * @returns {number}
+ */
+function multipleOfSnap(steps, snap) {
+	for (let scale = 1; scale <= 1e6; scale *= 10) {
+		if (Number.isInteger(snap * scale)) { return steps * (snap * scale) / scale; }
+	}
+	return steps * snap;
+}
+
 /**
  * The central class of the API — it is used to create a map on a page and manipulate it.
  * @example
@@ -1845,7 +1859,7 @@ export class LeafletMap extends Evented {
 			// count in snap levels, rounded to 1% of a level so we don't jump if within 1% of one
 			// (rounding the zoom itself leaves float errors, 5.3 / 0.1 = 52.999..., which floor turned into 5.2)
 			const levels = Math.round(zoom / snap * 100) / 100;
-			zoom = (inside ? Math.ceil(levels) : Math.floor(levels)) * snap;
+			zoom = multipleOfSnap(inside ? Math.ceil(levels) : Math.floor(levels), snap);
 		}
 
 		return Math.max(min, Math.min(max, zoom));
@@ -2788,7 +2802,7 @@ export class LeafletMap extends Evented {
 		max = this.getMaxZoom(),
 		snap = this.options.zoomSnap;
 		if (snap) {
-			zoom = Math.round(zoom / snap) * snap;
+			zoom = multipleOfSnap(Math.round(zoom / snap), snap);
 		}
 		return Math.max(min, Math.min(max, zoom));
 	}
