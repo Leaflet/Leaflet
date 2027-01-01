@@ -309,6 +309,7 @@ export class GridLayer extends Layer {
 			if (tileZoom !== this._tileZoom) {
 				this._tileZoom = tileZoom;
 				this._updateLevels();
+				this._resetGrid();
 			}
 			this._update();
 
@@ -527,9 +528,10 @@ export class GridLayer extends Layer {
 	/** @param {ViewPreResetEvent} [e] */
 	_invalidateAll(e) {
 		// a zoom without animation keeps the old levels until new tiles load, like the end of an animated one,
-		// unless the view jumps somewhere else
-		const map = this._map;
-		if (e?.zoom !== undefined && e.zoom !== map.getZoom() && map.getBounds().contains(e.center)) { return; }
+		// unless the view jumps somewhere else (an infinite zoom, from fitting a single point, has no bounds to compare)
+		const map = this._map,
+		zoom = map.getZoom();
+		if (e?.zoom !== undefined && e.zoom !== zoom && zoom !== Infinity && map.getBounds().contains(e.center)) { return; }
 
 		for (const z of Object.keys(this._levels)) {
 			this._levels[z].el.remove();
@@ -694,6 +696,8 @@ export class GridLayer extends Layer {
 		crs = map.options.crs,
 		tileSize = this._tileSize = this.getTileSize(),
 		tileZoom = this._tileZoom;
+
+		if (tileZoom === undefined) { return; }	// if out of minzoom/maxzoom
 
 		const bounds = this._map.getPixelWorldBounds(this._tileZoom);
 		if (bounds) {
