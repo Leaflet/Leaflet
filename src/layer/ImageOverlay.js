@@ -281,8 +281,10 @@ export class ImageOverlay extends Layer {
 	_reset() {
 		const image = this._image,
 		clip = this._clip,
-		map = this._map,
-		{min, max} = new Bounds(
+		map = this._map;
+		if (!isFinite(map.getZoom())) { return; }
+
+		const {min, max} = new Bounds(
 			map._snapLayerPoint(map.latLngToLayerPoint(this._bounds.getNorthWest())),
 			map._snapLayerPoint(map.latLngToLayerPoint(this._bounds.getSouthEast()))),
 		size = map.getSize(),
