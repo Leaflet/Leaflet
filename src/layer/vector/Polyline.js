@@ -98,6 +98,17 @@ export class Polyline extends Path {
 		return this.redraw();
 	}
 
+	redraw() {
+		super.redraw();
+
+		// keep an open tooltip at the center of the changed shape, like markers do when moved
+		const tooltip = this._tooltip;
+		if (tooltip?._source === this && tooltip.isOpen() && !tooltip.options.sticky && this._defaultShape().length) {
+			tooltip.setLatLng(this.getCenter());
+		}
+		return this;
+	}
+
 	/** Returns `true` if the Polyline has no LatLngs. */
 	isEmpty() {
 		return !this._latlngs.length;
