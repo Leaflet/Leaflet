@@ -2614,6 +2614,17 @@ describe('Map', () => {
 				fn({code: 2, message: 'Position unavailable'});
 			}).to.not.throw();
 		});
+		it('ignores a late response if another map uses the container of the removed one', () => {
+			const spy = sinon.spy();
+			const oldMap = map.setView([0, 0], 1).on('locationfound locationerror', spy);
+			oldMap._locateOptions = {setView: true};
+			oldMap.remove();
+			map = new LeafletMap(container);
+
+			oldMap._handleGeolocationResponse({coords: {latitude: 10, longitude: 20, accuracy: 30}, timestamp: 50});
+			oldMap._handleGeolocationError({code: 2, message: 'Position unavailable'});
+			expect(spy.called).to.be.false;
+		});
 		it('leaves out the coordinates the device doesn\'t report from locationfound', () => {
 			const spy = sinon.spy();
 			map._locateOptions = {};

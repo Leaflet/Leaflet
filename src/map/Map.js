@@ -1367,7 +1367,7 @@ export class LeafletMap extends Evented {
 
 	/** @param {{code: number, message: string}} error */
 	_handleGeolocationError(error) {
-		if (!this._container._leaflet_id) { return; }
+		if (!this._containerId) { return; }
 
 		const c = error.code,
 		message = error.message ||
@@ -1386,7 +1386,7 @@ export class LeafletMap extends Evented {
 
 	/** @param {GeolocationPosition} pos */
 	_handleGeolocationResponse(pos) {
-		if (!this._container._leaflet_id) { return; }
+		if (!this._containerId) { return; }
 
 		const latlng = new LatLng(pos.coords.latitude, pos.coords.longitude),
 		bounds = latlng.toBounds(pos.coords.accuracy * 2),
