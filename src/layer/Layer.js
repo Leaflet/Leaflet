@@ -2,6 +2,7 @@ import {LayerBase} from './LayerBase.js';
 import {Popup} from './Popup.js';
 import {Tooltip} from './Tooltip.js';
 import * as DomEvent from '../dom/DomEvent.js';
+import {lastPointerType} from '../dom/DomEventUtil.js';
 import * as Util from '../core/Util.js';
 
 /** @import {LatLngExpression, LayerEventMap, LayerOptions, LeafletEvent, LeafletPointerEvent, MarkerMoveEvent, PopupOptions, TooltipOptions} from '../types.js' */
@@ -408,6 +409,9 @@ export class Layer extends LayerBase {
 		if (!this._tooltip || !this._map) {
 			return;
 		}
+
+		// a tap can't hover, so the tooltip it opens would stay under the popup opened by the same tap (#6122)
+		if (e.type === 'click' && this._popup && lastPointerType === 'touch') { return; }
 
 		// If the map is moving, we will show the tooltip after it's done.
 		if (this._map.dragging.moving()) {

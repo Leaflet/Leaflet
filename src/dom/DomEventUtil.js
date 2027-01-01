@@ -29,8 +29,9 @@ export function isClickDisabled(el, container) {
 /** @type {Map<number, PointerEvent>} */
 const activePointers = new Map();
 
+// `pointerType` of the last press on a map
 /** @type {string} */
-let lastPointerType;
+export let lastPointerType;
 
 /**
  * Enables pointer detection and capture for the document.
