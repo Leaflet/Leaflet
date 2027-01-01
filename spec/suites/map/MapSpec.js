@@ -127,6 +127,16 @@ describe('Map', () => {
 			expect(spy.called).not.to.be.true;
 		});
 
+		it('does not zoom to the limits of the layers that are still to be removed', () => {
+			map.setView([0, 0], 15);
+			map.addLayer(new GridLayer({maxZoom: 19})).addLayer(new GridLayer({maxZoom: 12}));
+			map.on('zoomstart movestart zoomend moveend', spy);
+
+			map.remove();
+			map = null;
+			expect(spy.called).to.be.false;
+		});
+
 		describe('corner case checking', () => {
 			it('throws an exception upon reinitialization', () => {
 				expect(() => new LeafletMap(container))
