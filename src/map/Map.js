@@ -777,7 +777,7 @@ export class LeafletMap extends Evented {
 
 		// cleared by the moveend that completes this view, so set it before anything can fire one
 		/** @type {{center: LatLngExpression, zoom: number} | null} */
-		this._targetView = {center, zoom};
+		this._targetView = {center: latlng, zoom};
 
 		// the end of a running zoom animation would override the new view, so apply it afterwards
 		if (this._animatingZoom) {

@@ -578,12 +578,64 @@ describe('Popup', () => {
 			});
 		});
 
+		it('does not cut short a pan started right after opening the popup', async () => {
+			const latlng = map.containerPointToLatLng([300, 250]);
+			const marker = new Marker(latlng).addTo(map).bindPopup('Popup');
+
+			marker.openPopup();
+			map.panTo(latlng, {animate: true, duration: 0.1});
+
+			await new Promise((resolve) => { map.once('moveend', resolve); });
+
+			expect(map.latLngToContainerPoint(latlng).distanceTo(map.getSize().divideBy(2))).to.be.at.most(1);
+		});
+
+		it('does not cut short a running pan that brings the popup into view', async () => {
+			const latlng = map.containerPointToLatLng([300, 250]);
+			const marker = new Marker(latlng).addTo(map).bindPopup('Popup');
+
+			map.panTo(latlng, {animate: true, duration: 0.1});
+			marker.openPopup();
+
+			await new Promise((resolve) => { map.once('moveend', resolve); });
+
+			expect(map.latLngToContainerPoint(latlng).distanceTo(map.getSize().divideBy(2))).to.be.at.most(1);
+		});
+
+		it('pans to a popup that would be out of view at the end of the current pan', async () => {
+			map.panBy([150, 0], {animate: true, duration: 0.1});
+			const popup = new Popup(map.containerPointToLatLng([150, 250]), {
+				content: '<div style="width: 100px;"></div>',
+				autoPanPadding: [10, 10]
+			}).openOn(map);
+
+			await new Promise((resolve) => { setTimeout(resolve, 500); });
+
+			const left = popup.getElement().getBoundingClientRect().left - map.getContainer().getBoundingClientRect().left;
+			expect(left).to.be.closeTo(10, 1);
+		});
+
+		it('pans to a popup that would be out of view at the end of a pan limited by maxBounds', async () => {
+			const latlng = map.containerPointToLatLng([60, 250]);
+			map.setMaxBounds([map.containerPointToLatLng([-200, 600]), map.containerPointToLatLng([500, -200])]);
+			map.panBy([300, 0], {animate: true, duration: 0.1});
+			const popup = new Popup(latlng, {
+				content: '<div style="width: 100px;"></div>',
+				autoPanPadding: [10, 10]
+			}).openOn(map);
+
+			await new Promise((resolve) => { setTimeout(resolve, 500); });
+
+			const left = popup.getElement().getBoundingClientRect().left - map.getContainer().getBoundingClientRect().left;
+			expect(left).to.be.closeTo(10, 1);
+		});
+
 		it('does not throw if stopping the current pan removes the popup', () => {
 			const marker = new Marker(center).addTo(map);
 			marker.bindPopup('Popup').openPopup();
 			const popup = marker.getPopup();
 
-			map.panBy([100, 0], {animate: true, duration: 1});
+			map.panBy([300, 0], {animate: true, duration: 1});
 			// e.g. a clustering plugin removing markers that left the view
 			map.once('moveend', () => marker.remove());
 
