@@ -40,14 +40,14 @@ export class SVG extends Renderer {
 		// makes it possible to click through svg root; we'll reset it back in individual paths
 		this._container.setAttribute('pointer-events', 'none');
 
+		// keeps its paths while the renderer is off the map
 		/** @type {SVGElement} */
-		this._rootGroup = SVG.create('g');
+		this._rootGroup = this._rootGroup ?? SVG.create('g');
 		this._container.append(this._rootGroup);
 	}
 
 	_destroyContainer() {
 		super._destroyContainer();
-		delete /** @type {any} */ (this)._rootGroup;
 		delete this._svgSize;
 	}
 

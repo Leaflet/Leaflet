@@ -120,7 +120,7 @@ export class Path extends Layer {
 
 	/** Redraws the layer. Sometimes useful after you changed the coordinates that the path uses. */
 	redraw() {
-		if (this._map) {
+		if (this._map && this._renderer._map) {
 			this._renderer._updatePath(this);
 		}
 		return this;
