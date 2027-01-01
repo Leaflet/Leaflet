@@ -372,6 +372,14 @@ describe('Map', () => {
 			expect(map._panBy.args[0][1].duration).to.eql(13);
 		});
 
+		it('passes duration option to the pan animation without animate', () => {
+			map.setView([51.505, -0.09], 13);
+			map._panBy = sinon.spy();
+			map.setView([51.505, -0.0728], 13, {duration: 13});
+			expect(map._panBy.callCount).to.eql(1);
+			expect(map._panBy.args[0][1].duration).to.eql(13);
+		});
+
 		it('accepts frozen animation options when changing the view', () => {
 			map.setView([0, 0], 13);
 			const center = new LatLng(51.505, -0.09);
@@ -1858,6 +1866,15 @@ describe('Map', () => {
 			expect(map.getZoom()).to.equal(12);
 		});
 
+		it('honours an explicit duration of 0', () => {
+			map.setView([0, 0], 0);
+
+			map.flyTo([10, 11], 12, {animate: true, duration: 0});
+
+			expect(map.getCenter()).to.eqlLatLng([10, 11]);
+			expect(map.getZoom()).to.equal(12);
+		});
+
 		it('does not stretch a short flight to maxDuration', () => {
 			map.setView([0, 0], 0);
 			const clock = sinon.useFakeTimers({toFake: ['Date', 'requestAnimationFrame', 'cancelAnimationFrame']});
@@ -3261,6 +3278,18 @@ describe('Map', () => {
 			expect(map.panBy(offset, {animate: false})).to.equal(map);
 			expect(map.getCenter().distanceTo(target)).to.be.lessThan(5);
 			expect(map.getCenter()).to.be.nearLatLng([-10.9196177602, 10.9863281250]);
+		});
+
+		it('moves at once and still fires movestart and moveend with a duration of 0', () => {
+			map.setView([51.505, -0.09], 13);
+			const events = [];
+			map.on('movestart moveend', e => events.push(e.type));
+			const pos = map._getMapPanePos();
+
+			map.panBy([100, 0], {duration: 0});
+
+			expect(events).to.eql(['movestart', 'moveend']);
+			expect(pos.subtract(map._getMapPanePos())).to.eql(new Point(100, 0));
 		});
 	});
 
