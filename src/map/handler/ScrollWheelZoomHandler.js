@@ -1,7 +1,10 @@
 import {Handler} from '../../core/Handler.js';
 import * as DomEvent from '../../dom/DomEvent.js';
 
-/** Zooms with the mouse scroll wheel (`map.scrollWheelZoom`), enabled by default. */
+/**
+ * Zooms with the mouse scroll wheel (`map.scrollWheelZoom`), enabled by default. With
+ * `scrollWheelZoom: 'ctrl'`, only wheel events while Ctrl is held zoom the map.
+ */
 export class ScrollWheelZoomHandler extends Handler {
 	addHooks() {
 		DomEvent.on(this._map._container, 'wheel', this._onWheelScroll, this);
@@ -20,6 +23,10 @@ export class ScrollWheelZoomHandler extends Handler {
 	/** @param {WheelEvent} e */
 	_onWheelScroll(e) {
 		if (!this._map._loaded) { return; }
+
+		// 'ctrl' mode leaves plain wheel scrolling to the page and only zooms on Ctrl + wheel (how browsers
+		// report a macOS trackpad pinch). Return before stop(e) so the page still scrolls.
+		if (this._map.options.scrollWheelZoom === 'ctrl' && !e.ctrlKey) { return; }
 
 		const delta = DomEvent.getWheelDelta(e);
 

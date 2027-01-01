@@ -61,6 +61,24 @@ describe('ScrollWheelZoomHandler', () => {
 		});
 	});
 
+	it('scrollWheelZoom: \'ctrl\' zooms only while Ctrl is held', () => {
+		clock = sinon.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'Date']});
+		map.options.scrollWheelZoom = 'ctrl';
+		const zoom = map.getZoom();
+
+		const plain = new WheelEvent('wheel', {...scrollIn, cancelable: true});
+		container.dispatchEvent(plain);
+		clock.tick(100);
+		expect(map.getZoom()).to.equal(zoom);
+		expect(plain.defaultPrevented).to.be.false;
+
+		const pinch = new WheelEvent('wheel', {...scrollIn, ctrlKey: true, cancelable: true});
+		container.dispatchEvent(pinch);
+		clock.tick(100);
+		expect(map.getZoom()).to.be.greaterThan(zoom);
+		expect(pinch.defaultPrevented).to.be.true;
+	});
+
 	it('lets the wheel scroll before the map has a view', () => {
 		map.remove();
 		map = new LeafletMap(container, {zoom: 3, zoomAnimation: false});

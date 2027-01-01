@@ -260,8 +260,11 @@ const defaultOptions = {
 	/**
 	 * Whether the map can be zoomed by using the mouse wheel. If passed `'center'`,
 	 * it will zoom to the center of the view regardless of where the pointer was.
+	 * If passed `'ctrl'`, it will only zoom while Ctrl is held — browsers report a
+	 * trackpad pinch as Ctrl + wheel, so this keeps pinch zooming while letting the
+	 * page scroll on a plain wheel.
 	 * @category Mouse wheel options
-	 * @type {boolean | 'center'}
+	 * @type {boolean | 'center' | 'ctrl'}
 	 */
 	scrollWheelZoom: true,
 
