@@ -82,6 +82,23 @@ describe('KeyboardHandler', () => {
 
 			expect(map.getCenter().lng).to.be.lessThan(-178);
 		});
+
+		it('pan at a constant speed while held', () => {
+			delete map.panBy; // animate
+			const clock = sinon.useFakeTimers({toFake: ['Date', 'requestAnimationFrame', 'cancelAnimationFrame']});
+
+			try {
+				UIEventSimulator.fire('keydown', document, KEY_ARROW_RIGHT);
+				clock.tick(300);
+				expect(map._getMapPanePos().x).to.equal(-80);
+
+				UIEventSimulator.fire('keydown', document, {...KEY_ARROW_RIGHT, repeat: true});
+				clock.tick(128);
+				expect(map._getMapPanePos().x).to.be.closeTo(-120, 3);
+			} finally {
+				clock.restore();
+			}
+		});
 	});
 
 	describe('plus/minus keys', () => {
