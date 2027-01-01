@@ -156,9 +156,13 @@ export class DragHandler extends Handler {
 		const map = this._map,
 		options = map.options,
 
-		noInertia = !options.inertia || e.noInertia || this._times.length < 2;
+		noInertia = !options.inertia || e.noInertia || this._times.length < 2,
+		moveEvent = map._moveEvent;
 
 		map.fire('dragend', e);
+
+		// a listener changed the view (e.g. to move the map back), which ends the move of the drag
+		if (map._targetView || map._moveEvent !== moveEvent) { return; }
 
 		if (noInertia) {
 			map._moveEnd(false);
