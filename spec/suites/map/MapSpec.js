@@ -1787,6 +1787,24 @@ describe('Map', () => {
 			map.getContainer().style.width = '200px';
 		});
 
+		it('keeps the last size while the container is hidden', async () => {
+			const bounds = [[-30, -30], [30, 30]],
+			zoom = map.getBoundsZoom(bounds),
+			{style} = container;
+
+			style.display = 'none';
+			await resizeObserved(container);
+
+			expect(map.getBoundsZoom(bounds)).to.equal(zoom);
+
+			// a size changed in the meantime applies when the container is shown again
+			style.width = '200px';
+			style.display = '';
+			await resizeObserved(container);
+
+			expect(map.getSize()).to.eql(new Point(200, 100));
+		});
+
 		it('disables auto invalidateSize', async () => {
 			clock.restore();
 			map.remove();
