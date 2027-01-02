@@ -2462,7 +2462,12 @@ export class LeafletMap extends Evented {
 	_onResize() {
 		cancelAnimationFrame(this._resizeRequest);
 		/** @type {number} */
-		this._resizeRequest = requestAnimationFrame(() => { this.invalidateSize({debounceMoveend: true}); });
+		this._resizeRequest = requestAnimationFrame(() => {
+			// a hidden map (e.g. in an inactive tab) has no size, so keep the last one for fitting bounds and panning
+			if (this._container.clientWidth && this._container.clientHeight) {
+				this.invalidateSize({debounceMoveend: true});
+			}
+		});
 	}
 
 	_onScroll() {
